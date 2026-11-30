@@ -19,3 +19,9 @@ Thumbs.db
 *.bak
 *.tmp
 _stage*/
+
+# Studio 工作区（画廊 / 快照 / 画布，本地状态；只忽略仓库根目录，别误伤 packages/studio 源码）
+/studio/
+/studio-demo/
+/mediaforge.config.json
+
