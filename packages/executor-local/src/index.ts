@@ -17,8 +17,8 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import type { Domain, ModelPayload } from "@mediaforge/kernel";
-import { ExecutorError } from "@mediaforge/kernel";
+import type { Domain, ModelPayload, EditOp, Issue } from "@mediaforge/kernel";
+import { ExecutorError, validateOp } from "@mediaforge/kernel";
 import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@mediaforge/kernel";
 
 const SUPPORTED_TARGETS = new Set(["local"]);
@@ -181,6 +181,66 @@ async function cutout(input: Buffer, tolerance: number): Promise<{ buffer: Buffe
   return { buffer: result.buffer, method: "flood-fill", removedRatio: result.removedRatio };
 }
 
+/** 单步原子编辑：每一步都落成 PNG，保证多次操作结果可复现 */
+async function applyOne(input: Buffer, op: EditOp): Promise<Buffer> {
+  switch (op.op) {
+    case "crop":
+      return sharp(input).extract({ left: op.x, top: op.y, width: op.width, height: op.height }).png().toBuffer();
+    case "resize":
+      return sharp(input).resize({ width: op.width, height: op.height, fit: "fill" }).png().toBuffer();
+    case "grade":
+      return sharp(input)
+        .modulate({
+          brightness: op.brightness ?? 1,
+          saturation: op.saturation ?? 1,
+          ...(op.gamma ? { gamma: op.gamma } : {}),
+        })
+        .png()
+        .toBuffer();
+    case "text": {
+      const size = op.size ?? 32;
+      const color = op.color ?? "#ffffff";
+      const label = String(op.text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const width = Math.max(size * 2, label.length * size * 0.62);
+      const svg = Buffer.from(
+        `<svg width="${Math.round(width)}" height="${Math.round(size * 1.3)}" xmlns="http://www.w3.org/2000/svg">
+           <text x="0" y="${Math.round(size)}" font-family="sans-serif" font-size="${size}" fill="${color}">${label}</text>
+         </svg>`,
+      );
+      return sharp(input).composite([{ input: svg, left: Math.round(op.x), top: Math.round(op.y) }]).png().toBuffer();
+    }
+    case "remove": {
+      // 取区域主色的平均值做平涂，够用且不会把整张图糊掉；复杂擦除交给模型目标
+      const region = sharp(input).extract({ left: op.x, top: op.y, width: op.width, height: op.height });
+      const { dominant } = await region.stats();
+      const hex = `#${[dominant.r, dominant.g, dominant.b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}`;
+      const patch = Buffer.from(
+        `<svg width="${op.width}" height="${op.height}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${hex}"/></svg>`,
+      );
+      return sharp(input).composite([{ input: patch, left: op.x, top: op.y }]).png().toBuffer();
+    }
+    case "composite": {
+      const overlay = existsSync(op.assetId) ? await readFile(op.assetId) : undefined;
+      if (!overlay) throw new ExecutorError("NO_ASSET", `叠加素材不存在: ${op.assetId}`);
+      const scaled = await sharp(overlay).ensureAlpha().toBuffer();
+      return sharp(input)
+        .composite([{ input: scaled, left: Math.round(op.x), top: Math.round(op.y), ...(op.opacity !== undefined ? { blend: "over" } : {}) }])
+        .png()
+        .toBuffer();
+    }
+  }
+}
+
+async function runOps(input: Buffer, ops: EditOp[]): Promise<{ buffer: Buffer; issues: Issue[] }> {
+  if (!ops.length) throw new ExecutorError("BAD_CONFIG", "ops 为空，没有可执行的编辑");
+  const issues = ops.flatMap((op, i) => validateOp(op, i));
+  const error = issues.find((i) => i.level === "error");
+  if (error) throw new ExecutorError("BAD_CONFIG", `编辑操作非法: ${error.message}`);
+  let current = input;
+  for (const op of ops) current = await applyOne(current, op);
+  return { buffer: current, issues };
+}
+
 async function runOcr(
   input: Buffer,
   lang: string,
@@ -316,6 +376,18 @@ export class LocalImageExecutor implements MediaExecutor {
         if (result.method === "flood-fill" && (result.removedRatio ?? 0) < 0.02) {
           raw.hint = "背景不是纯色，泛洪几乎没抠掉。复杂背景需要装 @imgly/background-removal-node 走 ML 抠图";
         }
+        break;
+      }
+
+      case "ops": {
+        const ops = (payload.params.ops ?? []) as EditOp[];
+        const result = await runOps(buffer, Array.isArray(ops) ? ops : []);
+        output = result.buffer;
+        mime = "image/png";
+        const meta = await sharp(output).metadata();
+        width = meta.width;
+        height = meta.height;
+        raw = { ...raw, ops: (ops as EditOp[]).map((o) => o.op), width, height, issues: result.issues };
         break;
       }
 

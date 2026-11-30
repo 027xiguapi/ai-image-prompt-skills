@@ -21,6 +21,10 @@
       "id": "VA-004"
     },
     {
+      "pattern": "帧序列|时间轴|逐帧|多镜头|分镜|sequence|timeline|关键帧",
+      "id": "VA-008"
+    },
+    {
       "pattern": "图生视频|照片动起来|让.*动|动图|i2v|animate",
       "id": "VA-002"
     }
@@ -59,6 +63,10 @@
     {
       "pattern": "慢动作|慢镜|特写",
       "id": "VP-04"
+    },
+    {
+      "pattern": "本地|comfyui|不花钱|反复试",
+      "id": "VP-05"
     }
   ],
   "constraintHints": [

@@ -13,6 +13,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Domain, Selection } from "@mediaforge/kernel";
+import { Studio } from "@mediaforge/studio";
 import { createGateway } from "./index.ts";
 
 const ID_RE = /(?:^|[^A-Za-z0-9])((?:VSP|VK|VB|VA|VS|VP|ASP|AK|AB|AU|AV|AP|SP|K|B|A|S|P)-\d{1,3})/g;
@@ -226,6 +227,58 @@ async function main(argv: string[]): Promise<void> {
               .join(" "),
           })),
         });
+      return;
+    }
+
+    case "studio": {
+      const dirFlag = extractFlag(text, "dir");
+      const studio = await Studio.open({ dir: dirFlag.value ?? "studio" });
+      print(await studio.manifest());
+      return;
+    }
+
+    case "gallery": {
+      const dirFlag = extractFlag(text, "dir");
+      const kindFlag = extractFlag(dirFlag.rest, "kind");
+      const mediaFlag = extractFlag(kindFlag.rest, "media");
+      const limitFlag = extractFlag(mediaFlag.rest, "limit");
+      const studio = await Studio.open({ dir: dirFlag.value ?? "studio" });
+      const entries = await studio.gallery({
+        ...(kindFlag.value ? { kind: kindFlag.value as "asset" | "canvas" | "snapshot" | "text" } : {}),
+        ...(mediaFlag.value ? { media: mediaFlag.value as "image" | "video" | "audio" } : {}),
+        limit: limitFlag.value ? Number(limitFlag.value) : 20,
+      });
+      print({
+        count: entries.length,
+        stats: await studio.stats(),
+        entries: entries.map((e) => ({
+          id: e.id,
+          kind: e.kind,
+          media: e.media,
+          mime: e.mime,
+          bytes: e.bytes,
+          actionId: e.actionId ?? "-",
+          parentId: e.parentId ?? "-",
+          createdAt: e.createdAt,
+          tags: e.tags ?? [],
+        })),
+      });
+      return;
+    }
+
+    case "plan": {
+      const fileFlag = extractFlag(text, "file");
+      const path = fileFlag.value ?? text.trim();
+      if (!path) {
+        print('用法: plan ./timeline.json [--dir studio]');
+        process.exitCode = 1;
+        return;
+      }
+      const { readFileSync } = await import("node:fs");
+      const timeline = JSON.parse(readFileSync(path, "utf8"));
+      const dirFlag = extractFlag(text, "dir");
+      const studio = await Studio.open({ dir: dirFlag.value ?? "studio" });
+      print(studio.planSequence(timeline));
       return;
     }
 

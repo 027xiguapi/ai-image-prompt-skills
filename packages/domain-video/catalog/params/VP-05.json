@@ -1,0 +1,13 @@
+{
+  "id": "VP-05",
+  "name": "本地动画",
+  "zh": "ComfyUI 本地工作流跑动画：24fps、每段 2 秒，适合反复试镜头不烧云配额",
+  "en": "local ComfyUI animation: 24fps, 2s per segment, cheap for iterating shots",
+  "payload": {
+    "workflow": "default-animate",
+    "fps": 24,
+    "durationSec": 2,
+    "steps": 20,
+    "cfg": 6
+  }
+}

@@ -21,6 +21,9 @@ export function buildSeedance(ctx: BuildContext): ModelPayload {
   if (ctx.assets.referenceImage) params.image = ctx.assets.referenceImage;
   if (ctx.assets.firstFrame) params.first_frame_image = ctx.assets.firstFrame;
   if (ctx.assets.lastFrame) params.last_frame_image = ctx.assets.lastFrame;
+  // 序列类动作（VA-008）在云端也要显式声明 task，否则服务端按单段处理
+  const task = typeof p.task === "string" ? p.task : ctx.instruction.action.kind === "sequence" ? "sequence" : undefined;
+  if (task) params.task = task;
 
   return basePayload(ctx, "video", "seedance", {
     positive: ctx.positive.join(", "),
@@ -41,6 +44,8 @@ export function buildKling(ctx: BuildContext): ModelPayload {
   if (ctx.assets.referenceImage) params.image = ctx.assets.referenceImage;
   if (ctx.assets.firstFrame) params.image = ctx.assets.firstFrame;
   if (ctx.assets.lastFrame) params.image_tail = ctx.assets.lastFrame;
+  if (typeof p.task === "string") params.task = p.task;
+  else if (ctx.instruction.action.kind === "sequence") params.task = "sequence";
 
   return basePayload(ctx, "video", "kling", {
     positive: ctx.positive.join(", "),
@@ -86,12 +91,35 @@ export function buildFfmpeg(ctx: BuildContext): ModelPayload {
   });
 }
 
+/** ComfyUI 本地工作流：帧序列 / 动画，按镜头段发请求，参数直接映射到节点输入 */
+export function buildComfyUI(ctx: BuildContext): ModelPayload {
+  const p = ctx.params;
+  const params: Params = {
+    task: typeof p.task === "string" ? p.task : ctx.instruction.action.kind,
+    workflow: typeof p.workflow === "string" ? p.workflow : "default-animate",
+    ...pick(p, ["fps", "durationSec", "width", "height", "frames", "seed", "steps", "cfg", "format"]),
+  };
+  if (ctx.assets.firstFrame) params.first_frame = ctx.assets.firstFrame;
+  if (ctx.assets.lastFrame) params.last_frame = ctx.assets.lastFrame;
+  if (ctx.assets.referenceImage) params.image = ctx.assets.referenceImage;
+  if (Array.isArray(p.shots)) params.shots = p.shots;
+
+  return basePayload(ctx, "video", "comfyui", {
+    positive: ctx.positive.join(", "),
+    negative: ctx.negative.join(", "),
+    params,
+  });
+}
+
+/** 序列动作编出来的帧计划也走这个 target，保持 payload 形状一致 */
 export function buildVideoPayload(ctx: BuildContext, target: string): ModelPayload {
   switch (target) {
     case "seedance":
       return buildSeedance(ctx);
     case "kling":
       return buildKling(ctx);
+    case "comfyui":
+      return buildComfyUI(ctx);
     case "video-edit":
       return buildVideoEdit(ctx);
     case "ffmpeg":

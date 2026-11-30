@@ -12,6 +12,7 @@
     "@mediaforge/domain-image": "workspace:*",
     "@mediaforge/domain-video": "workspace:*",
     "@mediaforge/domain-audio": "workspace:*",
-    "@mediaforge/executor-local": "workspace:*"
+    "@mediaforge/executor-local": "workspace:*",
+    "@mediaforge/studio": "workspace:*"
   }
 }

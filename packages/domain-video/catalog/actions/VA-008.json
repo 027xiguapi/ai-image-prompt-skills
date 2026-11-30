@@ -1,0 +1,26 @@
+{
+  "id": "VA-008",
+  "name": "帧序列动画",
+  "zh": "把一段镜头时间轴编译成帧区间，交给本地 ComfyUI 或云端视频模型逐段生成，再按帧号拼回去",
+  "en": "sequence animation: compile a shot timeline into frame ranges and render each segment, local ComfyUI or cloud video model",
+  "kind": "sequence",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "comfyui",
+    "seedance",
+    "kling"
+  ],
+  "tags": [
+    "sequence",
+    "timeline",
+    "frames",
+    "animate"
+  ],
+  "status": "active"
+}

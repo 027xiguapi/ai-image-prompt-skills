@@ -124,6 +124,43 @@ test("只接受 image 域的 local 目标", () => {
   assert.equal(executor.accepts("image", "seedance"), false);
 });
 
+test("原子编辑：crop + resize + text 依次生效", async () => {
+  const source = await makePhoto();
+  const result = await executor.execute(
+    payload(
+      "local",
+      {
+        task: "ops",
+        ops: [
+          { op: "crop", x: 50, y: 50, width: 300, height: 300 },
+          { op: "resize", width: 120, height: 120 },
+          { op: "text", text: "MF", x: 8, y: 8, size: 20, color: "#ffffff" },
+        ],
+      },
+      source,
+    ),
+  );
+  const buffer = Buffer.from(result.assets[0].b64!, "base64");
+  const meta = await sharp(buffer).metadata();
+  assert.equal(meta.width, 120);
+  assert.equal(meta.height, 120);
+  assert.deepEqual((result.raw as { ops: string[] }).ops, ["crop", "resize", "text"]);
+  const { info } = await sharp(buffer).raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.channels, 4, "始终输出 RGBA，便于后续合成");
+});
+
+test("原子编辑：非法操作直接拒绝", async () => {
+  const source = await makePhoto();
+  await assert.rejects(
+    () => executor.execute(payload("local", { task: "ops", ops: [{ op: "crop", x: -5, y: 0, width: 10, height: 10 }] }, source)),
+    (e: { code?: string }) => e.code === "BAD_CONFIG",
+  );
+  await assert.rejects(
+    () => executor.execute(payload("local", { task: "ops", ops: [] }, source)),
+    (e: { code?: string }) => e.code === "BAD_CONFIG",
+  );
+});
+
 test("源图可以是 data URL 之外的本地相对路径", async () => {
   const source = await makePhoto();
   const relative = source.replace(/\\/g, "/").replace(`${process.cwd().replace(/\\/g, "/")}/`, "");
