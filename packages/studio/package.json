@@ -1,0 +1,15 @@
+{
+  "name": "@mediaforge/studio",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Studio 门面：画廊、快照、原子编辑撤销、时间轴编排、能力校验",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mediaforge/executor-local": "workspace:*",
+    "@mediaforge/kernel": "workspace:*"
+  }
+}
