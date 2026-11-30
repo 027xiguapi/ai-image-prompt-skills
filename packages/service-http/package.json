@@ -8,7 +8,9 @@
     "start": "node ./src/server.ts"
   },
   "dependencies": {
+    "@mediaforge/executor-local": "workspace:*",
     "@mediaforge/gateway": "workspace:*",
-    "@mediaforge/kernel": "workspace:*"
+    "@mediaforge/kernel": "workspace:*",
+    "@mediaforge/studio": "workspace:*"
   }
 }

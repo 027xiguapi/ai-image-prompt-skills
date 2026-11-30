@@ -2,19 +2,35 @@
  * 本地 HTTP API（零依赖，node:http）。
  *
  * 端点：
- *   GET  /health              健康检查 + 三域统计 + 执行器清单
+ *   GET  /health              健康检查 + 三域统计 + 执行器清单 + 能力表
  *   GET  /domains             三个媒体域
  *   GET  /catalog?domain=     编号摘要（前端做下拉时用），不传 domain 返回三域
  *   GET  /search?q=&domain=   检索候选
  *   POST /compose             只编排
  *   POST /generate            编排 + 执行（兼容旧路径 /run）
+ *   GET  /capabilities        执行目标能力表
+ *   GET  /gallery             Studio 画廊（?kind=&media=&limit=）
+ *   POST /gallery             把请求体里的 base64 / 路径素材入库
+ *   POST /ops                 原子编辑（?undo / ?redo 走历史）
+ *   GET  /snapshots           快照列表
+ *   POST /snapshots           打快照
+ *   POST /canvas              保存画布文档
+ *   POST /timeline            编译时间轴帧计划并做能力校验
+ *   GET  /manifest            Studio 全量清单
  *
- * 默认端口 8787，环境变量 PORT / MEDIAFORGE_CONFIG 可覆盖。
+ * 默认端口 8787，环境变量 PORT / MEDIAFORGE_CONFIG / MEDIAFORGE_STUDIO_DIR 可覆盖。
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Domain, Selection } from "@mediaforge/gateway";
 import { createGateway } from "@mediaforge/gateway";
-import { buildExecutors, loadConfig, ExecutorRouter } from "@mediaforge/kernel";
+import type { CanvasDoc, Timeline } from "@mediaforge/kernel";
+import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "@mediaforge/kernel";
+import { LocalImageExecutor } from "@mediaforge/executor-local";
+import { Studio } from "@mediaforge/studio";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const gw = createGateway();
@@ -31,6 +47,35 @@ const built = buildExecutors(loaded.config);
 for (const err of built.errors) console.error("执行器配置错误:", err);
 const router = new ExecutorRouter(built.executors);
 
+const STUDIO_DIR = process.env.MEDIAFORGE_STUDIO_DIR ?? "studio";
+const capabilities = new CapabilityRegistry();
+const localExecutor = new LocalImageExecutor();
+let studioPromise: Promise<Studio> | undefined;
+function studio(): Promise<Studio> {
+  studioPromise ??= Studio.open({ dir: STUDIO_DIR });
+  return studioPromise;
+}
+
+const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "web");
+/** 参考图库：类型清单 + 上游 handraw-style 的预览图（README 里写了署名要求） */
+const REFS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "references");
+const REF_MIME: Record<string, string> = {
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8",
+};
+const TOOL_ACTION: Record<string, string> = {
+  compress: "A-008",
+  resize: "A-009",
+  format: "A-010",
+  ocr: "A-011",
+  cutout: "A-004",
+  upscale: "A-006",
+};
+
 function json(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body, null, 2);
   res.writeHead(status, {
@@ -41,6 +86,49 @@ function json(res: ServerResponse, status: number, body: unknown): void {
     "access-control-allow-methods": "GET,POST,OPTIONS",
   });
   res.end(payload);
+}
+
+/** 原图直接以字节返回，前端 <img src="/asset?id=…"> 用 */
+async function sendAsset(res: ServerResponse, id: string): Promise<void> {
+  const st = await studio();
+  const entry = await st.store.find(id);
+  if (!entry) {
+    json(res, 404, { error: `资产不存在: ${id}` });
+    return;
+  }
+  try {
+    const buffer = await st.store.get(entry);
+    res.writeHead(200, {
+      "content-type": entry.mime,
+      "content-length": buffer.length,
+      "cache-control": "public, max-age=31536000, immutable",
+      "access-control-allow-origin": "*",
+    });
+    res.end(buffer);
+  } catch {
+    json(res, 404, { error: `资产文件缺失: ${entry.path}` });
+  }
+}
+
+async function sendRef(res: ServerResponse, rel: string): Promise<void> {
+  const root = resolve(REFS_DIR);
+  const target = resolve(root, rel);
+  if (target !== root && !target.startsWith(root + sep)) {
+    json(res, 400, { error: "非法的参考图路径" });
+    return;
+  }
+  try {
+    const buffer = await readFile(target);
+    res.writeHead(200, {
+      "content-type": REF_MIME[extname(target).toLowerCase()] ?? "application/octet-stream",
+      "content-length": buffer.length,
+      "cache-control": "public, max-age=86400",
+      "access-control-allow-origin": "*",
+    });
+    res.end(buffer);
+  } catch {
+    json(res, 404, { error: `参考图不存在: ${rel}` });
+  }
 }
 
 async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -105,6 +193,41 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
 
   try {
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      const html = await readFile(join(WEB_DIR, "index.html"));
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-length": html.length });
+      res.end(html);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/favicon.ico") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/asset") {
+      const id = url.searchParams.get("id") ?? "";
+      await sendAsset(res, id);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/references") {
+      try {
+        const manifest = JSON.parse(await readFile(join(REFS_DIR, "manifest.json"), "utf8"));
+        json(res, 200, manifest);
+      } catch {
+        json(res, 404, { error: "参考图清单缺失：references/manifest.json" });
+      }
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname.startsWith("/refs/")) {
+      const rel = decodeURIComponent(url.pathname.slice("/refs/".length));
+      await sendRef(res, rel);
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/health") {
       json(res, 200, {
         ok: true,
@@ -113,6 +236,7 @@ const server = createServer(async (req, res) => {
         executors: router.describe(gw.domains),
         configSource: loaded.source,
         configWarnings: [...loaded.warnings, ...built.errors],
+        providers: capabilities.list().map((p) => ({ id: p.id, media: p.media, local: Boolean(p.local) })),
       });
       return;
     }
@@ -149,7 +273,195 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && (url.pathname === "/generate" || url.pathname === "/run")) {
       const body = await readBody(req);
       const result = await gw.run(toSelection(body), { executors: built.executors });
+      const first = result.execution?.assets?.[0];
+      // 执行成功的产物顺手入画廊，前端下次可以直接取用
+      if (result.ok && first?.b64) {
+        const st = await studio();
+        const entry = await st.store.put(Buffer.from(first.b64, "base64"), {
+          mime: first.mime ?? "application/octet-stream",
+          media: first.media ?? "image",
+          ...(result.payload?.meta.actionId ? { actionId: result.payload.meta.actionId } : {}),
+          ...(result.executorId ? { provider: result.executorId } : {}),
+          tags: ["run"],
+        });
+        json(res, 200, { ...result, galleryId: entry.id });
+        return;
+      }
       json(res, result.ok ? 200 : 422, result);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/capabilities") {
+      json(res, 200, { providers: capabilities.toJSON() });
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/gallery") {
+      const st = await studio();
+      const id = url.searchParams.get("id");
+      if (id) {
+        const entry = await st.store.find(id);
+        json(res, entry ? 200 : 404, entry ? { entry } : { error: `资产不存在: ${id}` });
+        return;
+      }
+      const entries = await st.gallery({
+        ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" } : {}),
+        ...(url.searchParams.get("media") ? { media: url.searchParams.get("media") as "image" | "video" | "audio" } : {}),
+        ...(url.searchParams.get("actionId") ? { actionId: url.searchParams.get("actionId") as string } : {}),
+        limit: Number(url.searchParams.get("limit") ?? 40),
+      });
+      json(res, 200, { count: entries.length, entries, stats: await st.stats() });
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/gallery") {
+      const body = await readBody(req);
+      const st = await studio();
+      const b64 = body.b64 as string | undefined;
+      const file = body.path as string | undefined;
+      const buffer = b64 ? Buffer.from(b64, "base64") : file ? readFileSync(file) : undefined;
+      if (!buffer) {
+        json(res, 400, { error: "需要 b64 或 path 之一" });
+        return;
+      }
+      const entry = await st.store.put(buffer, {
+        mime: (body.mime as string) ?? "image/png",
+        media: (body.media as "image" | "video" | "audio") ?? "image",
+        actionId: body.actionId as string | undefined,
+        provider: body.provider as string | undefined,
+        tags: (body.tags as string[]) ?? ["import"],
+        note: body.note as string | undefined,
+      });
+      json(res, 200, { entry });
+      return;
+    }
+
+    /** 本机工具：给 assetId + task，服务端解析真实路径后交给 local 执行器 */
+    if (req.method === "POST" && url.pathname === "/tools") {
+      const body = await readBody(req);
+      const st = await studio();
+      const assetId = body.assetId as string | undefined;
+      const task = body.task as string | undefined;
+      if (!assetId || !task) {
+        json(res, 400, { error: "assetId 与 task 必填" });
+        return;
+      }
+      const action = TOOL_ACTION[task];
+      if (!action) {
+        json(res, 400, { error: `不支持的 task: ${task}（可用 ${Object.keys(TOOL_ACTION).join(", ")}）` });
+        return;
+      }
+      const entry = await st.store.find(assetId);
+      if (!entry) {
+        json(res, 404, { error: `资产不存在: ${assetId}` });
+        return;
+      }
+      const params: Record<string, unknown> = { task };
+      for (const key of ["quality", "format", "width", "height", "scale", "tolerance", "lang", "fit"]) {
+        if (body[key] !== undefined) params[key] = body[key];
+      }
+      const result = await localExecutor.execute({
+        domain: "image",
+        target: "local",
+        positive: "",
+        negative: "",
+        params,
+        assets: { referenceImage: join(st.store.dir, entry.path) },
+        warnings: [],
+        meta: { actionId: action, styleIds: [], constraintIds: [], createdAt: new Date().toISOString() },
+      });
+      const asset = result.assets[0];
+      const out = asset?.text
+        ? await st.store.putText(asset.text, {
+            kind: "text",
+            mime: "text/plain",
+            media: "image",
+            actionId: action,
+            provider: "local",
+            parentId: entry.id,
+            tags: [task],
+            note: `${task} · ${asset.text.length} 字`,
+          })
+        : await st.store.put(Buffer.from(asset?.b64 ?? "", "base64"), {
+            mime: asset?.mime ?? "image/png",
+            media: entry.media,
+            actionId: action,
+            provider: "local",
+            parentId: entry.id,
+            tags: [task],
+            params,
+            ...(typeof result.raw?.width === "number" ? { width: result.raw.width } : {}),
+            ...(typeof result.raw?.height === "number" ? { height: result.raw.height } : {}),
+            note: task,
+          });
+      json(res, 200, { entry: out, raw: result.raw, latencyMs: result.latencyMs, bytesBefore: entry.bytes });
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/ops") {
+      const body = await readBody(req);
+      const st = await studio();
+      const assetId = body.assetId as string | undefined;
+      if (!assetId) {
+        json(res, 400, { error: "assetId 必填" });
+        return;
+      }
+      if (body.undo) {
+        json(res, 200, await st.undo(assetId));
+        return;
+      }
+      if (body.redo) {
+        json(res, 200, await st.redo(assetId));
+        return;
+      }
+      const ops = body.ops as unknown[];
+      if (!Array.isArray(ops) || !ops.length) {
+        json(res, 400, { error: "ops 必须是非空数组" });
+        return;
+      }
+      const result = await st.applyOps(assetId, ops as never, body.note as string | undefined);
+      json(res, 200, result);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/snapshots") {
+      const st = await studio();
+      json(res, 200, { snapshots: await st.gallery({ kind: "snapshot", limit: Number(url.searchParams.get("limit") ?? 20) }) });
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/snapshots") {
+      const body = await readBody(req);
+      const st = await studio();
+      const entry = await st.snapshot((body.label as string) ?? `snap-${Date.now()}`, {
+        canvasId: body.canvasId as string | undefined,
+        galleryIds: body.galleryIds as string[] | undefined,
+        note: body.note as string | undefined,
+      });
+      json(res, 200, { entry });
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/canvas") {
+      const body = await readBody(req);
+      const st = await studio();
+      const doc = (body.canvas ?? body) as CanvasDoc;
+      const saved = await st.saveCanvas(doc, body.note as string | undefined);
+      json(res, 200, saved);
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/timeline") {
+      const body = await readBody(req);
+      const st = await studio();
+      const timeline = (body.timeline ?? body) as Timeline;
+      json(res, 200, st.planSequence(timeline));
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/manifest") {
+      const st = await studio();
+      json(res, 200, await st.manifest());
       return;
     }
 
