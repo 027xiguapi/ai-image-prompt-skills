@@ -5,6 +5,7 @@
  * 支持 SKILL.md 契约的宿主直接加载；不支持的平台丢知识库降级使用。
  */
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { Catalog, Domain, SpecItem } from "./types.ts";
 import type { DomainModule } from "./domain.ts";
@@ -315,6 +316,78 @@ render();
 `;
 }
 
+/** prompt 规约：把「怎么把编号渲染成一句话」写成机器可读的契约，避免各 Agent 各自发挥 */
+function promptSpec(catalog: Catalog): string {
+  const spec = {
+    version: "1.0",
+    domain: catalog.domain,
+    grammar: "<action> [<style>…] [<spec>] [<param>] [<constraint>…] [--ref <asset>] | <customPrompt>",
+    slots: {
+      action: { required: true, multi: false, source: "actions", note: "只有一个动作，决定执行流" },
+      style: { required: false, multi: true, source: catalog.domain === "audio" ? "voices" : "styles", note: "仅在 action.allows.style 为真时使用" },
+      spec: { required: false, multi: false, source: "specs", note: "画幅 / 时长 / 采样率" },
+      param: { required: false, multi: false, source: "params", note: "数值预设，与动作语义配套" },
+      constraint: { required: false, multi: true, source: "constraints", note: "只贡献负面词与保留项" },
+      customPrompt: { required: false, multi: false, source: "user", note: "用户原话，永远排在编号语义之后" },
+    },
+    renderOrder: ["action", "styles", "spec", "param", "constraints", "customPrompt"],
+    renderRules: [
+      "风格按 weight 升序拼接，weight 相同按编号升序",
+      "customPrompt 置于末尾，不得覆盖或改写编号语义",
+      "negative 由 constraints.negative 去重后拼接，不添加臆测内容",
+      "编号不存在时整条组合作废，不做近似替换",
+    ],
+    forbidden: [
+      "把编号翻译成自由文本提示词",
+      "动作不允许风格时硬塞风格编号",
+      "同一槽位给多个动作",
+      "忽略 errors 继续下发请求",
+    ],
+    examples: [...catalog.bundles.values()].slice(0, 3).map((b) => ({
+      combo: [b.action, ...(b.styles ?? []), b.spec, b.param].filter(Boolean).join(" "),
+      text: `${b.id} | ${b.zh}`,
+    })),
+    counts: {
+      actions: catalog.actions.size,
+      styles: catalog.styles.size,
+      specs: catalog.specs.size,
+      params: catalog.params.size,
+      constraints: catalog.constraints.size,
+      bundles: catalog.bundles.size,
+    },
+  };
+  return JSON.stringify(spec, null, 2);
+}
+
+/** 资源包清单：带 sha256，宿主可以据此判断「这份风格包有没有被改过」 */
+function resourceManifest(catalog: Catalog): string {
+  const hash = (value: unknown): string => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 12);
+  const packs = [
+    ["actions", [...catalog.actions.values()]],
+    ["styles", [...catalog.styles.values()]],
+    ["specs", [...catalog.specs.values()]],
+    ["params", [...catalog.params.values()]],
+    ["constraints", [...catalog.constraints.values()]],
+    ["bundles", [...catalog.bundles.values()]],
+  ] as const;
+
+  const manifest = {
+    version: "1.0",
+    domain: catalog.domain,
+    generatedAt: new Date().toISOString(),
+    packs: packs.map(([name, items]) => ({
+      name,
+      count: items.length,
+      hash: hash(items),
+      ids: items.map((i) => i.id),
+    })),
+
+    hintsHash: hash(catalog.hints),
+    rules: catalog.rules.map((r) => r.id),
+  };
+  return JSON.stringify(manifest, null, 2);
+}
+
 export function exportSkill(options: { outDir: string; catalog: Catalog; module: DomainModule }): { files: string[] } {
   const root = options.outDir;
   rmSync(root, { recursive: true, force: true });
@@ -329,6 +402,8 @@ export function exportSkill(options: { outDir: string; catalog: Catalog; module:
 
   write("SKILL.md", skillMd(options.catalog, options.module));
   for (const [name, content] of Object.entries(references(options.catalog))) write(join("references", name), content);
+  write(join("references", "prompt-spec.json"), promptSpec(options.catalog));
+  write(join("references", "resources.json"), resourceManifest(options.catalog));
   write("gallery/index.html", galleryHtml(options.catalog));
 
   return { files };
