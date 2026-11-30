@@ -1,0 +1,139 @@
+{
+  "version": "0.5.0",
+  "generatedAt": "2026-11-30",
+  "source": {
+    "name": "handraw-style",
+    "author": "yang0",
+    "repo": "https://github.com/yang0/handraw-style",
+    "note": "版式类型与预览图来自 handraw-style（作者 yang0），按其许可保留署名与仓库地址；详见 references/README.md"
+  },
+  "categories": [
+    { "id": "social", "title": "社媒卡", "count": 24, "hint": "小红书 / 朋友圈 / 公众号配图，单张观点或图文卡" },
+    { "id": "infographic", "title": "信息图", "count": 38, "hint": "知识科普、对比清单、流程步骤、数据长图" },
+    { "id": "comic", "title": "漫画分镜", "count": 71, "hint": "多格叙事、条漫、四格起承转合" },
+    { "id": "ip", "title": "IP 设计", "count": 13, "hint": "吉祥物定位、三视图、表情包、商业延展" },
+    { "id": "ecommerce", "title": "电商", "count": 24, "hint": "主图、多角度、细节、卖点、详情页模块" }
+  ],
+  "types": [
+    {
+      "code": "SC-001", "category": "social", "title": "上文下图社媒卡", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "social-cards-SC-001.webp",
+      "desc": "上方集中放主题文字与简短补充文案，下方放完整主图；阅读顺序清晰，构图简洁。",
+      "keywords": ["社媒卡", "上文下图", "封面", "小红书"]
+    },
+    {
+      "code": "SC-002", "category": "social", "title": "文案主导底部辅助图卡", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "social-cards-SC-002.webp",
+      "desc": "文字是视觉主体，底部只留简单图案辅助，图文之间留大块空白，纯色底。",
+      "keywords": ["社媒卡", "金句", "大字", "留白"]
+    },
+    {
+      "code": "SC-003", "category": "social", "title": "上下双格图文卡", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "social-cards-SC-003.webp",
+      "desc": "带框两宫格，每格「一行字 + 一张图」，图文无明显分界，角色高度概括。",
+      "keywords": ["社媒卡", "双格", "对照", "图文"]
+    },
+    {
+      "code": "SC-023", "category": "social", "title": "代表性情景概括知识封面卡", "aspect": "4:5", "specId": "SP-05", "actionId": "A-001",
+      "file": "social-cards-SC-023.webp",
+      "desc": "顶部三分之一是大标题，下方 4–6 个代表性情景角色环绕群像，适合知识封面。",
+      "keywords": ["社媒卡", "知识封面", "群像", "情景"]
+    },
+    {
+      "code": "IG-001", "category": "infographic", "title": "标题金字塔图标信息图", "aspect": "9:16", "specId": "SP-03", "actionId": "A-001",
+      "file": "infographics-IG-001.webp",
+      "desc": "顶部标题，主体是层级递进的金字塔，每层若干带标签图标，表达层级关系。",
+      "keywords": ["信息图", "金字塔", "层级", "图标"]
+    },
+    {
+      "code": "IG-002", "category": "infographic", "title": "中心主图标注信息图", "aspect": "9:16", "specId": "SP-03", "actionId": "A-002",
+      "file": "infographics-IG-002.webp",
+      "desc": "主图居中，四周环绕带引线的注释标签，指向主体结构或细节部位。",
+      "keywords": ["信息图", "标注", "结构", "剖面"]
+    },
+    {
+      "code": "IG-003", "category": "infographic", "title": "多行左文右图信息图", "aspect": "9:16", "specId": "SP-03", "actionId": "A-001",
+      "file": "infographics-IG-003.webp",
+      "desc": "3–5 行等高模块，每行左文右图，顶部主标题，底部可加总结——万能行程/清单版式。",
+      "keywords": ["信息图", "左文右图", "清单", "行程"]
+    },
+    {
+      "code": "IG-010", "category": "infographic", "title": "阶段等级进阶信息图", "aspect": "9:16", "specId": "SP-03", "actionId": "A-001",
+      "file": "infographics-IG-010.webp",
+      "desc": "阶梯或上升箭头表现由低到高的阶段，每阶段配小图、等级名与短说明。",
+      "keywords": ["信息图", "进阶", "等级", "阶梯"]
+    },
+    {
+      "code": "SB-001", "category": "comic", "title": "规则网格", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "comic-storyboards-SB-001.webp",
+      "desc": "面板大小接近、排列整齐，阅读顺序最稳，适合日常与对白故事。",
+      "keywords": ["漫画", "分镜", "网格", "对白"]
+    },
+    {
+      "code": "SB-002", "category": "comic", "title": "四格起承转合", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "comic-storyboards-SB-002.webp",
+      "desc": "四个等格依次承担铺垫、发展、转折、包袱，适合短笑话。",
+      "keywords": ["漫画", "四格", "起承转合", "包袱"]
+    },
+    {
+      "code": "SB-010", "category": "comic", "title": "螺旋阅读", "aspect": "3:4", "specId": "SP-02", "actionId": "A-001",
+      "file": "comic-storyboards-SB-010.webp",
+      "desc": "面板与视线围绕中心旋转，逐步逼近核心事件，适合揭示型叙事。",
+      "keywords": ["漫画", "分镜", "螺旋", "聚焦"]
+    },
+    {
+      "code": "IP-001", "category": "ip", "title": "IP 定位卡", "aspect": "1:1", "specId": "SP-01", "actionId": "A-001",
+      "file": "ip-characters-IP-001.webp",
+      "desc": "回答 IP 为什么存在：名称、一句话定位、3 个调性标签、目标受众，角色大图居中。",
+      "keywords": ["IP", "定位卡", "品牌", "吉祥物"]
+    },
+    {
+      "code": "IP-002", "category": "ip", "title": "角色形象三视图基准图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-001",
+      "file": "ip-characters-IP-002.webp",
+      "desc": "头像特写 + 正/侧/背三视图，水平排列、站姿一致，带视图标签。",
+      "keywords": ["IP", "三视图", "设定", "角色"]
+    },
+    {
+      "code": "IP-003", "category": "ip", "title": "16 宫格角色表情包", "aspect": "1:1", "specId": "SP-01", "actionId": "A-001",
+      "file": "ip-characters-IP-003.webp",
+      "desc": "16 宫格角色微信表情包，同一角色不同情绪与动作，辨识度优先。",
+      "keywords": ["IP", "表情包", "宫格", "情绪"]
+    },
+    {
+      "code": "EC-001", "category": "ecommerce", "title": "单品主图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-002",
+      "file": "ecommerce-EC-001.webp",
+      "desc": "第一眼看清商品：主体清晰、商品突出，周边元素可风格化但商品必须写实。",
+      "keywords": ["电商", "主图", "单品", "白底"]
+    },
+    {
+      "code": "EC-002", "category": "ecommerce", "title": "多角度展示图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-002",
+      "file": "ecommerce-EC-002.webp",
+      "desc": "用最有信息价值的多个视角组织画面，让用户快速看清整体结构。",
+      "keywords": ["电商", "多角度", "结构", "视角"]
+    },
+    {
+      "code": "EC-003", "category": "ecommerce", "title": "细节特写图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-002",
+      "file": "ecommerce-EC-003.webp",
+      "desc": "放大最值得关注的局部做工与质感，用特写建立品质感。",
+      "keywords": ["电商", "细节", "特写", "质感"]
+    },
+    {
+      "code": "EC-005", "category": "ecommerce", "title": "卖点标注图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-002",
+      "file": "ecommerce-EC-005.webp",
+      "desc": "把最重要的购买理由做成带引线的标注，一眼读懂卖点。",
+      "keywords": ["电商", "卖点", "标注", "详情页"]
+    },
+    {
+      "code": "EC-012", "category": "ecommerce", "title": "使用步骤 / 教程图", "aspect": "1:1", "specId": "SP-01", "actionId": "A-002",
+      "file": "ecommerce-EC-012.webp",
+      "desc": "把正确使用方式拆成有序步骤，步骤之间对齐、编号清楚。",
+      "keywords": ["电商", "步骤", "教程", "流程"]
+    },
+    {
+      "code": "EC-024", "category": "ecommerce", "title": "广告主视觉 / Hero / KV", "aspect": "16:9", "specId": "SP-04", "actionId": "A-001",
+      "file": "ecommerce-EC-024.webp",
+      "desc": "围绕商品建立单一强视觉概念，主标题大、小字少，适合投放与活动 KV。",
+      "keywords": ["电商", "KV", "主视觉", "广告"]
+    }
+  ]
+}
