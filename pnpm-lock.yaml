@@ -89,14 +89,32 @@ importers:
       '@mediaforge/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@mediaforge/studio':
+        specifier: workspace:*
+        version: link:../studio
 
   packages/kernel: {}
 
   packages/service-http:
     dependencies:
+      '@mediaforge/executor-local':
+        specifier: workspace:*
+        version: link:../executor-local
       '@mediaforge/gateway':
         specifier: workspace:*
         version: link:../gateway
+      '@mediaforge/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@mediaforge/studio':
+        specifier: workspace:*
+        version: link:../studio
+
+  packages/studio:
+    dependencies:
+      '@mediaforge/executor-local':
+        specifier: workspace:*
+        version: link:../executor-local
       '@mediaforge/kernel':
         specifier: workspace:*
         version: link:../kernel

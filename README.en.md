@@ -2,9 +2,46 @@
 
 A structured media orchestration framework for AI agents — **image, video and audio domains sharing one kernel**.
 
-Built on the numbering conventions of [handraw-style](https://github.com/yang0/handraw-style) and the execution layer of [dsh-images](https://github.com/kadaliao/dsh-images).
+Built on the numbering conventions of [handraw-style](https://github.com/yang0/handraw-style), the execution and gallery layer of [dsh-images](https://github.com/kadaliao/dsh-images), and the timeline/canvas model of [dsh-drawai](https://github.com/fourzkw/dsh-drawai).
 
 **In one line**: stop letting models improvise prompts. Pick IDs → validate → compile into a model request body. One kernel, five delivery forms: SKILL bundle / OpenClaw plugin / DSH Cordis bridge / MCP server / standalone HTTP service.
+
+## v0.4: merging the three projects
+
+They are three stages of one pipeline: **contract (handraw-style) → single-image execution + gallery (dsh-images) → timeline / interaction / versions (dsh-drawai)**. v0.4 brings the two missing stages into the kernel:
+
+| New capability | Module | Fills the gap of |
+|---|---|---|
+| Asset store (sha dedupe + lineage) | `kernel/assets.ts` | dsh-images gallery |
+| Capability registry | `kernel/capabilities.ts` | dsh-images multi-provider / dsh-drawai sequence & canvas |
+| Timeline IR (shots → frame plan) | `kernel/timeline.ts` | dsh-drawai frame sequences |
+| Atomic edits + undo stack | `kernel/ops.ts` | dsh-drawai bidirectional human-AI editing |
+| Canvas document (timeline interop) | `kernel/canvas.ts` | dsh-drawai interactive canvas |
+| Secret resolution chain | `kernel/secrets.ts` | dsh-images credentials |
+| Facade over the six | `packages/studio` | — |
+| ComfyUI local animation | `domain-video` target `comfyui` + `VA-008` | dsh-drawai local loop |
+
+Design notes: [`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.md) (Chinese).
+
+## Web workbench
+
+`packages/service-http` ships a single-file, build-free page (`web/index.html`). Start the server and open `http://127.0.0.1:8787/`:
+
+```powershell
+node packages/service-http/src/server.ts
+```
+
+The UI follows the numbered-gallery look of handraw-style: warm off-white canvas, brick-red accent, each asset gets a stable code (`MF-001`, `MF-002`, ... newest first), with category filters (all / image / text / canvas / snapshot), a 1x / 2x thumbnail switch, and a click-through into the tool bench. Six pages: **Gallery**, **Tools** (preview, local compress / resize / format / upscale / cutout / OCR, atomic edit queue with undo & redo), **Canvas** (layer list, drag, save, to-timeline), **Timeline** (edit shots, compile frame plan with issues), **Snapshots**, **Providers**.
+
+It relies on `GET /` , `GET /asset?id=` , `GET /gallery?id=` and `POST /tools` (the server resolves the assetId to a real file and hands it to the local executor), plus the existing `/gallery` `/ops` `/timeline` `/snapshots` `/capabilities` `/canvas` endpoints.
+
+## Type reference gallery
+
+A **Refs** page shows one preview per layout type so you can pick by looking instead of by imagining: 20 representative types in five groups (social cards 4, infographics 4, comic storyboards 3, IP design 3, e-commerce 6). Each card carries `code + aspect + suggested action + suggested spec`, and opening one reveals the layout description, keywords, and a copy-ready `build` command.
+
+Layout types and preview images come from [handraw-style](https://github.com/yang0/handraw-style) by yang0, reused under its licence with attribution preserved — see [`references/README.md`](references/README.md) and [`docs/07-参考图库.md`](docs/07-参考图库.md).
+
+Endpoints: `GET /references` (manifest) and `GET /refs/<file>` (preview images, path-guarded to `references/`). To add a type, drop an image and append one entry to `references/manifest.json`; no front-end change needed.
 
 ## The two problems it solves
 
@@ -18,7 +55,7 @@ Built on the numbering conventions of [handraw-style](https://github.com/yang0/h
 | Domain | ID prefixes | Actions | Default target | Capabilities |
 |---|---|---|---|---|
 | Image | `A-` `S-` `SP-` `P-` `K-` `B-` | 11 | `dsh-images` / `local` | text-to-image / img2img / inpaint / cutout / lineart / upscale / crop-and-grade / compress / resize / format / OCR |
-| Video | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 7 | `seedance` | text-to-video / image-to-video / first-last frame / style restyle / duration extension / object removal / transcode |
+| Video | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 8 | `seedance` / `comfyui` | text-to-video / image-to-video / first-last frame / style restyle / duration extension / object removal / transcode / sequence animation |
 | Audio | `AU-` `AV-` `ASP-` `AP-` `AK-` `AB-` | 6 | `tts` | TTS / voice cloning / music generation / dubbing / stem separation / denoise |
 
 Audio keeps its "styles" in `voices/`, and `AV-` IDs mean voice timbre. Each domain ships 3 bundles built from real scenarios: milk-tea avatar, product short video, short-form voiceover.
@@ -33,7 +70,7 @@ No build step. Node ≥ 22.18 runs the TypeScript directly:
 cd mediaforge
 
 pnpm install                    # link the workspace (domains import each other)
-pnpm test                       # 47 regression tests (26 compose + 10 run + 11 local)
+pnpm test                       # 66 regression tests (26 compose + 10 run + 4 wiring + 13 local + 13 studio)
 
 node packages/gateway/src/cli.ts domains    # check that all three domains load
 node packages/gateway/src/cli.ts validate   # validate the three catalogs
@@ -59,10 +96,16 @@ node packages/gateway/src/cli.ts run "A-011 P-08 | read the text"   --ref ./phot
 node packages/gateway/src/cli.ts search "turn this photo into an anime vertical short"
 node packages/gateway/src/cli.ts search "cut out this image and put it on white"
 
+# Studio (v0.4): gallery / timeline / capability checks
+node packages/gateway/src/cli.ts gallery --dir studio --limit 5
+node packages/gateway/src/cli.ts studio --dir studio
+node packages/gateway/src/cli.ts plan ./timeline.json
+node packages/gateway/src/cli.ts build "VA-008 VP-05 | three-shot product cut" --first ./frame.png
+
 # Export three SKILL bundles plus a clickable gallery
 node packages/gateway/src/cli.ts export --out dist
 
-node packages/service-http/src/server.ts    # local API: /health /domains /compose /generate
+node packages/service-http/src/server.ts    # local API + web UI at http://127.0.0.1:8787/ : /health /gallery /tools /ops /timeline /snapshots /capabilities
 node packages/adapter-mcp/src/server.ts     # MCP stdio server
 
 pwsh -File .\pack.ps1           # package into dist/mediaforge-<version>.zip (skips node_modules / out / dist)
@@ -75,7 +118,9 @@ Access      agent chat / miniprogram / batch scripts / CLI / MCP
 Gateway     gateway: domain registry, ID-based domain detection, cross-domain search, compose / run
 Domain      domain-image / domain-video / domain-audio: prefixes + catalog + builders
 Kernel      kernel: Resolver → RuleEngine → ProcessorChain → Builder → Executor
-Execution   local (sharp + tesseract) / dsh-images / sd / flux / midjourney / preprocess / seedance / kling / tts / mock
+            + assets / capabilities / timeline / ops / canvas / secrets
+Studio      studio: gallery, snapshots, replay-based undo, sequence planning, manifest
+Execution   local (sharp + tesseract) / dsh-images / sd / flux / midjourney / preprocess / seedance / kling / comfyui / tts / mock
 ```
 
 Four hard boundaries:
@@ -94,17 +139,19 @@ packages/
                       / compose / run / config / export-skill
     src/executors/    mock / http (openai-images, generic) / router
   domain-image/       image domain: catalog + sd / flux / midjourney / dsh-images / preprocess / local
-  domain-video/       video domain: catalog + seedance / kling / generic-video / video-edit / ffmpeg
+  domain-video/       video domain: catalog + seedance / kling / comfyui / generic-video / video-edit / ffmpeg
   domain-audio/       audio domain: catalog(voices/) + tts / music / audio-proc
   executor-local/     on-device image executor: sharp (compress/size/format/upscale/cutout) + tesseract.js (OCR)
-    test/             local.test.ts (11)
+    test/             local.test.ts (13)
   gateway/            domain registry, detection, cross-domain search, CLI
-    test/             compose.test.ts (26) + run.test.ts (10) + demo.ts
+    test/             compose.test.ts (26) + run.test.ts (10) + v04.test.ts (4) + demo.ts
+  studio/             studio facade: gallery / snapshots / replay undo / timeline / manifest
+    test/             studio.test.ts (13)
   adapter-skill/      form A: export SKILL bundles
   adapter-openclaw/   form B: OpenClaw light plugin (injected API, no SDK dependency)
   adapter-cordis-dsh/ form C: DSH bridge (reuses dsh-images execution)
   adapter-mcp/        form D: MCP stdio server
-  service-http/       local HTTP API for miniprograms and web frontends
+  service-http/       local HTTP API plus a single-file web UI (web/index.html)
 docs/
   00-架构设计.md       full design and trade-offs (Chinese, since v0.1)
   01-接入指南.md       integration steps per agent host
@@ -112,6 +159,7 @@ docs/
   03-静态图链路交付.md stage one (image pipeline) delivery notes
   04-三域架构.md       three-domain split: structure, routing, extension, changes vs v0.1
   05-本地图像工具.md    on-device image tools: implementation and trade-offs (Chinese)
+  06-v0.4-三项目融合.md v0.4 merge of the three reference projects (Chinese)
 vendor/tessdata/        offline OCR models (chi_sim + eng, ~30MB)
 ```
 
@@ -193,14 +241,16 @@ That is what "accuracy" means here, in a verifiable form: the ID-to-semantics re
 |---|---|
 | kernel: types / load validation / resolve / rules / pipeline / search / compose | Ready |
 | domain-image: 11 actions / 13 styles / 5 specs / 8 params / 6 constraints / 3 bundles | Ready (7 actions run on-device) |
-| domain-video: 7 actions / 8 styles / 5 specs / 4 params / 5 constraints / 3 bundles | Ready (mapping + mock, no real provider yet) |
+| domain-video: 8 actions / 8 styles / 5 specs / 5 params / 5 constraints / 3 bundles | Ready (mapping + mock, no real provider yet) |
 | domain-audio: 6 actions / 6 voices / 4 specs / 3 params / 4 constraints / 3 bundles | Ready (mapping + mock, no real provider yet) |
 | executor-local: compress / resize / format / upscale / cutout / OCR | Ready (sharp + tesseract, verified offline) |
 | execution: mock / http / router / config | Ready |
-| gateway + CLI + 47 tests | Ready |
-| service-http / adapter-mcp / adapter-skill | Ready (smoke-tested) |
+| gateway + CLI + 66 tests | Ready |
+| service-http / adapter-mcp / adapter-skill | Ready (smoke-tested, includes /tools) |
+| Web workbench (single-file page: gallery / refs / tools / canvas / timeline / snapshots / providers) | Ready (verified in a browser) |
+| Reference gallery (20 layout types, manifest, `/references` endpoints) | Ready, attribution kept |
 | adapter-openclaw / adapter-cordis-dsh | Ready, unit-tested, pending host integration |
-| Cross-domain chaining (generate an image, then animate it), canvas, frame sequences | Not started |
+| Real ComfyUI integration and cross-domain chaining | Not started |
 | ML cutout (`@imgly/background-removal-node` failed to install; flat-color flood fill only) | Open |
 
 Full design: [`docs/00-架构设计.md`](docs/00-架构设计.md), [`docs/04-三域架构.md`](docs/04-三域架构.md) and [`docs/05-本地图像工具.md`](docs/05-本地图像工具.md).

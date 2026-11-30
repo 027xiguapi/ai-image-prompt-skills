@@ -1,7 +1,7 @@
 # MediaForge
 
 跨 Agent 的结构化媒体编排框架：**图片 / 视频 / 音频三个领域模块 + 一套共享内核**。
-融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约与 [dsh-images](https://github.com/kadaliao/dsh-images) 的执行能力。
+融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约、[dsh-images](https://github.com/kadaliao/dsh-images) 的执行与画廊、[dsh-drawai](https://github.com/fourzkw/dsh-drawai) 的时间轴与画布。
 
 English: [`README.en.md`](README.en.md)
 
@@ -14,12 +14,60 @@ English: [`README.en.md`](README.en.md)
 | handraw-style | 结构化编号、跨 Agent、加风格零代码 | 输出是自由文本，模型会改写；无组合校验；无执行层 | 加 `SemanticInstruction` 结构化 AST + RuleEngine + Builder，提示词由代码渲染 |
 | dsh-images | 真能出图：多 Provider、凭据、附件、画廊 | 绑定 DSH；Recipe 是扁平文本；业务逻辑内嵌插件 | 编排抽到零依赖 kernel，执行下沉为可插拔 Executor，DSH 侧复用 dsh-images |
 
+## v0.4：三项目融合
+
+三个项目其实是一条流水线的三段：**规约（handraw-style）→ 单张执行 + 画廊（dsh-images）→ 时序 / 交互 / 版本（dsh-drawai）**。v0.4 把缺的两段补进内核：
+
+| 新能力 | 模块 | 补的是谁的位 |
+|---|---|---|
+| 资产仓（sha 去重 + 派生链） | `kernel/assets.ts` | dsh-images 的画廊 |
+| 能力表（目标能干什么） | `kernel/capabilities.ts` | dsh-images 多模型 / dsh-drawai 画布与序列 |
+| 时间轴 IR（镜头 → 帧计划） | `kernel/timeline.ts` | dsh-drawai 帧序列 |
+| 原子编辑 + 撤销栈 | `kernel/ops.ts` | dsh-drawai 双向人 AI 编辑 |
+| 画布文档（可与时间轴互转） | `kernel/canvas.ts` | dsh-drawai 交互式画布 |
+| 凭据解析链（env / file / keychain） | `kernel/secrets.ts` | dsh-images 凭据 |
+| 四个动作的门面 | `packages/studio` | 把上面六块拼起来 |
+| ComfyUI 本地动画 | `domain-video` 新 target `comfyui` + `VA-008` | dsh-drawai 本地动画闭环 |
+
+设计细节与取舍见 [`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.md)。
+
+## 前端工作台
+
+`packages/service-http` 自带一个单文件页面（无构建、无依赖），启动服务后浏览器打开 `http://127.0.0.1:8787/` 就能用：
+
+```powershell
+node packages/service-http/src/server.ts
+```
+
+页面按 handraw-style 的编号画廊风格做：米白底 + 砖红主色，**画廊页给每条资产发一个编号**（`MF-001`、`MF-002`…，按入库倒序稳定编号），有分类筛选（全部/图片/文本/画布/快照）和 1x / 2x 缩略图档位，点卡片直接进工具台。六个页面：
+
+| 页面 | 做什么 |
+|---|---|
+| 画廊 | 编号网格、分类计数、体积占比条；支持整页拖拽上传 |
+| 工具 | 单条资产的大图预览 + 全字段信息；压缩、改尺寸、转格式、放大、去背景、OCR 一键跑；原子编辑队列（缩放/裁切/调色/文字/擦除）与撤销、重做 |
+| 画布 | 新建画布、把选中图作为图层加入（等比居中）、鼠标拖动改位置、保存画布、一键转成时间轴 |
+| 时间轴 | 编辑镜头（起始秒 / 时长 / 动作 / 目标），编译成帧计划，出问题会列 error / warn |
+| 快照 | 保存与浏览会话快照 |
+| 能力表 | 11 个 Provider 的媒体、蒙版、序列、本地执行、凭据要求 |
+
+页面用到的接口都在同一次服务里：`GET /`（页面）、`GET /asset?id=`（原图二进制）、`GET /gallery?id=`、`POST /tools`（本机工具，服务端把 assetId 解析成真实文件再交给 local 执行器），加上原有的 `/gallery` `/ops` `/timeline` `/snapshots` `/capabilities` `/canvas`。
+
+## 类型参考图
+
+编号能记住，但「长什么样」得看得见。参考图页给每个版式类型配一张预览图，看完直接知道该用哪个动作和规格：
+
+- 20 个代表性类型，分五类：社媒卡 4 / 信息图 4 / 漫画分镜 3 / IP 设计 3 / 电商 6；
+- 每张卡标 `代码 + 比例 + 建议动作 + 建议规格`，点开有版式说明、关键词，以及可直接复制的 `build` 命令；
+- 版式类型与预览图来自 [handraw-style](https://github.com/yang0/handraw-style)（作者 yang0），按其许可保留署名，细节见 [`references/README.md`](references/README.md) 与 [`docs/07-参考图库.md`](docs/07-参考图库.md)。
+
+接口：`GET /references`（清单）、`GET /refs/<file>`（预览图，限制在 `references/` 目录内）。新增类型只要放图 + 往 `references/manifest.json` 里补一条，前端不用改代码。
+
 ## 三个域
 
 | 域 | 编号前缀 | 动作 | 默认执行目标 | 能力 |
 |---|---|---|---|---|
 | 图片 | `A-` `S-` `SP-` `P-` `K-` `B-` | 11 | `dsh-images` / `local` | 文生图 / 图生图 / 局部重绘 / 抠图 / 线稿 / 超分 / 裁切 / 压缩 / 改尺寸 / 转格式 / OCR |
-| 视频 | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 7 | `seedance` | 文生视频 / 图生视频 / 首尾帧 / 风格重绘 / 时长延展 / 局部擦除 / 转码 |
+| 视频 | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 8 | `seedance` / `comfyui` | 文生视频 / 图生视频 / 首尾帧 / 风格重绘 / 时长延展 / 局部擦除 / 转码 / 帧序列动画 |
 | 音频 | `AU-` `AV-` `ASP-` `AP-` `AK-` `AB-` | 6 | `tts` | TTS / 声音克隆 / 音乐生成 / 配音 / 人声分离 / 降噪 |
 
 音频的「风格」目录是 `voices/`，编号 `AV-` 表示音色。三个域各 3 个预设包，落的是真实场景：奶茶头像、产品短片、短视频口播。
@@ -34,7 +82,7 @@ English: [`README.en.md`](README.en.md)
 cd mediaforge
 
 pnpm install                    # 建立 workspace 链接（各域互相 import）
-pnpm test                       # 47 条回归（编排 26 + 执行 10 + 本地图像 11）
+pnpm test                       # 66 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + Studio 13）
 
 node packages/gateway/src/cli.ts domains    # 看三域是否加载
 node packages/gateway/src/cli.ts validate   # 校验三份 catalog 结构与引用
@@ -60,10 +108,16 @@ node packages/gateway/src/cli.ts run "A-011 P-08 | 识别文字"    --ref ./phot
 node packages/gateway/src/cli.ts search "把照片做成动漫风的竖屏短视频"
 node packages/gateway/src/cli.ts search "帮我把这张图抠出来换白底"
 
+# Studio（v0.4）：画廊 / 时间轴 / 能力表
+node packages/gateway/src/cli.ts gallery --dir studio --limit 5     # 产物清单与会话统计
+node packages/gateway/src/cli.ts studio --dir studio                # 全量清单（含能力表）
+node packages/gateway/src/cli.ts plan ./timeline.json               # 编译帧计划 + 能力校验
+node packages/gateway/src/cli.ts build "VA-008 VP-05 | 产品三段分镜" --first ./frame.png   # 序列动作 → comfyui
+
 # 导出三份 SKILL 包 + 画廊
 node packages/gateway/src/cli.ts export --out dist
 
-node packages/service-http/src/server.ts    # 本地 API：/health /domains /compose /generate
+node packages/service-http/src/server.ts    # 本地 API + 前端页面：http://127.0.0.1:8787/ （/health /gallery /tools /ops /timeline /snapshots /capabilities）
 node packages/adapter-mcp/src/server.ts     # MCP stdio server
 
 pwsh -File .\pack.ps1           # 打包成 dist/mediaforge-<版本>.zip（排除 node_modules / out / dist）
@@ -76,7 +130,9 @@ pwsh -File .\pack.ps1           # 打包成 dist/mediaforge-<版本>.zip（排�
 网关层     gateway：域注册、按编号识别域、跨域检索、compose / run
 领域层     domain-image / domain-video / domain-audio：前缀 + catalog + builder
 内核层     kernel：Resolver → RuleEngine → ProcessorChain → Builder → Executor
-执行层     local（sharp + tesseract）/ dsh-images / sd / flux / midjourney / preprocess / seedance / kling / tts / mock
+          + assets（画廊）/ capabilities（能力表）/ timeline（帧计划）/ ops（原子编辑）/ canvas / secrets
+工作室层   studio：画廊、快照、重放式撤销、时间轴编排、清单导出
+执行层     local（sharp + tesseract）/ dsh-images / sd / flux / midjourney / preprocess / seedance / kling / comfyui / tts / mock
 ```
 
 四条硬边界：
@@ -93,19 +149,22 @@ packages/
   kernel/             共享内核（零依赖）
     src/              types / domain / catalog / resolver / rule-engine / pipeline / search
                       / compose / run / config / export-skill
+                      / assets / capabilities / timeline / ops / canvas / secrets
     src/executors/    mock / http（openai-images, generic）/ router
   domain-image/       图片域：catalog + sd / flux / midjourney / dsh-images / preprocess / local
-  domain-video/       视频域：catalog + seedance / kling / generic-video / video-edit / ffmpeg
+  domain-video/       视频域：catalog + seedance / kling / comfyui / generic-video / video-edit / ffmpeg
   domain-audio/       音频域：catalog(voices/) + tts / music / audio-proc
-  executor-local/     本机图像执行器：sharp（压缩/尺寸/格式/放大/抠图）+ tesseract.js（OCR）
-    test/             local.test.ts（11）
+  executor-local/     本机图像执行器：sharp（压缩/尺寸/格式/放大/抠图/原子编辑）+ tesseract.js（OCR）
+    test/             local.test.ts（13）
+  studio/             工作室门面：画廊 / 快照 / 重放式撤销 / 时间轴 / 清单
+    test/             studio.test.ts（13）
   gateway/            域注册、识别、跨域检索、CLI
-    test/             compose.test.ts（26）+ run.test.ts（10）+ demo.ts
+    test/             compose.test.ts（26）+ run.test.ts（10）+ v04.test.ts（4）+ demo.ts
   adapter-skill/      形态 A：导出 SKILL 包
   adapter-openclaw/   形态 B：OpenClaw 轻插件（注入式，无 SDK 依赖）
   adapter-cordis-dsh/ 形态 C：DSH 桥接（复用 dsh-images 执行）
   adapter-mcp/        形态 D：MCP stdio server
-  service-http/       本地 HTTP API，给小程序 / 网页用
+  service-http/       本地 HTTP API + 单文件前端页面（web/index.html），给小程序 / 网页用
 docs/
   00-架构设计.md       完整方案与取舍（v0.1 起）
   01-接入指南.md       各 Agent 的接入步骤
@@ -113,6 +172,8 @@ docs/
   03-静态图链路交付.md  阶段一（图片链路）交付细节
   04-三域架构.md        三域拆分：结构、路由、扩展步骤、与 v0.1 差异
   05-本地图像工具.md     压缩 / 尺寸 / 格式 / 放大 / 抠图 / OCR 的实现与取舍
+  06-v0.4-三项目融合.md  画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据的融合设计
+  07-参考图库.md        类型参考图：数据契约、编号映射、接口与边界
 vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 ```
 
@@ -185,7 +246,7 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 
 - `media` 限定这个执行器承载哪些媒体，`targets` 限定哪些目标，两个都是硬条件；
 - 缺执行器明确返回 `NO_EXECUTOR`，不返回空资产、不静默降级；
-- `apiKey` 支持 `env:VAR`，变量缺失直接报错，不会拿空密钥发请求；
+- `apiKey` 支持 `env:VAR` / `file:./secrets.json#key`，取不到直接报错，不会拿空密钥发请求，日志里输出脱敏值（`sk-******jkl`）；
 - mock 永远排最后，只做兜底，产出按媒体类型不同的 SVG 卡片（图片卡片 / 视频帧条 / 音频波形）。
 
 ## 状态
@@ -194,14 +255,18 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 |---|---|
 | kernel：类型 / 加载校验 / 解析 / 规则 / 流水线 / 检索 / 编排 | 可用 |
 | domain-image：11 动作 / 13 风格 / 5 规格 / 8 参数 / 6 约束 / 3 包 | 可用（7 个动作走本机执行器） |
-| domain-video：7 动作 / 8 风格 / 5 规格 / 4 参数 / 5 约束 / 3 包 | 可用（映射 + mock，未接真实 Provider） |
+| domain-video：8 动作 / 8 风格 / 5 规格 / 5 参数 / 5 约束 / 3 包 | 可用（映射 + mock，未接真实 Provider） |
 | domain-audio：6 动作 / 6 音色 / 4 规格 / 3 参数 / 4 约束 / 3 包 | 可用（映射 + mock，未接真实 Provider） |
-| executor-local：压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / OCR | 可用（sharp + tesseract，离线跑通） |
+| executor-local：压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / OCR / 原子编辑 | 可用（sharp + tesseract，离线跑通） |
+| kernel v0.4：资产仓 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据 | 可用（33 条新测试覆盖） |
+| studio：画廊 / 快照 / 重放式撤销 / 序列编排 / 清单 | 可用 |
 | 执行层：mock / http / router / 配置 | 可用 |
-| gateway + CLI + 47 条测试 | 可用 |
-| service-http / adapter-mcp / adapter-skill | 可用（冒烟通过） |
+| gateway + CLI + 66 条测试 | 可用 |
+| service-http / adapter-mcp / adapter-skill | 可用（含 /gallery /ops /timeline /snapshots /tools，冒烟通过） |
+| 前端工作台（单文件页面：画廊 / 参考图 / 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
+| 类型参考图库（20 个版式类型 + manifest + `/references` 接口） | 可用，署名保留 |
 | adapter-openclaw / adapter-cordis-dsh | 可用，单测通过，待宿主联调 |
-| 跨域串联（先出图再动起来）、画布、帧序列 | 未开始 |
+| 真 ComfyUI 联调 / 跨域串联（先出图再动起来） | 未开始 |
 | 抠图走 ML（`@imgly/background-removal-node` 未装成，当前只有纯色泛洪） | 待定 |
 
-详细设计见 [`docs/00-架构设计.md`](docs/00-架构设计.md)、[`docs/04-三域架构.md`](docs/04-三域架构.md) 与 [`docs/05-本地图像工具.md`](docs/05-本地图像工具.md)。
+详细设计见 [`docs/00-架构设计.md`](docs/00-架构设计.md)、[`docs/04-三域架构.md`](docs/04-三域架构.md)、[`docs/05-本地图像工具.md`](docs/05-本地图像工具.md)、[`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.md) 与 [`docs/07-参考图库.md`](docs/07-参考图库.md)。
