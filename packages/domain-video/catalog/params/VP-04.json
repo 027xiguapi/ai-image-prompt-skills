@@ -1,0 +1,12 @@
+{
+  "id": "VP-04",
+  "name": "慢动作",
+  "zh": "降低运动幅度、提高帧率，适合特写",
+  "en": "slow motion, lower motion scale, higher fps",
+  "payload": {
+    "strength": 0.45,
+    "guidance": 6.5,
+    "fps": 30,
+    "motion_scale": 0.3
+  }
+}

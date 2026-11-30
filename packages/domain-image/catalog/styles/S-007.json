@@ -1,0 +1,9 @@
+{
+  "id": "S-007",
+  "name": "3D 卡通渲染",
+  "zh": "柔和体积光，圆润造型，次表面散射质感",
+  "en": "stylized 3D render, soft volumetric light, rounded forms, subsurface scattering",
+  "family": "render3d",
+  "tags": ["立体", "IP形象"],
+  "status": "active"
+}

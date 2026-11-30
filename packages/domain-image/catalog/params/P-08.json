@@ -1,0 +1,9 @@
+{
+  "id": "P-08",
+  "name": "中英混合识别",
+  "zh": "tesseract 的 chi_sim+eng 语言包，中文为主、兼容英文数字",
+  "en": "tesseract chi_sim+eng, Chinese first with English and digits",
+  "payload": { "lang": "chi_sim+eng" },
+  "tags": ["ocr", "中文", "英文"],
+  "status": "active"
+}

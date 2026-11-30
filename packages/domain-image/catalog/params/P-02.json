@@ -1,0 +1,9 @@
+{
+  "id": "P-02",
+  "name": "平衡",
+  "zh": "重绘幅度 0.55，参考图权重 1.5，风格与原图兼顾",
+  "en": "denoising 0.55, image weight 1.5, balance style and reference",
+  "payload": { "denoising": 0.55, "strength": 0.55, "iw": 1.5 },
+  "tags": ["默认", "i2i"],
+  "status": "active"
+}

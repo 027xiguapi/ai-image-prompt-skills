@@ -1,0 +1,9 @@
+{
+  "id": "ASP-02",
+  "name": "48k 立体声",
+  "zh": "48kHz 立体声 wav，适合成片配音",
+  "en": "48kHz stereo wav for final mixes",
+  "sampleRate": 48000,
+  "channels": 2,
+  "format": "wav"
+}

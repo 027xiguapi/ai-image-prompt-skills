@@ -1,0 +1,25 @@
+{
+  "id": "A-004",
+  "name": "抠图去背景",
+  "zh": "分离主体与背景，输出透明底或纯色底",
+  "en": "cut out the subject, output transparent or solid background",
+  "kind": "cutout",
+  "promptless": true,
+  "allows": {
+    "style": false,
+    "spec": false,
+    "param": false,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "local",
+    "preprocess"
+  ],
+  "tags": [
+    "cutout",
+    "matting",
+    "preprocess"
+  ],
+  "status": "active"
+}

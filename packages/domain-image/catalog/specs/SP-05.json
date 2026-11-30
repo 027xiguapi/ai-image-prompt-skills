@@ -1,0 +1,10 @@
+{
+  "id": "SP-05",
+  "name": "竖版 4:5",
+  "zh": "1080×1350，适合 Instagram 与信息流图文",
+  "en": "1080x1350 portrait, for Instagram and feed posts",
+  "width": 1080,
+  "height": 1350,
+  "ratio": "4:5",
+  "format": "jpg"
+}

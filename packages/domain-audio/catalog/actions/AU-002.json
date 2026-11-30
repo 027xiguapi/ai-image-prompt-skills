@@ -1,0 +1,21 @@
+{
+  "id": "AU-002",
+  "name": "声音克隆",
+  "zh": "用一段参考音频克隆音色，再读新文本",
+  "en": "clone the timbre from a reference clip, then speak new text",
+  "kind": "voice-clone",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceAudio": true
+  },
+  "runtime": [
+    "tts"
+  ],
+  "tags": [
+    "clone"
+  ],
+  "status": "active"
+}

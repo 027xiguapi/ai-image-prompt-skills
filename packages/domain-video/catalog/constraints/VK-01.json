@@ -1,0 +1,14 @@
+{
+  "id": "VK-01",
+  "name": "主体一致",
+  "zh": "人物与物体在整段里保持同一形态",
+  "en": "keep the subject consistent across the clip",
+  "negative": [
+    "morphing subject",
+    "changing face",
+    "identity drift"
+  ],
+  "keep": [
+    "consistent character"
+  ]
+}

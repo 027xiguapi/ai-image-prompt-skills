@@ -1,0 +1,9 @@
+{
+  "id": "ASP-01",
+  "name": "44.1k 单声道",
+  "zh": "44.1kHz 单声道 wav，通用语音输出",
+  "en": "44.1kHz mono wav",
+  "sampleRate": 44100,
+  "channels": 1,
+  "format": "wav"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "S-010",
+  "name": "像素风",
+  "zh": "低分辨率像素块，有限调色板，硬边锯齿",
+  "en": "pixel art, low resolution blocks, limited palette, crisp dithering",
+  "family": "pixel",
+  "tags": ["游戏", "复古"],
+  "status": "active"
+}

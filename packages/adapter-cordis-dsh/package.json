@@ -1,0 +1,10 @@
+{
+  "name": "@mediaforge/adapter-cordis-dsh",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "形态 C：DSH Cordis 桥接插件，复用 dsh-images 的 generate_image 执行能力",
+  "dependencies": {
+    "@mediaforge/gateway": "workspace:*"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "VP-02",
+  "name": "平衡",
+  "zh": "默认档，变化明显但主体不跑",
+  "en": "balanced, visible motion with a stable subject",
+  "payload": {
+    "strength": 0.55,
+    "guidance": 7
+  }
+}

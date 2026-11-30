@@ -1,0 +1,10 @@
+{
+  "id": "AK-01",
+  "name": "音色不变",
+  "zh": "整段保持同一音色",
+  "en": "keep the same timbre throughout",
+  "negative": [
+    "voice change",
+    "timbre drift"
+  ]
+}

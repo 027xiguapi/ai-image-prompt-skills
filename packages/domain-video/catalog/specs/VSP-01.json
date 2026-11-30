@@ -1,0 +1,12 @@
+{
+  "id": "VSP-01",
+  "name": "竖屏 9:16",
+  "zh": "720×1280，5 秒 24fps，适合短视频",
+  "en": "vertical 720x1280, 5s at 24fps",
+  "width": 720,
+  "height": 1280,
+  "ratio": "9:16",
+  "durationSec": 5,
+  "fps": 24,
+  "format": "mp4"
+}

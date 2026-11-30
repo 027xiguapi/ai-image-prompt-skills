@@ -1,0 +1,20 @@
+{
+  "id": "AB-03",
+  "name": "短视频 BGM",
+  "zh": "电子风格 30 秒音乐，无底噪",
+  "en": "30s synthetic bgm for short video",
+  "action": "AU-003",
+  "styles": [
+    "AV-006"
+  ],
+  "spec": "ASP-04",
+  "param": "AP-01",
+  "constraints": [
+    "AK-03"
+  ],
+  "tags": [
+    "bgm",
+    "音乐"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "AU-003",
+  "name": "音乐生成",
+  "zh": "用文字描述生成音乐或环境声",
+  "en": "generate music or ambience from a text description",
+  "kind": "music",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true
+  },
+  "runtime": [
+    "music"
+  ],
+  "tags": [
+    "music",
+    "bgm"
+  ],
+  "status": "active"
+}

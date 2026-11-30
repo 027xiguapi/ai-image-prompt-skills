@@ -1,0 +1,10 @@
+{
+  "id": "SP-01",
+  "name": "方图 1:1",
+  "zh": "1024×1024，适合头像、商品主图、社交方图",
+  "en": "1024x1024 square, for avatars, product cards and social posts",
+  "width": 1024,
+  "height": 1024,
+  "ratio": "1:1",
+  "format": "png"
+}

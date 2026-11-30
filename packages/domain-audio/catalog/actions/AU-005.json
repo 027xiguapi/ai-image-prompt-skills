@@ -1,0 +1,22 @@
+{
+  "id": "AU-005",
+  "name": "人声分离",
+  "zh": "把音乐拆成人声与伴奏两条音轨",
+  "en": "split a track into vocals and backing",
+  "kind": "separate",
+  "allows": {
+    "style": false,
+    "spec": false,
+    "param": false,
+    "constraint": false
+  },
+  "runtime": [
+    "audio-proc"
+  ],
+  "tags": [
+    "separate",
+    "stem"
+  ],
+  "promptless": true,
+  "status": "active"
+}

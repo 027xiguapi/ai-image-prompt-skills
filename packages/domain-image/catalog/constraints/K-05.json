@@ -1,0 +1,10 @@
+{
+  "id": "K-05",
+  "name": "纯色背景",
+  "zh": "背景必须为干净纯色，不得有杂物与场景元素",
+  "en": "background must be a clean solid color with no clutter",
+  "negative": ["busy background", "cluttered background", "landscape behind subject"],
+  "keep": ["clean solid background"],
+  "tags": ["头像", "抠图"],
+  "status": "active"
+}

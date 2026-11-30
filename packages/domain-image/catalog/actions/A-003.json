@@ -1,0 +1,25 @@
+{
+  "id": "A-003",
+  "name": "局部重绘",
+  "zh": "仅重绘蒙版区域，蒙版外像素保持原样",
+  "en": "inpaint inside the mask only, keep pixels outside the mask untouched",
+  "kind": "inpaint",
+  "allows": {
+    "style": true,
+    "spec": false,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "dsh-images",
+    "sd",
+    "flux"
+  ],
+  "tags": [
+    "inpaint",
+    "mask",
+    "局部"
+  ],
+  "status": "active"
+}

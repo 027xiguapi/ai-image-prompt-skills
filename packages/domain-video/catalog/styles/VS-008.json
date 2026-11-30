@@ -1,0 +1,10 @@
+{
+  "id": "VS-008",
+  "name": "极简产品",
+  "zh": "纯色背景、硬光、产品居中缓慢运镜",
+  "en": "minimal product film, solid background, hard light, slow centered camera move",
+  "family": "minimal",
+  "tags": [
+    "product"
+  ]
+}

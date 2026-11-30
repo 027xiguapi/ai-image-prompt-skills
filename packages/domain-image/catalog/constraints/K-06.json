@@ -1,0 +1,9 @@
+{
+  "id": "K-06",
+  "name": "无痕输出",
+  "zh": "不得添加水印、作者标记与平台 Logo",
+  "en": "no watermark, author mark or platform logo",
+  "negative": ["watermark", "logo", "author mark"],
+  "tags": ["商用", "素材"],
+  "status": "active"
+}

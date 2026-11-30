@@ -1,0 +1,21 @@
+{
+  "id": "VB-01",
+  "name": "产品短片",
+  "zh": "横屏 5 秒产品片，纯色背景硬光，镜头稳定",
+  "en": "5s landscape product film, solid background, stable camera",
+  "action": "VA-001",
+  "styles": [
+    "VS-008"
+  ],
+  "spec": "VSP-02",
+  "param": "VP-02",
+  "constraints": [
+    "VK-02",
+    "VK-03"
+  ],
+  "tags": [
+    "电商",
+    "产品"
+  ],
+  "status": "active"
+}

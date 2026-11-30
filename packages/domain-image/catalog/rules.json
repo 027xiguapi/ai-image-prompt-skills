@@ -1,0 +1,51 @@
+[
+  {
+    "id": "R-01",
+    "level": "error",
+    "code": "ACTION_REQUIRED",
+    "message": "缺少动作编号 A-xxx，无法确定要做什么",
+    "enabled": true
+  },
+  {
+    "id": "R-02",
+    "level": "error",
+    "code": "STYLE_NOT_ALLOWED",
+    "message": "该动作不允许携带风格编号，已拒绝组合",
+    "enabled": true
+  },
+  {
+    "id": "R-03",
+    "level": "warn",
+    "code": "PARAM_NOT_ALLOWED",
+    "message": "该动作不使用推理参数，参数预设已被忽略",
+    "enabled": true
+  },
+  {
+    "id": "R-04",
+    "level": "warn",
+    "code": "STYLE_FAMILY_CONFLICT",
+    "message": "同时选择了同族风格，视觉表达可能冲突",
+    "enabled": true
+  },
+  {
+    "id": "R-05",
+    "level": "error",
+    "code": "UNKNOWN_ID",
+    "message": "引用了不存在的编号",
+    "enabled": true
+  },
+  {
+    "id": "R-06",
+    "level": "warn",
+    "code": "DEPRECATED_ITEM",
+    "message": "使用了已废弃编号，建议替换",
+    "enabled": true
+  },
+  {
+    "id": "R-07",
+    "level": "error",
+    "code": "REFERENCE_REQUIRED",
+    "message": "该动作必须提供参考图",
+    "enabled": true
+  }
+]

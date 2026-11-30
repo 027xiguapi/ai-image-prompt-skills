@@ -1,0 +1,10 @@
+{
+  "id": "AK-02",
+  "name": "保留口音",
+  "zh": "不要抹掉原说话人的口音",
+  "en": "keep the speaker accent",
+  "negative": [
+    "accent removal",
+    "neutralized accent"
+  ]
+}

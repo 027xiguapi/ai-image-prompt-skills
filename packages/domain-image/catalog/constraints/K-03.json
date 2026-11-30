@@ -1,0 +1,9 @@
+{
+  "id": "K-03",
+  "name": "禁止文字",
+  "zh": "画面内不得出现文字、水印、签名、边框",
+  "en": "no text, watermark, signature or border in the frame",
+  "negative": ["text", "watermark", "letters", "signature", "border"],
+  "tags": ["干净", "素材"],
+  "status": "active"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ASP-03",
+  "name": "短句 24k",
+  "zh": "24kHz 单声道 mp3，5 秒内短句",
+  "en": "24kHz mono mp3, short phrases under 5s",
+  "sampleRate": 24000,
+  "channels": 1,
+  "format": "mp3",
+  "durationSec": 5
+}

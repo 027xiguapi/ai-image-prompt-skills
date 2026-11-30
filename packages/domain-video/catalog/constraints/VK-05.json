@@ -1,0 +1,10 @@
+{
+  "id": "VK-05",
+  "name": "干净收尾",
+  "zh": "结尾不出现突兀切断",
+  "en": "no abrupt cut at the end",
+  "negative": [
+    "abrupt cut",
+    "hard stop"
+  ]
+}

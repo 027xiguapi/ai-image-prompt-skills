@@ -1,0 +1,12 @@
+{
+  "id": "A-007",
+  "name": "裁切调色",
+  "zh": "按目标比例裁切并做色彩、亮度、对比度调整，不改画面内容",
+  "en": "crop to target ratio and adjust color, brightness and contrast, keep the content intact",
+  "kind": "edit",
+  "promptless": true,
+  "allows": { "style": false, "spec": true, "param": false, "constraint": false, "referenceImage": true },
+  "runtime": ["local", "preprocess", "generic"],
+  "tags": ["crop", "color", "edit"],
+  "status": "active"
+}

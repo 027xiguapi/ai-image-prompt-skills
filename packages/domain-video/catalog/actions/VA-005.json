@@ -1,0 +1,22 @@
+{
+  "id": "VA-005",
+  "name": "时长延展",
+  "zh": "把已有视频向前或向后延长",
+  "en": "extend the clip forward or backward in time",
+  "kind": "extend",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "seedance",
+    "kling"
+  ],
+  "tags": [
+    "extend"
+  ],
+  "status": "active"
+}

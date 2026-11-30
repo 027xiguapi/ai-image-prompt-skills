@@ -1,0 +1,10 @@
+{
+  "id": "ASP-04",
+  "name": "音乐 30s",
+  "zh": "44.1kHz 立体声 mp3，30 秒片段",
+  "en": "44.1kHz stereo mp3, 30s clip",
+  "sampleRate": 44100,
+  "channels": 2,
+  "format": "mp3",
+  "durationSec": 30
+}

@@ -1,0 +1,10 @@
+{
+  "id": "VS-002",
+  "name": "动漫赛璐璐",
+  "zh": "二维动画平涂，清晰描线",
+  "en": "2d anime cel shading, clean outlines, flat color",
+  "family": "anime",
+  "tags": [
+    "anime"
+  ]
+}

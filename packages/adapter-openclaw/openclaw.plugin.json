@@ -1,0 +1,33 @@
+{
+  "name": "mediaforge",
+  "version": "0.2.0",
+  "description": "结构化媒体编排：图片 / 视频 / 音频编号组合 → 校验 → 模型请求体",
+  "entry": "./src/index.ts",
+  "tools": [
+    "mediaforge_compose",
+    "mediaforge_search",
+    "mediaforge_domains"
+  ],
+  "supports": {
+    "customPrompt": true,
+    "referenceImage": true,
+    "firstFrame": true,
+    "referenceAudio": true,
+    "targets": [
+      "dsh-images",
+      "sd",
+      "flux",
+      "midjourney",
+      "seedance",
+      "kling",
+      "tts",
+      "music"
+    ]
+  },
+  "permissions": {
+    "filesystem": "read-skills-only",
+    "network": "none",
+    "execution": "none"
+  },
+  "note": "本清单为示意结构，实际字段以目标 OpenClaw 宿主的插件规范为准。"
+}

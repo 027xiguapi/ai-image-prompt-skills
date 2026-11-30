@@ -1,0 +1,9 @@
+{
+  "id": "P-03",
+  "name": "强风格化",
+  "zh": "重绘幅度 0.80，参考图权重 0.8，优先服从风格",
+  "en": "denoising 0.80, image weight 0.8, let the style dominate",
+  "payload": { "denoising": 0.8, "strength": 0.8, "iw": 0.8 },
+  "tags": ["风格化", "i2i"],
+  "status": "active"
+}

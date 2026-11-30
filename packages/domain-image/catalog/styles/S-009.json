@@ -1,0 +1,9 @@
+{
+  "id": "S-009",
+  "name": "极简线描",
+  "zh": "单一线宽，无填充，大量留白，克制表达",
+  "en": "minimal line drawing, single line weight, no fill, lots of negative space",
+  "family": "line",
+  "tags": ["极简", "图标"],
+  "status": "active"
+}

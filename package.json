@@ -1,0 +1,32 @@
+{
+  "name": "mediaforge",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "跨 Agent 三媒体结构化编排框架：图片 / 视频 / 音频共用一套内核与编号规约",
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "cli": "node packages/gateway/src/cli.ts",
+    "domains": "node packages/gateway/src/cli.ts domains",
+    "validate": "node packages/gateway/src/cli.ts validate",
+    "list": "node packages/gateway/src/cli.ts list",
+    "build:payload": "node packages/gateway/src/cli.ts build",
+    "run": "node packages/gateway/src/cli.ts run",
+    "search": "node packages/gateway/src/cli.ts search",
+    "export:skill": "node packages/gateway/src/cli.ts export",
+    "test": "node --test packages/gateway/test/compose.test.ts packages/gateway/test/run.test.ts packages/executor-local/test/local.test.ts",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "demo:image": "node packages/gateway/test/demo.ts image",
+    "demo:video": "node packages/gateway/test/demo.ts video",
+    "demo:audio": "node packages/gateway/test/demo.ts audio"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["sharp", "tesseract.js"]
+  }
+}

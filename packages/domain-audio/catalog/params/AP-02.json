@@ -1,0 +1,10 @@
+{
+  "id": "AP-02",
+  "name": "略快",
+  "zh": "语速提高，适合短视频节奏",
+  "en": "slightly faster, fits short video pacing",
+  "payload": {
+    "speed": 1.15,
+    "pitch": 0
+  }
+}

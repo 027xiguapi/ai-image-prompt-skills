@@ -1,0 +1,19 @@
+{
+  "id": "AB-02",
+  "name": "有声书旁白",
+  "zh": "播客旁白音色，稳定语速，音色全程一致",
+  "en": "audiobook narration, narrator voice, steady pace",
+  "action": "AU-001",
+  "styles": [
+    "AV-004"
+  ],
+  "spec": "ASP-02",
+  "param": "AP-01",
+  "constraints": [
+    "AK-01"
+  ],
+  "tags": [
+    "有声书"
+  ],
+  "status": "active"
+}

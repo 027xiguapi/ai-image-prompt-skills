@@ -1,0 +1,18 @@
+{
+  "id": "VB-03",
+  "name": "水墨转场",
+  "zh": "两张图之间做水墨风过渡，横屏 10 秒",
+  "en": "ink-wash transition between two stills, 10s landscape",
+  "action": "VA-003",
+  "styles": [],
+  "spec": "VSP-04",
+  "param": "VP-01",
+  "constraints": [
+    "VK-04"
+  ],
+  "tags": [
+    "转场",
+    "国风"
+  ],
+  "status": "active"
+}

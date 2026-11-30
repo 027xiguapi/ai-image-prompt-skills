@@ -1,0 +1,24 @@
+{
+  "id": "VA-004",
+  "name": "视频风格重绘",
+  "zh": "把已有视频逐帧重绘成新风格",
+  "en": "restyle an existing clip frame by frame",
+  "kind": "restyle",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "seedance",
+    "kling",
+    "generic-video"
+  ],
+  "tags": [
+    "restyle",
+    "v2v"
+  ],
+  "status": "active"
+}

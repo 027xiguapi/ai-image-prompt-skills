@@ -1,0 +1,10 @@
+{
+  "id": "AP-03",
+  "name": "低音",
+  "zh": "压低音高、略慢，适合叙事",
+  "en": "lower pitch, slightly slower",
+  "payload": {
+    "speed": 0.95,
+    "pitch": -2
+  }
+}

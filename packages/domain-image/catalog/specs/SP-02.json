@@ -1,0 +1,10 @@
+{
+  "id": "SP-02",
+  "name": "竖版 3:4",
+  "zh": "1024×1365，适合小红书封面与种草图",
+  "en": "1024x1365 portrait, for Xiaohongshu covers and product seeding",
+  "width": 1024,
+  "height": 1365,
+  "ratio": "3:4",
+  "format": "jpg"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "B-03",
+  "name": "表情包",
+  "zh": "方图赛璐璐风表情，纯色背景，轻微夸张表情",
+  "en": "square cel shaded sticker, solid background, slightly exaggerated expression",
+  "action": "A-002",
+  "styles": ["S-004"],
+  "spec": "SP-01",
+  "param": "P-02",
+  "constraints": ["K-05"],
+  "tags": ["表情包", "奶茶圈"],
+  "status": "active"
+}

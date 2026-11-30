@@ -1,0 +1,9 @@
+{
+  "id": "K-04",
+  "name": "禁止肢体变形",
+  "zh": "手指、四肢与人体比例必须正常",
+  "en": "no deformed hands, extra fingers or distorted anatomy",
+  "negative": ["deformed hands", "extra fingers", "distorted anatomy", "extra limbs"],
+  "tags": ["质量", "人像"],
+  "status": "active"
+}

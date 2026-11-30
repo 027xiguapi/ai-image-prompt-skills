@@ -1,0 +1,10 @@
+{
+  "id": "VS-007",
+  "name": "像素游戏",
+  "zh": "低分辨率像素、有限色板、复古游戏感",
+  "en": "pixel art game look, low resolution, limited palette, retro console vibe",
+  "family": "pixel",
+  "tags": [
+    "pixel"
+  ]
+}

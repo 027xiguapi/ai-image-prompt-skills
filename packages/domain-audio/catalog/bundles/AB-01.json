@@ -1,0 +1,20 @@
+{
+  "id": "AB-01",
+  "name": "短视频口播",
+  "zh": "温柔女声 48k 立体声，无底噪",
+  "en": "short video narration, warm female, 48k stereo, clean",
+  "action": "AU-001",
+  "styles": [
+    "AV-001"
+  ],
+  "spec": "ASP-02",
+  "param": "AP-01",
+  "constraints": [
+    "AK-03"
+  ],
+  "tags": [
+    "短视频",
+    "口播"
+  ],
+  "status": "active"
+}

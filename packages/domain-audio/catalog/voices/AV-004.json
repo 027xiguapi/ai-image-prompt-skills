@@ -1,0 +1,10 @@
+{
+  "id": "AV-004",
+  "name": "播客旁白",
+  "zh": "口语化、有停顿节奏，适合长内容",
+  "en": "podcast narrator, conversational with natural pauses",
+  "family": "narrator",
+  "tags": [
+    "podcast"
+  ]
+}

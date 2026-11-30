@@ -1,0 +1,10 @@
+{
+  "id": "AV-006",
+  "name": "电子合成",
+  "zh": "带合成感的机械音，适合科技与赛博",
+  "en": "synthetic electronic voice, slight robotic texture",
+  "family": "synth",
+  "tags": [
+    "synth"
+  ]
+}

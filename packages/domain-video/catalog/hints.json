@@ -1,0 +1,83 @@
+{
+  "actionRules": [
+    {
+      "pattern": "首尾帧|首帧.*尾帧|过渡|转场|interpolat",
+      "id": "VA-003"
+    },
+    {
+      "pattern": "延展|延长|接长|extend",
+      "id": "VA-005"
+    },
+    {
+      "pattern": "擦除|去掉.*人|去路人|消除|erase|cleanup",
+      "id": "VA-006"
+    },
+    {
+      "pattern": "转码|压缩|导出|封装|transcode|compress|码率|转成|720p|1080p|2k|4k|改分辨率|改格式|mp4|mov",
+      "id": "VA-007"
+    },
+    {
+      "pattern": "重绘|风格化|v2v|把.*视频.*改成",
+      "id": "VA-004"
+    },
+    {
+      "pattern": "图生视频|照片动起来|让.*动|动图|i2v|animate",
+      "id": "VA-002"
+    }
+  ],
+  "specHints": [
+    {
+      "pattern": "竖屏|抖音|9:16|短视频|reels",
+      "id": "VSP-01"
+    },
+    {
+      "pattern": "横屏|16:9|b站|youtube|宣传片",
+      "id": "VSP-02"
+    },
+    {
+      "pattern": "信息流|1:1|方图",
+      "id": "VSP-03"
+    },
+    {
+      "pattern": "10秒|长镜头|叙事|慢镜头",
+      "id": "VSP-04"
+    },
+    {
+      "pattern": "3秒|快剪|卡点|30帧",
+      "id": "VSP-05"
+    }
+  ],
+  "paramHints": [
+    {
+      "pattern": "稳一点|别动太多|保持原样|轻动",
+      "id": "VP-01"
+    },
+    {
+      "pattern": "大幅|夸张|炫|强烈",
+      "id": "VP-03"
+    },
+    {
+      "pattern": "慢动作|慢镜|特写",
+      "id": "VP-04"
+    }
+  ],
+  "constraintHints": [
+    {
+      "pattern": "人物不变|主体一致|不跑偏|不要变形",
+      "id": "VK-01"
+    },
+    {
+      "pattern": "镜头别抖|稳定|不要晃",
+      "id": "VK-02"
+    },
+    {
+      "pattern": "不要文字|不要字幕|去水印",
+      "id": "VK-03"
+    },
+    {
+      "pattern": "不要闪烁|别跳帧|帧不稳",
+      "id": "VK-04"
+    }
+  ],
+  "defaultParam": "VP-02"
+}

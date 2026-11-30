@@ -1,0 +1,71 @@
+{
+  "actionRules": [
+    {
+      "pattern": "克隆|复制.*声音|学.*说话|clone",
+      "id": "AU-002"
+    },
+    {
+      "pattern": "配乐|背景音乐|bgm|音乐|环境声|音效",
+      "id": "AU-003"
+    },
+    {
+      "pattern": "对口型|lip ?sync|dub|配台词|念台词",
+      "id": "AU-004"
+    },
+    {
+      "pattern": "人声分离|伴奏|拆.*音轨|分轨|stem",
+      "id": "AU-005"
+    },
+    {
+      "pattern": "降噪|去噪|底噪|回声|听不清",
+      "id": "AU-006"
+    },
+    {
+      "pattern": "朗读|念一下|念稿|转语音|配音|旁白|播客|有声书|tts|读出来|念出来",
+      "id": "AU-001"
+    }
+  ],
+  "specHints": [
+    {
+      "pattern": "短句|一句话|5秒|试音",
+      "id": "ASP-03"
+    },
+    {
+      "pattern": "音乐|30秒|bgm|片头",
+      "id": "ASP-04"
+    },
+    {
+      "pattern": "成片|立体声|48k|配音",
+      "id": "ASP-02"
+    }
+  ],
+  "paramHints": [
+    {
+      "pattern": "快一点|紧凑|节奏快",
+      "id": "AP-02"
+    },
+    {
+      "pattern": "低沉|慢一点|压低",
+      "id": "AP-03"
+    }
+  ],
+  "constraintHints": [
+    {
+      "pattern": "音色一致|声音别变|同一个人",
+      "id": "AK-01"
+    },
+    {
+      "pattern": "保留口音|口音别改",
+      "id": "AK-02"
+    },
+    {
+      "pattern": "干净|去噪|没有杂音",
+      "id": "AK-03"
+    },
+    {
+      "pattern": "口水音|换气",
+      "id": "AK-04"
+    }
+  ],
+  "defaultParam": "AP-01"
+}

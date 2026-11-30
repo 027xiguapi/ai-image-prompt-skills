@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+out/
+.tmp-out/
+
+# 本地配置（含 Provider 凭据，只提交 mediaforge.config.example.json）
+mediaforge.config.json
+
+# OCR 运行时会解压的语言包缓存（vendor/tessdata/*.gz 才是要提交的源）
+*.traineddata
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.bak
+*.tmp
+_stage*/

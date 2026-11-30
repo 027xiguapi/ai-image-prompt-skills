@@ -1,0 +1,10 @@
+{
+  "id": "K-01",
+  "name": "保留五官",
+  "zh": "必须保留原人物五官特征与辨识度",
+  "en": "preserve original facial features and identity",
+  "negative": ["different face", "changed facial identity"],
+  "keep": ["facial features", "identity"],
+  "tags": ["人像", "保真"],
+  "status": "active"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "AK-03",
+  "name": "无背景噪声",
+  "zh": "不要底噪、电流声与回声",
+  "en": "no hiss, hum or echo",
+  "negative": [
+    "noise",
+    "hiss",
+    "hum",
+    "echo"
+  ]
+}

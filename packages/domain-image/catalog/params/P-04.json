@@ -1,0 +1,9 @@
+{
+  "id": "P-04",
+  "name": "微调",
+  "zh": "重绘幅度 0.25，28 步，仅做小幅修正",
+  "en": "denoising 0.25, 28 steps, small corrections only",
+  "payload": { "denoising": 0.25, "strength": 0.25, "steps": 28 },
+  "tags": ["微调", "局部"],
+  "status": "active"
+}

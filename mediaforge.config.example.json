@@ -1,0 +1,73 @@
+{
+  "defaults": {
+    "timeoutMs": 120000
+  },
+  "executors": [
+    {
+      "type": "http",
+      "id": "dsh-images",
+      "flavor": "generic",
+      "baseUrl": "http://127.0.0.1:8080",
+      "path": "v1/images",
+      "media": ["image"],
+      "targets": ["dsh-images"],
+      "timeoutMs": 180000
+    },
+    {
+      "type": "http",
+      "id": "openai-compatible",
+      "flavor": "openai-images",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKey": "env:OPENAI_API_KEY",
+      "model": "gpt-image-1",
+      "media": ["image"],
+      "targets": ["sd", "flux"]
+    },
+    {
+      "type": "http",
+      "id": "seedance",
+      "flavor": "generic",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+      "path": "contents/generations/tasks",
+      "apiKey": "env:ARK_API_KEY",
+      "model": "doubao-seedance",
+      "media": ["video"],
+      "targets": ["seedance"],
+      "timeoutMs": 300000
+    },
+    {
+      "type": "http",
+      "id": "kling",
+      "flavor": "generic",
+      "baseUrl": "https://api.klingai.com",
+      "path": "v1/videos/image2video",
+      "apiKey": "env:KLING_API_KEY",
+      "media": ["video"],
+      "targets": ["kling", "video-edit"],
+      "timeoutMs": 300000
+    },
+    {
+      "type": "http",
+      "id": "tts",
+      "flavor": "generic",
+      "baseUrl": "http://127.0.0.1:9100",
+      "path": "v1/tts",
+      "media": ["audio"],
+      "targets": ["tts", "audio-proc"]
+    },
+    {
+      "type": "http",
+      "id": "music",
+      "flavor": "generic",
+      "baseUrl": "http://127.0.0.1:9100",
+      "path": "v1/music",
+      "media": ["audio"],
+      "targets": ["music"],
+      "timeoutMs": 240000
+    },
+    {
+      "type": "mock",
+      "id": "mock"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "VK-03",
+  "name": "禁止文字",
+  "zh": "画面中不出现文字与水印",
+  "en": "no text or watermark in frame",
+  "negative": [
+    "text",
+    "subtitle",
+    "watermark",
+    "logo"
+  ]
+}

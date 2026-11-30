@@ -1,0 +1,9 @@
+{
+  "id": "P-06",
+  "name": "双倍放大",
+  "zh": "长宽各放大 2 倍，lanczos3 重采样，质量 92",
+  "en": "2x on both axes with lanczos3 resampling, quality 92",
+  "payload": { "scale": 2, "quality": 92 },
+  "tags": ["超分", "放大", "2x"],
+  "status": "active"
+}

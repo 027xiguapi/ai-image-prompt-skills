@@ -1,0 +1,10 @@
+{
+  "id": "AP-01",
+  "name": "平稳",
+  "zh": "正常语速与音高，最通用",
+  "en": "normal speed and pitch",
+  "payload": {
+    "speed": 1,
+    "pitch": 0
+  }
+}

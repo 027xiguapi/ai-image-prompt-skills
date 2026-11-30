@@ -1,0 +1,13 @@
+{
+  "name": "@mediaforge/adapter-skill",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "形态 A：导出 OpenClaw 规范的 SKILL 包与静态画廊",
+  "scripts": {
+    "export": "node ./src/export.ts"
+  },
+  "dependencies": {
+    "@mediaforge/gateway": "workspace:*"
+  }
+}

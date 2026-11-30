@@ -1,0 +1,23 @@
+{
+  "id": "A-005",
+  "name": "线稿提取",
+  "zh": "提取干净线稿，去除色彩与噪点，用于后续上色或 ControlNet",
+  "en": "extract clean line art, drop color and noise, ready for recoloring or ControlNet",
+  "kind": "lineart",
+  "allows": {
+    "style": false,
+    "spec": false,
+    "param": false,
+    "constraint": false,
+    "referenceImage": true
+  },
+  "runtime": [
+    "preprocess"
+  ],
+  "tags": [
+    "lineart",
+    "controlnet",
+    "preprocess"
+  ],
+  "status": "active"
+}

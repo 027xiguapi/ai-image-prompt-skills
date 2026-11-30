@@ -1,0 +1,26 @@
+{
+  "id": "A-001",
+  "name": "文生图",
+  "zh": "根据文字描述直接生成全新画面",
+  "en": "text to image, generate a fresh scene from the description",
+  "kind": "t2i",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": false
+  },
+  "runtime": [
+    "dsh-images",
+    "sd",
+    "flux",
+    "midjourney",
+    "generic"
+  ],
+  "tags": [
+    "generate",
+    "t2i"
+  ],
+  "status": "active"
+}

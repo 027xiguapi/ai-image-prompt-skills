@@ -1,0 +1,24 @@
+{
+  "id": "VA-002",
+  "name": "图生视频",
+  "zh": "用一张图作为首帧生成动态视频",
+  "en": "image to video, animate the given still as the first frame",
+  "kind": "i2v",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "seedance",
+    "kling",
+    "generic-video"
+  ],
+  "tags": [
+    "animate",
+    "i2v"
+  ],
+  "status": "active"
+}

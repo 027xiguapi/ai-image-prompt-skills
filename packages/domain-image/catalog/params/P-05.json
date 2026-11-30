@@ -1,0 +1,9 @@
+{
+  "id": "P-05",
+  "name": "高压缩 WebP",
+  "zh": "质量 55 并转成 WebP，体积通常降到原图的三分之一左右",
+  "en": "quality 55 in WebP, usually about a third of the original size",
+  "payload": { "quality": 55, "format": "webp" },
+  "tags": ["压缩", "webp", "体积"],
+  "status": "active"
+}

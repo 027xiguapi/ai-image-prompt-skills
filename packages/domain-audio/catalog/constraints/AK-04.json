@@ -1,0 +1,10 @@
+{
+  "id": "AK-04",
+  "name": "无口水音",
+  "zh": "去掉明显的换气与口水声",
+  "en": "no lip smack or heavy breathing",
+  "negative": [
+    "lip smack",
+    "heavy breath"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "K-02",
+  "name": "保留构图",
+  "zh": "主体位置、大小、姿态与原图一致",
+  "en": "keep subject position, scale and pose identical to the reference",
+  "negative": ["altered composition", "cropped subject", "shifted layout"],
+  "keep": ["original composition", "subject pose"],
+  "tags": ["i2i", "保真"],
+  "status": "active"
+}

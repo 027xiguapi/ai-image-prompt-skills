@@ -1,0 +1,13 @@
+{
+  "id": "B-01",
+  "name": "奶茶头像",
+  "zh": "上传人物照转治愈绘本风方形头像，保留五官与构图",
+  "en": "photo to gentle storybook square avatar, keep face and composition",
+  "action": "A-002",
+  "styles": ["S-012"],
+  "spec": "SP-01",
+  "param": "P-02",
+  "constraints": ["K-01", "K-04"],
+  "tags": ["奶茶圈", "头像", "diy"],
+  "status": "active"
+}

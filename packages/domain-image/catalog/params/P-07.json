@@ -1,0 +1,9 @@
+{
+  "id": "P-07",
+  "name": "无损 PNG",
+  "zh": "输出 PNG，最高压缩等级与调色板量化，保留透明通道",
+  "en": "PNG output with max compression and palette quantization, alpha preserved",
+  "payload": { "format": "png", "quality": 90 },
+  "tags": ["png", "透明", "无损"],
+  "status": "active"
+}

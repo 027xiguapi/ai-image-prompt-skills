@@ -1,0 +1,12 @@
+{
+  "id": "A-006",
+  "name": "图片超分",
+  "zh": "放大分辨率并补充细节，不改变画面内容",
+  "en": "upscale resolution and enhance detail without changing the content",
+  "kind": "upscale",
+  "promptless": true,
+  "allows": { "style": false, "spec": true, "param": true, "constraint": false, "referenceImage": true },
+  "runtime": ["local", "preprocess", "generic"],
+  "tags": ["upscale", "超分"],
+  "status": "active"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "B-02",
+  "name": "小红书封面",
+  "zh": "竖版 3:4 治愈绘本风封面，画面内禁止文字",
+  "en": "3:4 storybook style cover, no text in frame",
+  "action": "A-001",
+  "styles": ["S-012"],
+  "spec": "SP-02",
+  "param": "P-03",
+  "constraints": ["K-03"],
+  "tags": ["小红书", "封面"],
+  "status": "active"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "VK-02",
+  "name": "镜头稳定",
+  "zh": "不要抖动、不要突然推拉",
+  "en": "stable camera, no shake or sudden zoom",
+  "negative": [
+    "camera shake",
+    "jitter",
+    "sudden zoom"
+  ]
+}

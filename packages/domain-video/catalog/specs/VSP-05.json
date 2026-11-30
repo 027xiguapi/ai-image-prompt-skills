@@ -1,0 +1,12 @@
+{
+  "id": "VSP-05",
+  "name": "快剪 9:16",
+  "zh": "720×1280，3 秒 30fps，适合节奏快的剪辑",
+  "en": "vertical 720x1280, 3s at 30fps",
+  "width": 720,
+  "height": 1280,
+  "ratio": "9:16",
+  "durationSec": 3,
+  "fps": 30,
+  "format": "mp4"
+}

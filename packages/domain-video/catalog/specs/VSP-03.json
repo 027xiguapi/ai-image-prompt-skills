@@ -1,0 +1,12 @@
+{
+  "id": "VSP-03",
+  "name": "方屏 1:1",
+  "zh": "960×960，4 秒 24fps，适合信息流",
+  "en": "square 960x960, 4s at 24fps",
+  "width": 960,
+  "height": 960,
+  "ratio": "1:1",
+  "durationSec": 4,
+  "fps": 24,
+  "format": "mp4"
+}

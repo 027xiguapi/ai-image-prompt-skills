@@ -1,0 +1,9 @@
+{
+  "id": "P-01",
+  "name": "保真优先",
+  "zh": "重绘幅度 0.30，参考图权重 2.0，最大程度保留原图",
+  "en": "denoising 0.30, image weight 2.0, keep the reference as close as possible",
+  "payload": { "denoising": 0.3, "strength": 0.3, "iw": 2.0 },
+  "tags": ["保真", "i2i"],
+  "status": "active"
+}

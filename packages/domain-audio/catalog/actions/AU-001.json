@@ -1,0 +1,20 @@
+{
+  "id": "AU-001",
+  "name": "文字转语音",
+  "zh": "把文字读成指定音色的语音",
+  "en": "text to speech in the selected voice",
+  "kind": "tts",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true
+  },
+  "runtime": [
+    "tts"
+  ],
+  "tags": [
+    "tts"
+  ],
+  "status": "active"
+}

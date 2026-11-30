@@ -1,0 +1,17 @@
+{
+  "name": "@mediaforge/gateway",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mediaforge/kernel": "workspace:*",
+    "@mediaforge/domain-image": "workspace:*",
+    "@mediaforge/domain-video": "workspace:*",
+    "@mediaforge/domain-audio": "workspace:*",
+    "@mediaforge/executor-local": "workspace:*"
+  }
+}

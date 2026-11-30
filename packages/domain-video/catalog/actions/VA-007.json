@@ -1,0 +1,23 @@
+{
+  "id": "VA-007",
+  "name": "转码压制",
+  "zh": "改变编码、分辨率或封装，不改变内容",
+  "en": "transcode the clip without changing its content",
+  "kind": "transcode",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": false,
+    "referenceImage": true
+  },
+  "runtime": [
+    "ffmpeg"
+  ],
+  "tags": [
+    "transcode",
+    "compress"
+  ],
+  "promptless": true,
+  "status": "active"
+}

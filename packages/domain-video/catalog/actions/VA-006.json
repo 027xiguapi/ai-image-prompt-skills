@@ -1,0 +1,23 @@
+{
+  "id": "VA-006",
+  "name": "局部擦除",
+  "zh": "擦掉视频里指定区域的人物或物体",
+  "en": "erase an object or person from the clip region",
+  "kind": "video-edit",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "video-edit"
+  ],
+  "tags": [
+    "erase",
+    "cleanup"
+  ],
+  "promptless": true,
+  "status": "active"
+}

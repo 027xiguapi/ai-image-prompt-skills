@@ -1,0 +1,10 @@
+{
+  "id": "VP-01",
+  "name": "稳",
+  "zh": "贴原图、少变化，适合做保留主体的轻动效",
+  "en": "stable, stay close to the input",
+  "payload": {
+    "strength": 0.35,
+    "guidance": 6
+  }
+}

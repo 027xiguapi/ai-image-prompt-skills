@@ -1,0 +1,10 @@
+{
+  "name": "@mediaforge/adapter-openclaw",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "形态 B：OpenClaw 轻插件（compose / search / domains，三媒体通用）",
+  "dependencies": {
+    "@mediaforge/gateway": "workspace:*"
+  }
+}

@@ -1,0 +1,335 @@
+/**
+ * SKILL 包导出（按领域各导一份）。
+ *
+ * 产物是纯 Markdown + 静态画廊，不含可执行代码：
+ * 支持 SKILL.md 契约的宿主直接加载；不支持的平台丢知识库降级使用。
+ */
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import type { Catalog, Domain, SpecItem } from "./types.ts";
+import type { DomainModule } from "./domain.ts";
+
+const DOMAIN_LABEL: Record<Domain, string> = { image: "图片", video: "视频", audio: "音频" };
+const DOMAIN_TASK: Record<Domain, string> = {
+  image: "图片生成、图生图二创、局部重绘、抠图、线稿、超分、裁切调色",
+  video: "文生视频、图生视频、首尾帧、风格化重绘、时长延展、局部擦除、转码",
+  audio: "文字转语音、声音克隆、音乐生成、配音、人声分离、降噪",
+};
+
+function table(headers: string[], rows: string[][]): string {
+  const head = `| ${headers.join(" | ")} |`;
+  const sep = `| ${headers.map(() => "---").join(" | ")} |`;
+  return [head, sep, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+}
+
+function specLine(_catalog: Catalog, spec: SpecItem): string {
+  const parts: string[] = [];
+  if (spec.width) parts.push(`${spec.width}×${spec.height}`);
+  if (spec.ratio) parts.push(spec.ratio);
+  if (spec.durationSec) parts.push(`${spec.durationSec}s`);
+  if (spec.fps) parts.push(`${spec.fps}fps`);
+  if (spec.sampleRate) parts.push(`${spec.sampleRate}Hz`);
+  if (spec.channels) parts.push(`${spec.channels}ch`);
+  if (spec.format) parts.push(spec.format);
+  return parts.join(" · ") || "-";
+}
+
+function skillMd(catalog: Catalog, module: DomainModule): string {
+  const label = DOMAIN_LABEL[catalog.domain];
+  const actions = [...catalog.actions.values()];
+  const styles = [...catalog.styles.values()];
+  const bundles = [...catalog.bundles.values()].slice(0, 3);
+
+  const styleHead = catalog.domain === "audio" ? "音色" : "风格";
+
+  return `---
+name: mediaforge-${catalog.domain}
+description: ${label}结构化编排。用户要做${DOMAIN_TASK[catalog.domain]}时使用；按编号组合输出通过校验的模型请求体，而不是自由发挥写提示词。
+version: 0.2.0
+---
+
+# MediaForge ${label}编排 Skill
+
+## 核心原则
+
+1. **不自己写提示词**。先选编号，再由框架按固定顺序渲染。
+2. **编号必须存在且组合合法**。不存在的编号会被拒绝，不会静默丢弃。
+3. **输出结构化结果**（语义指令 + 模型请求体），不是一段散文。
+4. **执行不是你的职责**。只产出编排结果，发请求交给宿主的媒体工具。
+
+## 两种模式
+
+**模式一 · 精准调用**：调用方给编号，你校验并渲染。
+**模式二 · 自然语言推荐**：先检索候选组合，列给用户确认，再走模式一。
+
+## 编号体系（${label}）
+
+### 动作（必填，单值）
+
+${table(
+  ["编号", "名称", "做什么", "允许风格", "允许参数"],
+  actions.map((a) => [a.id, a.name, a.zh, a.allows.style ? "是" : "否", a.allows.param ? "是" : "否"]),
+)}
+
+### ${styleHead}（可选，多值，仅动作允许时）
+
+${table(
+  ["编号", "名称", "家族", "描述"],
+  styles.map((s) => [s.id, s.name ?? "-", s.family ?? "-", s.zh]),
+)}
+
+### 规格
+
+${table(
+  ["编号", "名称", "参数", "适用"],
+  [...catalog.specs.values()].map((s) => [s.id, s.name, specLine(catalog, s), s.zh]),
+)}
+
+### 参数预设
+
+${table(
+  ["编号", "名称", "语义"],
+  [...catalog.params.values()].map((p) => [p.id, p.name, p.zh]),
+)}
+
+### 约束
+
+${table(
+  ["编号", "名称", "语义"],
+  [...catalog.constraints.values()].map((c) => [c.id, c.name, c.zh]),
+)}
+
+### 预设包
+
+${table(
+  ["编号", "名称", "组合", "适用"],
+  bundles.map((b) => [b.id, b.name, `${b.action}${b.styles?.length ? " + " + b.styles.join(",") : ""}${b.spec ? " + " + b.spec : ""}`, b.zh]),
+)}
+
+## 调用示例
+
+${bundles
+  .map(
+    (b) => `**${b.name}**
+
+\`\`\`
+${b.id} | ${b.zh}
+\`\`\``,
+  )
+  .join("\n\n")}
+
+## 执行侧
+
+| target | 交给谁 |
+|---|---|
+${module.targets.map((t) => `| ${t} | 对应 ${label}执行器 |`).join("\n")}
+
+宿主没有对应执行器时，**把缺执行器这件事告诉用户**，不要改编号硬凑。
+
+## 禁止行为
+
+- 不编造编号；不确定就查 references 或退回自然语言模式。
+- 不因为用户描述很细就绕过编号直接写提示词。
+- 用户补充描述永远排在编号语义之后。
+- 动作不允许${styleHead}时（如抠图、转码），不要硬塞编号。
+- 不声称自己生成了${label}；你只产出编排结果。
+
+## 校验失败时
+
+把 errors 原样告诉用户并给修正建议，不要悄悄改编号后继续。
+`;
+}
+
+function references(catalog: Catalog): Record<string, string> {
+  const out: Record<string, string> = {};
+
+  out["catalog-actions.md"] =
+    `# 动作\n\n${table(
+      ["编号", "名称", "kind", "中文", "英文", "runtime"],
+      [...catalog.actions.values()].map((a) => [a.id, a.name, a.kind, a.zh, a.en, a.runtime.join(", ")]),
+    )}\n`;
+
+  out["catalog-styles.md"] =
+    `# ${catalog.domain === "audio" ? "音色" : "风格"}\n\n${table(
+      ["编号", "名称", "家族", "中文", "英文"],
+      [...catalog.styles.values()].map((s) => [s.id, s.name, s.family ?? "-", s.zh, s.en]),
+    )}\n`;
+
+  out["catalog-specs.md"] =
+    `# 规格\n\n${table(
+      ["编号", "名称", "参数", "说明"],
+      [...catalog.specs.values()].map((s) => [s.id, s.name, specLine(catalog, s), s.zh]),
+    )}\n`;
+
+  out["catalog-params.md"] =
+    `# 参数\n\n${table(
+      ["编号", "名称", "语义", "取值"],
+      [...catalog.params.values()].map((p) => [p.id, p.name, p.zh, `\`${JSON.stringify(p.payload)}\``]),
+    )}\n`;
+
+  out["catalog-constraints.md"] =
+    `# 约束\n\n${table(
+      ["编号", "名称", "语义", "负面词"],
+      [...catalog.constraints.values()].map((c) => [c.id, c.name, c.zh, c.negative.join(", ")]),
+    )}\n`;
+
+  out["catalog-bundles.md"] =
+    `# 预设包\n\n${table(
+      ["编号", "名称", "动作", "风格/音色", "规格", "参数", "约束", "适用"],
+      [...catalog.bundles.values()].map((b) => [
+        b.id,
+        b.name,
+        b.action,
+        (b.styles ?? []).join(","),
+        b.spec ?? "-",
+        b.param ?? "-",
+        (b.constraints ?? []).join(","),
+        b.zh,
+      ]),
+    )}\n`;
+
+  out["rules.md"] =
+    `# 组合规则\n\n${table(
+      ["规则", "级别", "code", "说明"],
+      catalog.rules.map((r) => [r.id, r.level, r.code, r.message]),
+    )}\n`;
+
+  out["payload-mapping.md"] = `# payload 字段映射
+
+${catalog.domain} 域的 payload 形状：
+
+\`\`\`json
+{
+  "domain": "${catalog.domain}",
+  "target": "<执行目标>",
+  "positive": "...",
+  "negative": "...",
+  "params": { ... },
+  "assets": { "referenceImage": "...", "firstFrame": "...", "lastFrame": "...", "referenceAudio": "..." },
+  "meta": { "actionId": "..." }
+}
+\`\`\`
+
+不同 target 只影响 \`params\` 的键，**正向语义必须一致**。不要跨 target 混用参数键。
+`;
+
+  return out;
+}
+
+function galleryHtml(catalog: Catalog): string {
+  const data = {
+    domain: catalog.domain,
+    actions: [...catalog.actions.values()],
+    styles: [...catalog.styles.values()],
+    specs: [...catalog.specs.values()],
+    params: [...catalog.params.values()],
+    constraints: [...catalog.constraints.values()],
+    bundles: [...catalog.bundles.values()],
+  };
+  const payload = JSON.stringify(data).replace(/</g, "\\u003c");
+  const label = DOMAIN_LABEL[catalog.domain];
+
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaForge ${label}编号图鉴</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #fafaf8; color: #1c1c1e; }
+  h1 { font-size: 21px; margin: 0 0 6px; }
+  .sub { color: #6b6b70; font-size: 13px; margin-bottom: 20px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; position: sticky; top: 0; background: #fafaf8; padding: 8px 0; }
+  .bar input { flex: 1; min-width: 200px; padding: 9px 12px; border: 1px solid #d8d8de; border-radius: 8px; font-size: 14px; background: #fff; }
+  .chip { padding: 7px 12px; border: 1px solid #d8d8de; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; }
+  .chip.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 26px; }
+  .card { border: 1px solid #e4e4e8; border-radius: 12px; padding: 12px 14px; background: #fff; cursor: pointer; }
+  .card:active { background: #f4f4f6; }
+  .card .id { font-size: 12px; color: #8e8e93; font-family: ui-monospace, monospace; }
+  .card .nm { font-size: 15px; font-weight: 600; margin: 2px 0 6px; }
+  .card .zh { font-size: 12.5px; line-height: 1.55; color: #55555a; }
+  .h2 { font-size: 14px; letter-spacing: .04em; color: #6b6b70; text-transform: uppercase; margin: 0 0 10px; }
+  .empty { color: #8e8e93; font-size: 13px; padding: 16px 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+</style>
+</head>
+<body>
+<h1>MediaForge · ${label}</h1>
+<div class="sub">点卡片复制编号，拼起来发给 Agent。</div>
+<div class="bar">
+  <input id="q" placeholder="搜索编号 / 名称 / 标签">
+  <span class="chip" data-f="all">全部</span>
+  <span class="chip" data-f="actions">动作</span>
+  <span class="chip" data-f="styles">${catalog.domain === "audio" ? "音色" : "风格"}</span>
+  <span class="chip" data-f="specs">规格</span>
+  <span class="chip" data-f="params">参数</span>
+  <span class="chip" data-f="constraints">约束</span>
+  <span class="chip" data-f="bundles">预设包</span>
+</div>
+<div id="out"></div>
+<div class="toast" id="toast">已复制</div>
+<script>
+const DATA = ${payload};
+const LABELS = { actions: "动作", styles: "${catalog.domain === "audio" ? "音色" : "风格"}", specs: "规格", params: "参数", constraints: "约束", bundles: "预设包" };
+let filter = "all", keyword = "";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function match(it){
+  if(!keyword) return true;
+  const hay=[it.id,it.name,it.zh,it.en,(it.tags||[]).join(" "),it.family].join(" ").toLowerCase();
+  return keyword.split(/\\s+/).every(w=>hay.includes(w));
+}
+function card(it){
+  const tags=(it.tags||[]).map(t=>'<span style="font-size:11px;padding:2px 6px;border-radius:6px;background:#f2f2f4;color:#6b6b70;margin-right:4px">'+esc(t)+'</span>').join("");
+  return '<div class="card" data-id="'+esc(it.id)+'"><div class="id">'+esc(it.id)+'</div><div class="nm">'+esc(it.name)+
+    '</div><div class="zh">'+esc(it.zh||"")+'</div><div style="margin-top:8px">'+tags+'</div></div>';
+}
+function render(){
+  const out=document.getElementById("out"); out.innerHTML="";
+  let total=0;
+  for(const k of Object.keys(LABELS)){
+    if(filter!=="all"&&filter!==k) continue;
+    const items=(DATA[k]||[]).filter(match);
+    if(!items.length) continue;
+    total+=items.length;
+    out.insertAdjacentHTML("beforeend",'<div class="h2">'+LABELS[k]+' · '+items.length+'</div><div class="grid">'+items.map(card).join("")+'</div>');
+  }
+  if(!total) out.innerHTML='<div class="empty">没有匹配的编号</div>';
+  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>{
+    const id=el.dataset.id;
+    navigator.clipboard?.writeText(id).then(()=>{const t=document.getElementById("toast");t.style.opacity=1;setTimeout(()=>t.style.opacity=0,900);});
+  }));
+}
+document.getElementById("q").addEventListener("input",e=>{keyword=e.target.value.trim().toLowerCase();render();});
+document.querySelectorAll(".chip").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on"); filter=el.dataset.f; render();
+}));
+document.querySelector('.chip[data-f="all"]').classList.add("on");
+render();
+</script>
+</body>
+</html>
+`;
+}
+
+export function exportSkill(options: { outDir: string; catalog: Catalog; module: DomainModule }): { files: string[] } {
+  const root = options.outDir;
+  rmSync(root, { recursive: true, force: true });
+  mkdirSync(join(root, "references"), { recursive: true });
+  mkdirSync(join(root, "gallery"), { recursive: true });
+
+  const files: string[] = [];
+  const write = (rel: string, content: string) => {
+    writeFileSync(join(root, rel), content, "utf8");
+    files.push(rel);
+  };
+
+  write("SKILL.md", skillMd(options.catalog, options.module));
+  for (const [name, content] of Object.entries(references(options.catalog))) write(join("references", name), content);
+  write("gallery/index.html", galleryHtml(options.catalog));
+
+  return { files };
+}

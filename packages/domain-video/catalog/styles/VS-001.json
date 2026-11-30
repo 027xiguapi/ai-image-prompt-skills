@@ -1,0 +1,10 @@
+{
+  "id": "VS-001",
+  "name": "电影感",
+  "zh": "浅景深、胶片颗粒、35mm 镜头质感",
+  "en": "cinematic lighting, shallow depth of field, 35mm lens, subtle film grain",
+  "family": "cinematic",
+  "tags": [
+    "filmic"
+  ]
+}

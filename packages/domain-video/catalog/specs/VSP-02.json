@@ -1,0 +1,12 @@
+{
+  "id": "VSP-02",
+  "name": "横屏 16:9",
+  "zh": "1280×720，5 秒 24fps，适合横版内容",
+  "en": "landscape 1280x720, 5s at 24fps",
+  "width": 1280,
+  "height": 720,
+  "ratio": "16:9",
+  "durationSec": 5,
+  "fps": 24,
+  "format": "mp4"
+}

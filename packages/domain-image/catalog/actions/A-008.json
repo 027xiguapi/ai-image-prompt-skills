@@ -1,0 +1,24 @@
+{
+  "id": "A-008",
+  "name": "图片压缩",
+  "zh": "在尽量看不出差别的前提下把体积压小，质量与输出格式可调",
+  "en": "compress the image with minimal visible loss, quality and output format tunable",
+  "kind": "compress",
+  "allows": {
+    "style": false,
+    "spec": false,
+    "param": true,
+    "constraint": false,
+    "referenceImage": true
+  },
+  "runtime": [
+    "local"
+  ],
+  "promptless": true,
+  "tags": [
+    "compress",
+    "压缩",
+    "webp"
+  ],
+  "status": "active"
+}

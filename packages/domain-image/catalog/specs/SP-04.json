@@ -1,0 +1,10 @@
+{
+  "id": "SP-04",
+  "name": "横屏 16:9",
+  "zh": "1920×1080，适合 PPT 配图、网页首屏、视频画面",
+  "en": "1920x1080 landscape, for slides, hero images and video frames",
+  "width": 1920,
+  "height": 1080,
+  "ratio": "16:9",
+  "format": "png"
+}

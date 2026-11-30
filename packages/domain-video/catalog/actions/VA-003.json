@@ -1,0 +1,22 @@
+{
+  "id": "VA-003",
+  "name": "首尾帧",
+  "zh": "给定首帧与尾帧，生成中间过渡",
+  "en": "first and last frame interpolation, generate the transition",
+  "kind": "first-last",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "seedance",
+    "kling"
+  ],
+  "tags": [
+    "transition"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "S-011",
+  "name": "胶片摄影",
+  "zh": "胶片颗粒，轻微暗角，柔和过曝，真实光影",
+  "en": "analog film photography, grain, subtle vignette, soft highlights, natural light",
+  "family": "photo",
+  "tags": ["写实", "摄影"],
+  "status": "active"
+}

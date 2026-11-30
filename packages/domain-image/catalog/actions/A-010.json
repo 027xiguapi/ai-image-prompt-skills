@@ -1,0 +1,25 @@
+{
+  "id": "A-010",
+  "name": "转换格式",
+  "zh": "在 PNG / JPEG / WebP / AVIF 之间互转，画质与体积按格式特性取舍",
+  "en": "convert between PNG / JPEG / WebP / AVIF, trading quality and size per format",
+  "kind": "format",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": true,
+    "constraint": false,
+    "referenceImage": true
+  },
+  "runtime": [
+    "local"
+  ],
+  "promptless": true,
+  "tags": [
+    "format",
+    "转格式",
+    "webp",
+    "avif"
+  ],
+  "status": "active"
+}

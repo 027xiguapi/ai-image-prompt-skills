@@ -1,0 +1,16 @@
+{
+  "name": "@mediaforge/adapter-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "形态 D：MCP stdio server（三域 compose / search / run）",
+  "bin": {
+    "MediaForge-mcp": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "node ./src/server.ts"
+  },
+  "dependencies": {
+    "@mediaforge/gateway": "workspace:*"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "AU-006",
+  "name": "降噪增强",
+  "zh": "去掉底噪与回声，提升清晰度",
+  "en": "remove noise and echo, improve clarity",
+  "kind": "enhance",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": false
+  },
+  "runtime": [
+    "audio-proc"
+  ],
+  "tags": [
+    "denoise"
+  ],
+  "promptless": true,
+  "status": "active"
+}

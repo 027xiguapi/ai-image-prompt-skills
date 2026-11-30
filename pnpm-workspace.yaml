@@ -1,0 +1,5 @@
+packages:
+  - "packages/*"
+allowBuilds:
+  tesseract.js: false
+  sharp: true

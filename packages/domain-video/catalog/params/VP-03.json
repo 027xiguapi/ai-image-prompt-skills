@@ -1,0 +1,10 @@
+{
+  "id": "VP-03",
+  "name": "强动",
+  "zh": "大幅运动与重绘，适合炫技镜头",
+  "en": "strong motion and heavy restyle",
+  "payload": {
+    "strength": 0.8,
+    "guidance": 8.5
+  }
+}

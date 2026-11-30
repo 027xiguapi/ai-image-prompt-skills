@@ -1,0 +1,10 @@
+{
+  "id": "VS-005",
+  "name": "实拍胶片",
+  "zh": "自然光、轻微手持、真实材质",
+  "en": "documentary film look, natural light, slight handheld motion, realistic texture",
+  "family": "film",
+  "tags": [
+    "real"
+  ]
+}

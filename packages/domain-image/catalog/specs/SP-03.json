@@ -1,0 +1,10 @@
+{
+  "id": "SP-03",
+  "name": "竖屏 9:16",
+  "zh": "1080×1920，适合短视频封面、手机全屏海报",
+  "en": "1080x1920 vertical, for short video covers and full screen mobile posters",
+  "width": 1080,
+  "height": 1920,
+  "ratio": "9:16",
+  "format": "jpg"
+}

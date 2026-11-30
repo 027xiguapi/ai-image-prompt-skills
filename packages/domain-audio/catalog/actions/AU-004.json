@@ -1,0 +1,22 @@
+{
+  "id": "AU-004",
+  "name": "对口型配音",
+  "zh": "按已有视频节奏配一条新音轨",
+  "en": "dub a new voice track onto an existing clip",
+  "kind": "dub",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "tts"
+  ],
+  "tags": [
+    "dub",
+    "lip sync"
+  ],
+  "status": "active"
+}

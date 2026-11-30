@@ -1,0 +1,9 @@
+{
+  "id": "S-008",
+  "name": "复古印刷",
+  "zh": "网点印刷质感，轻微套色偏移，旧海报颜色",
+  "en": "vintage print texture, halftone dots, slight misregistration, aged poster palette",
+  "family": "retro",
+  "tags": ["复古", "海报"],
+  "status": "active"
+}

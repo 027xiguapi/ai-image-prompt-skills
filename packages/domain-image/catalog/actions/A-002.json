@@ -1,0 +1,25 @@
+{
+  "id": "A-002",
+  "name": "图生图二创",
+  "zh": "以参考图为构图与主体依据整图重绘",
+  "en": "img2img restyle, preserve the composition and subject of the reference image",
+  "kind": "i2i",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": true
+  },
+  "runtime": [
+    "dsh-images",
+    "sd",
+    "flux",
+    "midjourney"
+  ],
+  "tags": [
+    "restyle",
+    "i2i"
+  ],
+  "status": "active"
+}

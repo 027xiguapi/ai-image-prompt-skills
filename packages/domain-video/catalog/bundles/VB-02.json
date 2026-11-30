@@ -1,0 +1,21 @@
+{
+  "id": "VB-02",
+  "name": "动漫二创",
+  "zh": "把一张图变成动漫短视频，竖屏 5 秒",
+  "en": "turn a still into an anime clip, vertical 5s",
+  "action": "VA-002",
+  "styles": [
+    "VS-002"
+  ],
+  "spec": "VSP-01",
+  "param": "VP-03",
+  "constraints": [
+    "VK-01",
+    "VK-04"
+  ],
+  "tags": [
+    "二创",
+    "动漫"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "VA-001",
+  "name": "文生视频",
+  "zh": "用文字描述直接生成一段视频",
+  "en": "text to video, generate a clip from the description",
+  "kind": "t2v",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": false
+  },
+  "runtime": [
+    "seedance",
+    "kling",
+    "generic-video"
+  ],
+  "tags": [
+    "generate",
+    "t2v"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "VK-04",
+  "name": "无闪烁",
+  "zh": "逐帧一致，不出现闪烁与跳变",
+  "en": "no flicker or frame inconsistency",
+  "negative": [
+    "flicker",
+    "flickering",
+    "frame inconsistency",
+    "strobing"
+  ]
+}
