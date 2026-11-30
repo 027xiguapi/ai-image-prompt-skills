@@ -56,8 +56,9 @@ node packages/service-http/src/server.ts
 
 编号能记住，但「长什么样」得看得见。参考图页给每个版式类型配一张预览图，看完直接知道该用哪个动作和规格：
 
-- 20 个代表性类型，分五类：社媒卡 4 / 信息图 4 / 漫画分镜 3 / IP 设计 3 / 电商 6；
+- **全量 170 个类型**，与 handraw-style 图鉴一一对应：社媒卡 24 / 信息图 38 / 漫画分镜 71 / IP 设计 13 / 电商 24；
 - 每张卡标 `代码 + 比例 + 建议动作 + 建议规格`，点开有版式说明、关键词，以及可直接复制的 `build` 命令；
+- 清单由脚本从上游图鉴生成，拉图与重建命令见 [`docs/07-参考图库.md`](docs/07-参考图库.md)；
 - 版式类型与预览图来自 [handraw-style](https://github.com/yang0/handraw-style)（作者 yang0），按其许可保留署名，细节见 [`references/README.md`](references/README.md) 与 [`docs/07-参考图库.md`](docs/07-参考图库.md)。
 
 接口：`GET /references`（清单）、`GET /refs/<file>`（预览图，限制在 `references/` 目录内）。新增类型只要放图 + 往 `references/manifest.json` 里补一条，前端不用改代码。
@@ -264,7 +265,7 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 | gateway + CLI + 66 条测试 | 可用 |
 | service-http / adapter-mcp / adapter-skill | 可用（含 /gallery /ops /timeline /snapshots /tools，冒烟通过） |
 | 前端工作台（单文件页面：画廊 / 参考图 / 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
-| 类型参考图库（20 个版式类型 + manifest + `/references` 接口） | 可用，署名保留 |
+| 类型参考图库（170 个版式类型全量 + manifest + `/references` 接口） | 可用，署名保留 |
 | adapter-openclaw / adapter-cordis-dsh | 可用，单测通过，待宿主联调 |
 | 真 ComfyUI 联调 / 跨域串联（先出图再动起来） | 未开始 |
 | 抠图走 ML（`@imgly/background-removal-node` 未装成，当前只有纯色泛洪） | 待定 |

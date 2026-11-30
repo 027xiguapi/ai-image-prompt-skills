@@ -18,7 +18,7 @@
 references/
 ├─ manifest.json                 类型清单（code / 分类 / 比例 / 说明 / 对应动作与规格）
 └─ handraw/
-   ├─ types/<category>-<CODE>.webp   单类型预览图（19 张）
+   ├─ types/<category>-<CODE>.webp   单类型预览图（170 张，上游全量）
    ├─ layout-*.webp                 分类总览拼图（3 张）
    └─ colors-sheet-01.webp          单色主题预览
 ```
@@ -42,11 +42,19 @@ references/
 - `GET /references` → manifest（带来源说明）
 - `GET /refs/<file>` → 具体预览图（限制在 `references/` 目录内，防目录穿越）
 
-## 新增一个类型
+## 新增 / 全量同步
 
-1. 从上游取图，命名成 `<category>-<CODE>.webp` 放进 `handraw/types/`；
-2. 在 `manifest.json` 的 `types[]` 里补一条（字段照上表）；
-3. 前端「参考图」页无需改代码，按 `category` 自动分组、按 `code` 排序。
+图不是手工放的，`manifest.json` 也不是手写的——两者都由脚本从上游图鉴生成：
+
+```powershell
+pwsh -File .\scripts\fetch-handraw-refs.ps1   # 拉全部 images/layouts/**/*.webp
+node .\scripts\build-references.mjs           # 解析图鉴 → 重写 manifest.json
+```
+
+- 图默认存成 `<category>-<CODE>.webp`，已存在且 >10KB 时跳过（`-Force` 强制重拉）；
+- 下载器必须用 `Invoke-WebRequest`：本机 `curl` 连 jsDelivr 会被 reset，.NET 栈稳定；
+- 想调某个类型的比例或动作，改 `scripts/build-references.mjs` 顶部的 `OVERRIDES` 再重跑，不要手改 manifest；
+- 前端「参考图」页无需改代码，按 `category` 分组、按分类顺序 + `code` 排序。
 
 ## 后续
 

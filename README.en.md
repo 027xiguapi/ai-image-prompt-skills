@@ -37,7 +37,7 @@ It relies on `GET /` , `GET /asset?id=` , `GET /gallery?id=` and `POST /tools` (
 
 ## Type reference gallery
 
-A **Refs** page shows one preview per layout type so you can pick by looking instead of by imagining: 20 representative types in five groups (social cards 4, infographics 4, comic storyboards 3, IP design 3, e-commerce 6). Each card carries `code + aspect + suggested action + suggested spec`, and opening one reveals the layout description, keywords, and a copy-ready `build` command.
+A **Refs** page shows one preview per layout type so you can pick by looking instead of by imagining: **all 170 types** from the upstream atlas, in five groups (social cards 24, infographics 38, comic storyboards 71, IP design 13, e-commerce 24). Each card carries `code + aspect + suggested action + suggested spec`, and opening one reveals the layout description, keywords, and a copy-ready `build` command.
 
 Layout types and preview images come from [handraw-style](https://github.com/yang0/handraw-style) by yang0, reused under its licence with attribution preserved — see [`references/README.md`](references/README.md) and [`docs/07-参考图库.md`](docs/07-参考图库.md).
 
@@ -248,7 +248,7 @@ That is what "accuracy" means here, in a verifiable form: the ID-to-semantics re
 | gateway + CLI + 66 tests | Ready |
 | service-http / adapter-mcp / adapter-skill | Ready (smoke-tested, includes /tools) |
 | Web workbench (single-file page: gallery / refs / tools / canvas / timeline / snapshots / providers) | Ready (verified in a browser) |
-| Reference gallery (20 layout types, manifest, `/references` endpoints) | Ready, attribution kept |
+| Reference gallery (170 layout types, manifest, `/references` endpoints) | Ready, attribution kept |
 | adapter-openclaw / adapter-cordis-dsh | Ready, unit-tested, pending host integration |
 | Real ComfyUI integration and cross-domain chaining | Not started |
 | ML cutout (`@imgly/background-removal-node` failed to install; flat-color flood fill only) | Open |
