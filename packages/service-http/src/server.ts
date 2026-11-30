@@ -22,7 +22,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Domain, Selection } from "@mediaforge/gateway";
@@ -209,6 +209,40 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/asset") {
       const id = url.searchParams.get("id") ?? "";
       await sendAsset(res, id);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/templates") {
+      try {
+        const dir = join(REFS_DIR, "templates");
+        const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+        const categories = [];
+        const items = [];
+        for (const file of files) {
+          const pack = JSON.parse(await readFile(join(dir, file), "utf8"));
+          categories.push({
+            id: pack.category,
+            title: pack.title,
+            prefix: pack.prefix,
+            accent: pack.accent,
+            note: pack.note,
+            source: pack.source ?? [],
+            count: pack.items.length,
+          });
+          for (const item of pack.items) items.push({ ...item, category: pack.category });
+        }
+        const order = ["photo", "handdrawn", "magazine", "knowledge", "figurine", "sticker", "illustration", "product", "comic"];
+        categories.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        items.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.code.localeCompare(b.code, "en"));
+        json(res, 200, {
+          version: "0.5.0",
+          note: "提示词模板改编自公开的 prompt 合集，品牌与工作室名已替换为风格描述；使用前请自行核对与调整。",
+          categories,
+          items,
+        });
+      } catch {
+        json(res, 404, { error: "模板库缺失：references/templates/*.json" });
+      }
       return;
     }
 

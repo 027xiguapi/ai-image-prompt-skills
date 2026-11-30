@@ -43,6 +43,14 @@ Layout types and preview images come from [handraw-style](https://github.com/yan
 
 Endpoints: `GET /references` (manifest) and `GET /refs/<file>` (preview images, path-guarded to `references/`). To add a type, drop an image and append one entry to `references/manifest.json`; no front-end change needed.
 
+## Prompt template library
+
+The refs page answers "what does this layout look like"; the templates page answers "how do I write this kind of prompt". **191 templates** across nine directions — photo editing 25, hand-drawn 22, magazine/poster 21, knowledge graphics 22, 3D figurine 20, stickers 20, illustration 22, product 20, comic 19.
+
+Each entry carries composition / lighting / palette, a ready-to-edit prompt body, and the mapped action + spec ids. They are adapted from eight public prompt collections (MIT / Apache-2.0 / CC BY 4.0 / CC0); **brand and studio names were replaced with style descriptions**, attribution is kept per category. Details: [`docs/08-提示词模板库.md`](docs/08-提示词模板库.md).
+
+Endpoint: `GET /templates`. To add a category, drop a JSON file of the same shape into `references/templates/`.
+
 ## The two problems it solves
 
 | Reference | Strength | Weakness | What MediaForge does |
@@ -249,6 +257,7 @@ That is what "accuracy" means here, in a verifiable form: the ID-to-semantics re
 | service-http / adapter-mcp / adapter-skill | Ready (smoke-tested, includes /tools) |
 | Web workbench (single-file page: gallery / refs / tools / canvas / timeline / snapshots / providers) | Ready (verified in a browser) |
 | Reference gallery (170 layout types, manifest, `/references` endpoints) | Ready, attribution kept |
+| Prompt template library (9 categories, 191 templates, `/templates`) | Ready, attribution kept |
 | adapter-openclaw / adapter-cordis-dsh | Ready, unit-tested, pending host integration |
 | Real ComfyUI integration and cross-domain chaining | Not started |
 | ML cutout (`@imgly/background-removal-node` failed to install; flat-color flood fill only) | Open |

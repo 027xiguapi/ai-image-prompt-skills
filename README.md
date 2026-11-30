@@ -63,6 +63,16 @@ node packages/service-http/src/server.ts
 
 接口：`GET /references`（清单）、`GET /refs/<file>`（预览图，限制在 `references/` 目录内）。新增类型只要放图 + 往 `references/manifest.json` 里补一条，前端不用改代码。
 
+## 提示词模板库
+
+参考图解决「版式长什么样」，模板解决「这一类该怎么写」。**191 条**模板按九个方向拆开：
+
+- 照片改造 25 / 手绘 22 / 杂志海报 21 / 知识图解 22 / 3D 手办 20 / 表情动图 20 / 插画 22 / 产品图 20 / 漫画 19；
+- 每条都有构图、光线、配色三要素，一段可直接改写主体后就用的正文，以及映射好的动作与规格编号；
+- 改编自 8 个公开 prompt 合集（MIT / Apache-2.0 / CC BY 4.0 / CC0），**品牌与工作室名已替换成风格描述**，署名随分类保留，详见 [`docs/08-提示词模板库.md`](docs/08-提示词模板库.md)。
+
+接口：`GET /templates`（九类 + 191 条，已排序）。新增一类只需在 `references/templates/` 放一个同结构 JSON，前端自动出分类。
+
 ## 三个域
 
 | 域 | 编号前缀 | 动作 | 默认执行目标 | 能力 |
@@ -175,6 +185,7 @@ docs/
   05-本地图像工具.md     压缩 / 尺寸 / 格式 / 放大 / 抠图 / OCR 的实现与取舍
   06-v0.4-三项目融合.md  画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据的融合设计
   07-参考图库.md        类型参考图：数据契约、编号映射、接口与边界
+  08-提示词模板库.md    九类 191 条模板：数据结构、改编原则、许可与接口
 vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 ```
 
@@ -264,8 +275,9 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 | 执行层：mock / http / router / 配置 | 可用 |
 | gateway + CLI + 66 条测试 | 可用 |
 | service-http / adapter-mcp / adapter-skill | 可用（含 /gallery /ops /timeline /snapshots /tools，冒烟通过） |
-| 前端工作台（单文件页面：画廊 / 参考图 / 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
+| 前端工作台（单文件页面：画廊 / 参考图 / 模板 / 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
 | 类型参考图库（170 个版式类型全量 + manifest + `/references` 接口） | 可用，署名保留 |
+| 提示词模板库（九类 191 条 + `/templates` 接口） | 可用，署名保留 |
 | adapter-openclaw / adapter-cordis-dsh | 可用，单测通过，待宿主联调 |
 | 真 ComfyUI 联调 / 跨域串联（先出图再动起来） | 未开始 |
 | 抠图走 ML（`@imgly/background-removal-node` 未装成，当前只有纯色泛洪） | 待定 |

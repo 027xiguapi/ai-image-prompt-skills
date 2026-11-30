@@ -17,6 +17,7 @@
 ```
 references/
 ├─ manifest.json                 类型清单（code / 分类 / 比例 / 说明 / 对应动作与规格）
+├─ templates/<category>.json     九类提示词模板（191 条，含构图/光线/配色与正文）
 └─ handraw/
    ├─ types/<category>-<CODE>.webp   单类型预览图（170 张，上游全量）
    ├─ layout-*.webp                 分类总览拼图（3 张）
@@ -41,6 +42,16 @@ references/
 
 - `GET /references` → manifest（带来源说明）
 - `GET /refs/<file>` → 具体预览图（限制在 `references/` 目录内，防目录穿越）
+
+模板库另有一个合并端点 `GET /templates`：读 `templates/*.json`，按固定顺序拼成 `{categories, items}`。
+
+## 模板库（templates/）
+
+`templates/` 下每个文件是一类风格模板（照片改造 / 手绘 / 杂志海报 / 知识图解 / 3D 手办 / 表情动图 / 插画 / 产品图 / 漫画），共 191 条：
+
+- 每条含 `structure`（构图）、`light`（光线）、`palette`（配色）、`template`（可直接改写主体后使用的正文）、`aspect/specId/actionId`；
+- 改编自 8 个公开 prompt 合集（MIT / Apache-2.0 / CC BY 4.0 / CC0），**品牌与工作室名已换成风格描述**；每个分类的 `source` 字段保留来源与许可证，详情页与 `docs/08-提示词模板库.md` 同步展示；
+- 新增一类：放一个同结构 JSON 即可，服务端与前端不需要改代码。
 
 ## 新增 / 全量同步
 

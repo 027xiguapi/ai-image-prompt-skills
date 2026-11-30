@@ -136,6 +136,24 @@
   .refdetail .tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .refdetail .cmd { font-family: var(--mono); font-size: 12px; background: #f4efe7; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; word-break: break-all; margin-top: 8px; }
 
+  /* 提示词模板 */
+  .tplgrid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .tplgrid.big { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .tplgrid .tile .shot { aspect-ratio: 16 / 10; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 14px 16px; color: #fff; border-bottom: 0; }
+  .tplgrid .tile .shot .tt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tplgrid .tile .shot .tt-code { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; opacity: .92; }
+  .tplgrid .tile .shot .tt-cat { font-size: 11px; padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 99px; opacity: .9; }
+  .tplgrid .tile .shot .tt-title { margin-top: auto; font-size: 18px; font-weight: 800; line-height: 1.28; letter-spacing: -.2px; text-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+  .tplgrid .tile .shot .tt-desc { font-size: 12px; line-height: 1.5; opacity: .88; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tplgrid .tile .cap { border-top: 1px solid var(--line); }
+  .tplgrid .tile .cap .name { font-size: 12px; color: var(--muted); }
+  .tplbody { background: #f7f2ea; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.75; }
+  .tplbody .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .tplbody .k { font-weight: 700; }
+  .tplmeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  .tplmeta > div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  .tplmeta .lbl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); display: block; margin-bottom: 3px; }
+
   /* ---------- 通用面板 ---------- */
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .panel h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .04em; color: var(--accent); font-weight: 700; }
@@ -187,6 +205,7 @@
   <nav class="nav">
     <button class="navpill on" data-page="gallery">画廊<span class="num" id="nGallery">0</span></button>
     <button class="navpill" data-page="refs">参考图<span class="num" id="nRefs">0</span></button>
+    <button class="navpill" data-page="templates">模板<span class="num" id="nTpl">0</span></button>
     <button class="navpill" data-page="tools">工具</button>
     <button class="navpill" data-page="canvas">画布</button>
     <button class="navpill" data-page="timeline">时间轴</button>
@@ -243,6 +262,27 @@
   <div class="filters" id="refCatRow"></div>
   <div class="grid refgrid" id="refGrid"></div>
   <div class="panel refdetail" id="refDetail" hidden></div>
+</section>
+
+<!-- 提示词模板库 -->
+<section class="page" id="page-templates" hidden>
+  <div class="page-head">
+    <div>
+      <h1>提示词模板库</h1>
+      <p class="desc">
+        191 条按九个方向拆开的结构化模板：照片改造 / 手绘 / 杂志海报 / 知识图解 / 3D 手办 / 表情动图 / 插画 / 产品图 / 漫画。
+        改编自公开的 prompt 合集，品牌与工作室名已换成风格描述，用之前按自己的主体与场景改写。
+      </p>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg" id="tplSeg">
+      <button data-tplz="1" class="on">1x</button>
+      <button data-tplz="2">2x</button>
+    </div>
+  </div>
+  <div class="filters" id="tplCatRow"></div>
+  <div class="grid refgrid tplgrid" id="tplGrid"></div>
+  <div class="panel refdetail" id="tplDetail" hidden></div>
 </section>
 
 <!-- 工具 -->
@@ -445,9 +485,13 @@ const state = {
   refFilter: "all",
   refZoom: 1,
   refSel: null,
+  tpls: null,
+  tplFilter: "all",
+  tplZoom: 1,
+  tplSel: null,
 };
 let toastTimer = 0;
-const PAGES = ["gallery", "refs", "tools", "canvas", "timeline", "snapshots", "providers"];
+const PAGES = ["gallery", "refs", "templates", "tools", "canvas", "timeline", "snapshots", "providers"];
 
 function toast(msg, isErr) {
   const el = $("toast");
@@ -480,6 +524,7 @@ function switchPage(name) {
   for (const p of PAGES) $("page-" + p).hidden = p !== name;
   if (name === "gallery") renderGallery();
   if (name === "refs") loadReferences().then(renderRefs).catch((e) => toast(e.message, true));
+  if (name === "templates") loadTemplates().then(renderTpls).catch((e) => toast(e.message, true));
   if (name === "canvas") drawStage();
   if (name === "timeline") renderShots();
   if (name === "snapshots") loadSnapshots();
@@ -703,6 +748,123 @@ function showRefDetail(t) {
     state.refSel = null;
     box.hidden = true;
     renderRefs();
+  };
+}
+
+/* ---------------- 提示词模板库（九类风格模板） ---------------- */
+
+async function loadTemplates() {
+  if (state.tpls) return state.tpls;
+  const data = await api("/templates");
+  state.tpls = data;
+  $("nTpl").textContent = data.items.length;
+  return data;
+}
+
+function tplCat(id) {
+  return (state.tpls && state.tpls.categories.find((c) => c.id === id)) || null;
+}
+
+function renderTplCats() {
+  const items = state.tpls.items;
+  const counts = { all: items.length };
+  for (const t of items) counts[t.category] = (counts[t.category] || 0) + 1;
+  const defs = [["all", "全部"], ...state.tpls.categories.map((c) => [c.id, c.title])];
+  $("tplCatRow").innerHTML = defs
+    .map(([k, label]) => `<button class="chipbtn${state.tplFilter === k ? " on" : ""}" data-tc="${k}">${label}<span class="c">${counts[k] || 0}</span></button>`)
+    .join("");
+  document.querySelectorAll("#tplCatRow .chipbtn").forEach((b) => {
+    b.onclick = () => {
+      state.tplFilter = b.dataset.tc;
+      renderTpls();
+    };
+  });
+}
+
+function renderTpls() {
+  if (!state.tpls) return;
+  renderTplCats();
+  const grid = $("tplGrid");
+  grid.className = "grid refgrid tplgrid" + (state.tplZoom === 2 ? " big" : "");
+  grid.innerHTML = "";
+  const rows = state.tpls.items.filter((t) => state.tplFilter === "all" || t.category === state.tplFilter);
+  if (!rows.length) {
+    grid.innerHTML = '<div class="empty">这一类还没有模板。</div>';
+    return;
+  }
+  for (const t of rows) {
+    const cat = tplCat(t.category);
+    const accent = (cat && cat.accent) || "#4a3f35";
+    const tile = document.createElement("div");
+    tile.className = "tile" + (state.tplZoom === 2 ? " big" : "") + (state.tplSel && state.tplSel.code === t.code ? " on" : "");
+    tile.innerHTML = `<div class="shot" style="background:linear-gradient(140deg, ${accent} 0%, ${accent}c9 55%, #2b2320 150%)">
+        <div class="tt-top"><span class="tt-code">${esc(t.code)}</span><span class="tt-cat">${esc(cat ? cat.title : "")}</span></div>
+        <div class="tt-title">${esc(t.title)}</div>
+        <div class="tt-desc">${esc(t.desc)}</div>
+      </div>
+      <div class="cap"><span class="code">${esc(t.code)}</span><span class="name">${esc(t.aspect)} · ${esc(t.specId)} · ${esc(t.actionId)}</span></div>`;
+    tile.onclick = () => showTplDetail(t);
+    grid.appendChild(tile);
+  }
+}
+
+function showTplDetail(t) {
+  state.tplSel = t;
+  renderTpls();
+  const cat = tplCat(t.category);
+  const accent = (cat && cat.accent) || "#4a3f35";
+  const cmd = `node packages/gateway/src/cli.ts build "${t.actionId} ${t.specId} | 主题：${t.title}" --domain image`;
+  const box = $("tplDetail");
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="tplbody" style="border-left:4px solid ${accent}">
+      <span class="lbl">模板正文（可直接改主体后使用）</span>
+      ${esc(t.template)}
+    </div>
+    <div>
+      <h2><span class="chip" style="background:${accent};color:#fff;border-color:${accent}">${esc(t.code)}</span> ${esc(t.title)}</h2>
+      <p class="hint" style="margin:6px 0 0">${esc(t.desc)}</p>
+      <div class="tagrow">
+        <span class="chip">比例 ${esc(t.aspect)}</span>
+        <span class="chip">规格 ${esc(t.specId)}</span>
+        <span class="chip">动作 ${esc(t.actionId)}</span>
+        ${(t.keywords || []).map((k) => `<span class="chip" style="background:#f4efe7;color:#7d6a58">${esc(k)}</span>`).join("")}
+      </div>
+      <div class="tplmeta">
+        <div><span class="lbl">构图</span>${esc(t.structure)}</div>
+        <div><span class="lbl">光线</span>${esc(t.light)}</div>
+        <div><span class="lbl">配色</span>${esc(t.palette)}</div>
+      </div>
+      <div class="hint">拿这个模板跑一遍编排：</div>
+      <div class="cmd">${esc(cmd)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="copyTpl">复制模板</button>
+        <button class="ghost" id="copyTplCmd">复制命令</button>
+        <button class="ghost" id="closeTplDetail">收起</button>
+      </div>
+      <div class="hint" style="margin-top:8px">${esc(cat && cat.note ? cat.note : "")}</div>
+      <div class="hint" style="margin-top:4px">改编自：${esc((cat && cat.source && cat.source.join("；")) || "")}．品牌与工作室名已替换为风格描述，署名随分类保留。</div>
+    </div>`;
+  $("copyTpl").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(t.template);
+      toast("模板已复制");
+    } catch {
+      toast("复制失败，请手动选中", true);
+    }
+  };
+  $("copyTplCmd").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      toast("命令已复制");
+    } catch {
+      toast("复制失败，请手动选中", true);
+    }
+  };
+  $("closeTplDetail").onclick = () => {
+    state.tplSel = null;
+    box.hidden = true;
+    renderTpls();
   };
 }
 
@@ -1216,10 +1378,10 @@ async function loadProviders() {
 
 /* ---------------- 绑定 ---------------- */
 
-document.querySelectorAll(".seg:not(#refSeg) button").forEach((b) => {
+document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg) button").forEach((b) => {
   b.onclick = () => {
     state.zoom = Number(b.dataset.z);
-    document.querySelectorAll(".seg:not(#refSeg) button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg) button").forEach((x) => x.classList.toggle("on", x === b));
     renderGallery();
   };
 });
@@ -1229,6 +1391,14 @@ document.querySelectorAll("#refSeg button").forEach((b) => {
     state.refZoom = Number(b.dataset.refz);
     document.querySelectorAll("#refSeg button").forEach((x) => x.classList.toggle("on", x === b));
     renderRefs();
+  };
+});
+
+document.querySelectorAll("#tplSeg button").forEach((b) => {
+  b.onclick = () => {
+    state.tplZoom = Number(b.dataset.tplz);
+    document.querySelectorAll("#tplSeg button").forEach((x) => x.classList.toggle("on", x === b));
+    renderTpls();
   };
 });
 
@@ -1274,6 +1444,9 @@ bindStage();
 renderOpQueue();
 drawStage();
 refreshGallery().catch((e) => toast(e.message, true));
+// 预取两个参考库，让导航计数一进页面就准（渲染留到切页时）
+loadReferences().then(() => { $("nRefs").textContent = state.refs.types.length; }).catch(() => {});
+loadTemplates().catch(() => {});
 </script>
 </body>
 </html>
