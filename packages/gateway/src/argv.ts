@@ -71,6 +71,7 @@ export function splitSelectionFlags(text: string): {
   first: ReturnType<typeof extractFlag>;
   last: ReturnType<typeof extractFlag>;
   audio: ReturnType<typeof extractFlag>;
+  script: ReturnType<typeof extractFlag>;
   rest: string;
 } {
   const domain = extractFlag(text, "domain");
@@ -79,7 +80,8 @@ export function splitSelectionFlags(text: string): {
   const first = extractFlag(ref.rest, "first");
   const last = extractFlag(first.rest, "last");
   const audio = extractFlag(last.rest, "audio");
-  return { domain, target, ref, first, last, audio, rest: audio.rest };
+  const script = extractFlag(audio.rest, "script");
+  return { domain, target, ref, first, last, audio, script, rest: script.rest };
 }
 
 export function applyAssetFlags(selection: Selection, flags: ReturnType<typeof splitSelectionFlags>): Selection {
@@ -87,6 +89,7 @@ export function applyAssetFlags(selection: Selection, flags: ReturnType<typeof s
   if (flags.first.value) selection.firstFrame = flags.first.value;
   if (flags.last.value) selection.lastFrame = flags.last.value;
   if (flags.audio.value) selection.referenceAudio = flags.audio.value;
+  if (flags.script.value) selection.scriptPath = flags.script.value;
   if (flags.target.value) selection.target = flags.target.value;
   return selection;
 }

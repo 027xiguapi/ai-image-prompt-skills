@@ -124,11 +124,19 @@ async function main(argv: string[]): Promise<void> {
       const flags = splitSelectionFlags(text);
       const outFlag = extractFlag(flags.rest, "out");
       const cfgFlag = extractFlag(outFlag.rest, "config");
-      const selection = applyAssetFlags(parseSelection(cfgFlag.rest), flags);
+      const modeFlag = extractFlag(cfgFlag.rest, "mode");
+      const fpsFlag = extractFlag(modeFlag.rest, "fps");
+      const selection = applyAssetFlags(parseSelection(fpsFlag.rest), flags);
+
+      const params: Record<string, unknown> = {};
+      if (outFlag.value) params.outDir = outFlag.value;
+      if (modeFlag.value) params.mode = modeFlag.value;
+      if (fpsFlag.value) params.fps = Number(fpsFlag.value);
 
       const result = await gw.run(selection, {
         domain: parseDomain(flags.domain.value),
         configPath: cfgFlag.value,
+        params,
       });
 
       const summary = {

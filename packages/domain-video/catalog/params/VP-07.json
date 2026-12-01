@@ -1,0 +1,13 @@
+{
+  "id": "VP-07",
+  "name": "讲解节奏",
+  "zh": "前 55% 时长把画面画完，句尾留 0.4 秒停顿，开头结尾各留半秒呼吸",
+  "en": "finish drawing in the first 55% of each scene, 0.4s hold at sentence end, 0.5s lead-in",
+  "payload": {
+    "fps": 12,
+    "drawRatio": 0.55,
+    "holdSec": 0.4,
+    "leadSec": 0.5,
+    "tailSec": 0.8
+  }
+}

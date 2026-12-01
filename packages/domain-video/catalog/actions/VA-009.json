@@ -1,0 +1,26 @@
+{
+  "id": "VA-009",
+  "name": "白板讲解片",
+  "zh": "给一份分镜讲解稿，本机逐笔画出画面、逐句配音、自动压字幕，零生图 API 成本",
+  "en": "whiteboard explainer: draw each scene stroke by stroke, narrate sentence by sentence, burn subtitles, render locally with no image API",
+  "kind": "drawframe",
+  "allows": {
+    "style": true,
+    "spec": true,
+    "param": true,
+    "constraint": true,
+    "referenceImage": false
+  },
+  "runtime": [
+    "local-video"
+  ],
+  "tags": [
+    "whiteboard",
+    "explainer",
+    "local",
+    "narration",
+    "draw"
+  ],
+  "status": "active",
+  "note": "画面由代码逐笔绘制，确定性可复现；执行器 packages/executor-video，需要 ffmpeg（PATH 或 MEDIAFORGE_FFMPEG），配音可选 edge-tts / HTTP TTS，都没有时退回静音+字幕"
+}

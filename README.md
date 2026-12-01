@@ -46,7 +46,7 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 | 页面 | 做什么 |
 |---|---|
 | 画廊 | 编号网格、分类计数、体积占比条；支持整页拖拽上传 |
-| 图库 | 参考图 / 模板 / 案例样张三库合成一个网格（2040 条），按「类型 → 分类」两级 chip 加关键词搜索筛，点卡片按类型进各自的详情面板 |；详情里的「二次创作」带着这张图的参数去创作台 |
+| 图库 | 参考图 / 模板 / 案例样张三库合成一个网格（2040 条），按「类型 → 分类」两级 chip 加关键词搜索筛，点卡片按类型进各自的详情面板；详情里的「二次创作」带着这张图的参数去创作台 |
 | 创作台 | 一句话让智能体配版式 / 画风 / 主题色，或直接选模板填主体；**参数设置默认收起**，只留一行摘要（版式 · 画幅 · 画风 · 主色 / 点缀），要改再展开 |
 | 工具 | 单条资产的大图预览 + 全字段信息；压缩、改尺寸、转格式、放大、去背景、OCR 一键跑；原子编辑队列（缩放/裁切/调色/文字/擦除）与撤销、重做 |
 | 画布 | 新建画布、从画廊图片资产加图层（等比居中）、鼠标拖动改位置、保存画布、一键转成时间轴 |
@@ -90,12 +90,50 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 
 配色只在 `catalog/colors` 里有中文名，落地色值由 `paletteHex()` 兜底（`#rrggbb` / 中文色名 / family 三级）。
 
+## 白板讲解片（`VA-009` · 本机出片）
+
+参考 [whiteboard-teacher-video](https://github.com/liangdabiao/whiteboard-teacher-video) 与
+[hand-drawn-explainer-video-nikola](https://github.com/hi-nikola/hand-drawn-explainer-video-nikola)
+的做法，视频域补了一条**完全不调模型**的出片路线：画面由代码逐笔画出、配音逐句合成、字幕压进画面、ffmpeg 出 mp4。
+零生图成本，同一份分镜两次渲染像素一致，改一页只重渲那一页。
+
+```bash
+# 竖屏白板：分镜稿 → 成片（约 20 秒，6 页 32 秒示例）
+node packages/gateway/src/cli.ts run "VB-04" --script examples/whiteboard/pythagoras.md --out out/lesson
+
+# 程序动画（横屏卡片 / 流程 / 精确文字）
+node packages/gateway/src/cli.ts run "VB-06" --script examples/whiteboard/program-flow.md --out out/lesson
+
+# 双语义岛（先画左，再画右，左边保留）
+node packages/gateway/src/cli.ts run "VB-07" --script examples/whiteboard/islands.md --out out/lesson
+```
+
+四种画面模式，用参数编号选，也可以 `--mode` 临时覆盖：
+
+| 模式 | 编号 | 出现方式 | 适合 |
+|---|---|---|---|
+| 逐笔单场景 | `VP-09` | 一张画布从上往下落墨，已画内容保留 | 讲解 / 科普 / 白板 |
+| 双语义岛 | `VP-10` | 先左后右，条目 ≥4 的页自动拆岛 | 两组概念、前后对照 |
+| 多幕故事 | `VP-12` | 每页一张新纸，页头标幕号 | 人物、事件、叙事 |
+| 程序动画 | `VP-11` | 卡片 / 箭头 / 精确文字滑入，无笔迹 | 流程、关系、结构 |
+
+风格 `VS-009`～`VS-013`（课堂笔记 / 白板马克笔 / 黑板粉笔 / 暖光故事 / 深色科技）与模式正交，决定纸色、墨色、重点色与底纹。
+
+分镜稿是唯一事实来源（`## 页标题｜版式` + `>` 口播 + 条目 / 公式 / 流程），语法见
+[`skills/workflows/whiteboard-teacher-video/references/storyboard.md`](skills/workflows/whiteboard-teacher-video/references/storyboard.md)。
+
+产物：`<标题>.mp4`（h264 + aac）、`字幕.srt`、`plan.json`（每页起止 + 配音后端）、`poster.jpg`、`frames/`、`audio/`。
+
+依赖只有 ffmpeg；配音按 `edge-tts` → `MEDIAFORGE_TTS_URL` → 静音 依次降级，降级了 `plan.json` 的 `tts.used` 会是 `none`，不会假装配好。
+实现见 [`packages/executor-video`](packages/executor-video)（逐笔 / 程序两套渲染引擎 + 分镜解析 + TTS + 编码），排错见
+[`references/troubleshooting.md`](skills/workflows/whiteboard-teacher-video/references/troubleshooting.md)。
+
 ## 三个域
 
 | 域 | 编号前缀 | 动作 | 默认执行目标 | 能力 |
 |---|---|---|---|---|
 | 图片 | `A-` `S-` `SP-` `P-` `K-` `B-` | 11 | `dsh-images` / `local` | 文生图 / 图生图 / 局部重绘 / 抠图 / 线稿 / 超分 / 裁切 / 压缩 / 改尺寸 / 转格式 / OCR |
-| 视频 | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 8 | `seedance` / `comfyui` | 文生视频 / 图生视频 / 首尾帧 / 风格重绘 / 时长延展 / 局部擦除 / 转码 / 帧序列动画 |
+| 视频 | `VA-` `VS-` `VSP-` `VP-` `VK-` `VB-` | 9 | `local-video` / `seedance` / `comfyui` | 文生视频 / 图生视频 / 首尾帧 / 风格重绘 / 时长延展 / 局部擦除 / 转码 / 帧序列动画 / **白板讲解片** |
 | 音频 | `AU-` `AV-` `ASP-` `AP-` `AK-` `AB-` | 6 | `tts` | TTS / 声音克隆 / 音乐生成 / 配音 / 人声分离 / 降噪 |
 
 音频的「风格」目录是 `voices/`，编号 `AV-` 表示音色。三个域各 3 个预设包，落的是真实场景：奶茶头像、产品短片、短视频口播。
@@ -110,7 +148,7 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 cd mediaforge
 
 pnpm install                    # 建立 workspace 链接（各域互相 import）
-pnpm test                       # 88 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + Studio 13 + MCP 22）
+pnpm test                       # 109 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + 白板视频 8 + Studio 13 + MCP 22）
 
 node packages/gateway/src/cli.ts domains    # 看三域是否加载
 node packages/gateway/src/cli.ts validate   # 校验三份 catalog 结构与引用
@@ -289,7 +327,9 @@ packages/
                       / assets / capabilities / timeline / ops / canvas / secrets
     src/executors/    mock / http（openai-images, generic）/ router
   domain-image/       图片域：catalog + sd / flux / midjourney / dsh-images / preprocess / local
-  domain-video/       视频域：catalog + seedance / kling / comfyui / generic-video / video-edit / ffmpeg
+  domain-video/       视频域：catalog + local-video / seedance / kling / comfyui / generic-video / video-edit / ffmpeg
+  executor-video/     本机白板讲解执行器：storyboard（分镜）/ layout（排版）/ frame（逐笔）/ program（程序动画）/ tts / encode
+    test/             video.test.ts（8）
   domain-audio/       音频域：catalog(voices/) + tts / music / audio-proc
   executor-local/     本机图像执行器：sharp（压缩/尺寸/格式/放大/抠图/原子编辑）+ tesseract.js（OCR）
     test/             local.test.ts（13）
@@ -407,9 +447,10 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 |---|---|
 | kernel：类型 / 加载校验 / 解析 / 规则 / 流水线 / 检索 / 编排 | 可用 |
 | domain-image：11 动作 / 13 风格 / 5 规格 / 8 参数 / 6 约束 / 3 包 | 可用（7 个动作走本机执行器） |
-| domain-video：8 动作 / 8 风格 / 5 规格 / 5 参数 / 5 约束 / 3 包 | 可用（映射 + mock，未接真实 Provider） |
+| domain-video：9 动作 / 13 风格 / 7 规格 / 12 参数 / 7 约束 / 7 包 | 可用（VA-009 本机出片，其余映射 + mock） |
 | domain-audio：6 动作 / 6 音色 / 4 规格 / 3 参数 / 4 约束 / 3 包 | 可用（映射 + mock，未接真实 Provider） |
 | executor-local：压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / OCR / 原子编辑 | 可用（sharp + tesseract，离线跑通） |
+| executor-video：白板讲解片（逐笔 / 双岛 / 多幕 / 程序动画） | 可用（sharp 绘帧 + edge-tts + ffmpeg，20 秒出 32 秒片） |
 | kernel v0.4：资产仓 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据 | 可用（33 条新测试覆盖） |
 | studio：画廊 / 快照 / 重放式撤销 / 序列编排 / 清单 | 可用 |
 | 执行层：mock / http / router / 配置 | 可用 |

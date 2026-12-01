@@ -1,0 +1,14 @@
+{
+  "id": "VK-06",
+  "name": "逐句对齐",
+  "zh": "每页时长跟着该页口播音频走，画面在念到之前画完，不抢拍也不拖尾",
+  "en": "each scene follows its own narration length; drawing completes before the line ends",
+  "negative": [
+    "narration off sync",
+    "text drawn after the line ends",
+    "scene cut mid sentence"
+  ],
+  "keep": [
+    "scene duration equals narration duration plus hold"
+  ]
+}

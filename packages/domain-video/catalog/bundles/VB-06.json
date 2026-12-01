@@ -1,0 +1,22 @@
+{
+  "id": "VB-06",
+  "name": "程序动画（横屏）",
+  "zh": "流程卡片 / 关系图 / 精确文字，横屏 1920×1080，适合课程与产品讲解",
+  "en": "program animation, landscape 1920x1080 with cards, arrows and exact labels",
+  "action": "VA-009",
+  "styles": [
+    "VS-010"
+  ],
+  "spec": "VSP-07",
+  "param": "VP-11",
+  "constraints": [
+    "VK-06",
+    "VK-07"
+  ],
+  "tags": [
+    "程序动画",
+    "流程",
+    "横屏"
+  ],
+  "status": "active"
+}

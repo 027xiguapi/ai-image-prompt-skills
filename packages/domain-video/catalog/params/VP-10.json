@@ -1,0 +1,9 @@
+{
+  "id": "VP-10",
+  "name": "双语义岛",
+  "zh": "先画左边、讲完一半，再画右边，左边保留；条目 ≥4 的页自动拆岛",
+  "en": "two semantic islands: draw left, then right, keep the left one visible",
+  "payload": {
+    "mode": "islands"
+  }
+}

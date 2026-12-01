@@ -1,0 +1,22 @@
+{
+  "id": "VB-04",
+  "name": "白板讲解（竖屏）",
+  "zh": "一份讲解稿 → 竖屏 1080×1920 白板动画，带配音与字幕",
+  "en": "whiteboard explainer, portrait 1080x1920 with narration and subtitles",
+  "action": "VA-009",
+  "styles": [
+    "VS-010"
+  ],
+  "spec": "VSP-06",
+  "param": "VP-06",
+  "constraints": [
+    "VK-06",
+    "VK-07"
+  ],
+  "tags": [
+    "白板",
+    "讲解",
+    "竖屏"
+  ],
+  "status": "active"
+}

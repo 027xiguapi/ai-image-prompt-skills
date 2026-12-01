@@ -19,7 +19,7 @@ export const videoModule: DomainModule = {
   domain: "video",
   prefixes: VIDEO_PREFIXES,
   styleDir: "styles",
-  targets: ["comfyui", "seedance", "kling", "generic-video", "video-edit", "ffmpeg"],
+  targets: ["local-video", "comfyui", "seedance", "kling", "generic-video", "video-edit", "ffmpeg"],
   defaultTarget: "generic-video",
   build: buildVideoPayload,
 };

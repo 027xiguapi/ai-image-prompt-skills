@@ -25,6 +25,7 @@ export interface ResolvedSelection {
     firstFrame?: string;
     lastFrame?: string;
     referenceAudio?: string;
+    scriptPath?: string;
   };
   bundleId?: string;
   target?: string;
@@ -90,6 +91,7 @@ export function resolve(catalog: Catalog, selection: Selection): ResolvedSelecti
       firstFrame: selection.firstFrame,
       lastFrame: selection.lastFrame,
       referenceAudio: selection.referenceAudio,
+      scriptPath: selection.scriptPath,
     },
     bundleId: selection.bundleId,
     target: selection.target,

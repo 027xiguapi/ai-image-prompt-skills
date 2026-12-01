@@ -1,0 +1,23 @@
+{
+  "id": "VS-010",
+  "name": "白板马克笔",
+  "zh": "纯白板 + 黑色马克笔 + 蓝色标注，最标准的白板讲解观感",
+  "en": "whiteboard marker: clean white board, black marker strokes, blue annotations",
+  "family": "whiteboard",
+  "tags": [
+    "whiteboard",
+    "marker",
+    "clean"
+  ],
+  "traits": "纯白底、黑色马克笔粗线、蓝色标注与箭头、少量红色强调",
+  "traitsEn": "clean white board, thick black marker strokes, blue annotations and arrows, sparse red emphasis",
+  "video": {
+    "paper": "#fbfbf9",
+    "ink": "#2b2b2b",
+    "accent": "#2f6fb2",
+    "sub": "#77736d",
+    "grid": "none",
+    "gridColor": "#e8e6e0",
+    "font": "LXGW WenKai, Microsoft YaHei, Noto Sans SC, PingFang SC, sans-serif"
+  }
+}

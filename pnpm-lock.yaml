@@ -81,6 +81,15 @@ importers:
         specifier: ^7.0.0
         version: 7.0.0
 
+  packages/executor-video:
+    dependencies:
+      '@mediaforge/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@22.20.7)
+
   packages/gateway:
     dependencies:
       '@mediaforge/domain-audio':
@@ -95,6 +104,9 @@ importers:
       '@mediaforge/executor-local':
         specifier: workspace:*
         version: link:../executor-local
+      '@mediaforge/executor-video':
+        specifier: workspace:*
+        version: link:../executor-video
       '@mediaforge/kernel':
         specifier: workspace:*
         version: link:../kernel

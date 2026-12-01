@@ -111,6 +111,54 @@ export function buildComfyUI(ctx: BuildContext): ModelPayload {
   });
 }
 
+/** 白板讲解片：分镜稿 + 画板参数 → 本地渲染执行器的出片清单（不发请求） */
+export function buildLocalVideo(ctx: BuildContext): ModelPayload {
+  const p = ctx.params;
+  const style = ctx.instruction.styles[0];
+  const spec = ctx.instruction.spec;
+  const palette = style?.video ?? {};
+  const width = Number(p.width) || spec?.width || 1080;
+  const height = Number(p.height) || spec?.height || 1920;
+  const fps = Number(p.fps) || spec?.fps || 12;
+
+  const script = ctx.instruction.scriptPath ?? (typeof p.script === "string" ? p.script : undefined);
+  const narration = ctx.instruction.customPrompt || "";
+  if (!script && !narration) {
+    ctx.warnings.push({
+      level: "warn",
+      code: "SCRIPT_REQUIRED",
+      message: "白板讲解片需要一份分镜稿：用 --script 给 .md / .json，或把口播写在 | 之后",
+    });
+  }
+
+  const params: Params = {
+    task: "whiteboard",
+    mode: typeof p.mode === "string" ? p.mode : "single",
+    width,
+    height,
+    fps,
+    styleId: style?.id,
+    palette,
+    script,
+    narration,
+    tts: typeof p.tts === "string" ? p.tts : "auto",
+    voice: typeof p.voice === "string" ? p.voice : "zh-CN-XiaoxiaoNeural",
+    rate: typeof p.rate === "string" ? p.rate : "+0%",
+    subtitles: p.subtitles !== false,
+    drawRatio: Number(p.drawRatio) || 0.55,
+    holdSec: Number(p.holdSec) || 0.4,
+    leadSec: Number(p.leadSec) || 0.5,
+    tailSec: Number(p.tailSec) || 0.8,
+    ...pick(p, ["outDir", "maxScenes", "seed", "crf", "preset"]),
+  };
+
+  return basePayload(ctx, "video", "local-video", {
+    positive: ctx.positive.join(", "),
+    negative: ctx.negative.join(", "),
+    params,
+  });
+}
+
 /** 序列动作编出来的帧计划也走这个 target，保持 payload 形状一致 */
 export function buildVideoPayload(ctx: BuildContext, target: string): ModelPayload {
   switch (target) {
@@ -124,6 +172,8 @@ export function buildVideoPayload(ctx: BuildContext, target: string): ModelPaylo
       return buildVideoEdit(ctx);
     case "ffmpeg":
       return buildFfmpeg(ctx);
+    case "local-video":
+      return buildLocalVideo(ctx);
     case "generic-video":
     default:
       return buildGenericVideo(ctx);

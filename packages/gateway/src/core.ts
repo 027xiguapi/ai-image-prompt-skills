@@ -99,7 +99,13 @@ export interface Gateway {
   search(query: string, options?: { domain?: Domain; limit?: number }): Array<SearchHit & { domain: Domain }>;
   run(
     selection: Selection,
-    options?: { domain?: Domain; executors?: MediaExecutor[]; configPath?: string; timeoutMs?: number },
+    options?: {
+      domain?: Domain;
+      executors?: MediaExecutor[];
+      configPath?: string;
+      timeoutMs?: number;
+      params?: Record<string, unknown>;
+    },
   ): Promise<{
     ok: boolean;
     domain?: Domain;
@@ -224,13 +230,23 @@ export function createGatewayCore(options: GatewayOptions = {}): Gateway {
 
   async function run(
     selection: Selection,
-    opts: { domain?: Domain; executors?: MediaExecutor[]; configPath?: string; timeoutMs?: number } = {},
+    opts: {
+      domain?: Domain;
+      executors?: MediaExecutor[];
+      configPath?: string;
+      timeoutMs?: number;
+      /** 执行期参数覆盖：输出目录、画面模式等只影响执行、不影响编号语义的字段 */
+      params?: Record<string, unknown>;
+    } = {},
   ) {
     const composed = compose(selection, { domain: opts.domain });
     const warnings = composed.warnings ?? [];
 
     if (!composed.ok || !composed.payload) {
       return { ok: false, stage: "compose" as const, compose: composed, error: composed.errors[0], warnings };
+    }
+    if (opts.params && Object.keys(opts.params).length > 0) {
+      composed.payload.params = { ...composed.payload.params, ...opts.params };
     }
 
     let executors = opts.executors;

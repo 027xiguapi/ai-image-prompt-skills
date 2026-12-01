@@ -1,0 +1,10 @@
+{
+  "id": "VP-11",
+  "name": "程序动画",
+  "zh": "卡片、箭头、精确文字各自滑入，不手抖不落墨，适合流程 / 关系 / 对比",
+  "en": "program animation: cards, arrows and exact text slide in independently, no hand-drawn strokes",
+  "payload": {
+    "mode": "program",
+    "drawRatio": 0.45
+  }
+}

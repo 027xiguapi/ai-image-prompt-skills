@@ -1,0 +1,23 @@
+{
+  "id": "VS-009",
+  "name": "课堂笔记",
+  "zh": "米黄纸 + 铅笔灰墨 + 砖红重点，像一页写满批注的课堂笔记",
+  "en": "study notes: warm paper, pencil-grey ink, brick-red accents, dense but calm",
+  "family": "whiteboard",
+  "tags": [
+    "study",
+    "paper",
+    "notes"
+  ],
+  "traits": "米黄纸底、铅笔灰手写线条、砖红荧光笔重点、页边编号",
+  "traitsEn": "warm cream paper, pencil-grey hand-drawn strokes, brick-red highlighter accents, margin page numbers",
+  "video": {
+    "paper": "#f7f3e9",
+    "ink": "#2f2a26",
+    "accent": "#c0553a",
+    "sub": "#6b6259",
+    "grid": "dots",
+    "gridColor": "#d8cfbd",
+    "font": "LXGW WenKai, Microsoft YaHei, Noto Sans SC, PingFang SC, sans-serif"
+  }
+}

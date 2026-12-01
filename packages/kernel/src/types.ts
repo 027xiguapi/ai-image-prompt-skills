@@ -48,6 +48,19 @@ export interface StyleItem extends ItemBase {
   traitsEn?: string;
   /** 上游传统数字编号，仅溯源与画廊展示 */
   legacyNo?: string;
+  /** 视频域本地渲染用的画板参数（纸色 / 墨色 / 重点色 / 底纹），其它域忽略 */
+  video?: VideoPalette;
+}
+
+/** 白板讲解片的画板参数，由风格条目声明，执行器直接消费 */
+export interface VideoPalette {
+  paper?: string;
+  ink?: string;
+  accent?: string;
+  sub?: string;
+  grid?: "none" | "dots" | "grid" | "chalk";
+  gridColor?: string;
+  font?: string;
 }
 
 /** 激活档位：名称 / 特征在当前模型上是否被模型原生理解 */
@@ -185,6 +198,8 @@ export interface Selection {
   firstFrame?: string;
   lastFrame?: string;
   referenceAudio?: string;
+  /** 分镜 / 讲解稿文件路径（白板讲解类动作用；相对路径按 cwd 解析） */
+  scriptPath?: string;
   target?: string;
   loose?: boolean;
 }
@@ -202,6 +217,8 @@ export interface SemanticInstruction {
   firstFrame?: string;
   lastFrame?: string;
   referenceAudio?: string;
+  /** 分镜 / 讲解稿文件路径，随 payload 下发给本地执行器 */
+  scriptPath?: string;
   bundle?: string;
   target: string;
   /** 每个风格在当前目标模型上的激活策略（按矩阵解析），供审计与回放 */

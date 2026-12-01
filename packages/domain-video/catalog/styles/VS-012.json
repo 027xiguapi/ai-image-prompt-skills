@@ -1,0 +1,23 @@
+{
+  "id": "VS-012",
+  "name": "暖光故事",
+  "zh": "奶油底 + 深棕线条 + 橘调重点，适合讲人和事的叙事型讲解",
+  "en": "warm story: cream paper, deep brown strokes, orange accents, narrative tone",
+  "family": "whiteboard",
+  "tags": [
+    "warm",
+    "story",
+    "soft"
+  ],
+  "traits": "奶油纸底、深棕线条、橘调重点、圆润的框与箭头",
+  "traitsEn": "cream paper, deep brown strokes, orange accents, rounded frames and arrows",
+  "video": {
+    "paper": "#fdf1e3",
+    "ink": "#4a3a30",
+    "accent": "#d98357",
+    "sub": "#8a6a56",
+    "grid": "none",
+    "gridColor": "#ecd9c4",
+    "font": "LXGW WenKai, Microsoft YaHei, Noto Sans SC, PingFang SC, sans-serif"
+  }
+}

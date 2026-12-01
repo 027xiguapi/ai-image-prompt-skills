@@ -1,0 +1,23 @@
+{
+  "id": "VS-013",
+  "name": "深色科技",
+  "zh": "深灰底 + 亮色线条 + 青绿高亮，讲技术架构和产品原理更现代",
+  "en": "tech dark: charcoal board, bright strokes, teal highlights, modern tech tone",
+  "family": "whiteboard",
+  "tags": [
+    "tech",
+    "dark",
+    "modern"
+  ],
+  "traits": "深灰底、亮白线条、青绿高亮、细网格与等宽数字",
+  "traitsEn": "charcoal board, bright white strokes, teal highlights, fine grid and monospaced numerals",
+  "video": {
+    "paper": "#101418",
+    "ink": "#e8edf2",
+    "accent": "#46d3a4",
+    "sub": "#8fa0ad",
+    "grid": "grid",
+    "gridColor": "#1c242b",
+    "font": "LXGW WenKai, Microsoft YaHei, Noto Sans SC, PingFang SC, sans-serif"
+  }
+}

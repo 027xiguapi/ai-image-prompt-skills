@@ -1,0 +1,23 @@
+{
+  "id": "VS-011",
+  "name": "黑板粉笔",
+  "zh": "墨绿黑板 + 白色粉笔 + 明黄重点，讲原理和公式最稳",
+  "en": "chalkboard: deep green board, white chalk strokes, warm yellow emphasis",
+  "family": "whiteboard",
+  "tags": [
+    "chalkboard",
+    "chalk",
+    "formula"
+  ],
+  "traits": "墨绿黑板底、白色粉笔字、明黄重点、粉笔灰颗粒感",
+  "traitsEn": "deep green chalkboard, white chalk lettering, warm yellow emphasis, chalk dust grain",
+  "video": {
+    "paper": "#22302b",
+    "ink": "#f2f1e8",
+    "accent": "#f0c05a",
+    "sub": "#b9c4b6",
+    "grid": "chalk",
+    "gridColor": "#3a4a43",
+    "font": "LXGW WenKai, Microsoft YaHei, Noto Sans SC, PingFang SC, sans-serif"
+  }
+}

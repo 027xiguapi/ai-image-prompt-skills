@@ -13,7 +13,7 @@ import type { DomainModule } from "./domain.ts";
 const DOMAIN_LABEL: Record<Domain, string> = { image: "图片", video: "视频", audio: "音频" };
 const DOMAIN_TASK: Record<Domain, string> = {
   image: "图片生成、图生图二创、局部重绘、抠图、线稿、超分、裁切调色，或把照片做成头像 / 封面 / 表情包",
-  video: "文生视频、图生视频、首尾帧、风格化重绘、时长延展、局部擦除、转码，或让静态图片动起来",
+  video: "文生视频、图生视频、首尾帧、风格化重绘、时长延展、局部擦除、转码、白板讲解片，或让静态图片动起来",
   audio: "文字转语音、声音克隆、音乐生成、配音、人声分离、降噪，或念一段文字 / 做旁白",
 };
 
@@ -40,6 +40,73 @@ const DOMAIN_EXAMPLE: Record<Domain, { combo: string; extra: string }> = {
   video: { combo: "VB-02 | 镜头慢慢推近", extra: "--first ./frame.png" },
   audio: { combo: "AB-01 | 今天上新了三款奶茶", extra: "" },
 };
+
+/** 只有带本机出片动作的域（目前是视频域）才追加这一节 */
+function localVideoBlock(actions: Array<{ id: string; runtime: string[] }>): string {
+  if (!actions.some((a) => a.runtime.includes("local-video"))) return "";
+  return `
+## 白板讲解片（本机出片，零生图成本）
+
+\`VA-009\` 走本机执行器 \`local-video\`：画面由代码逐笔画出，配音逐句合成，字幕压进画面，ffmpeg 出 mp4。
+不调生图模型、不按次计费；改一页只重渲那一页。
+
+### 四种画面模式（用参数编号选，不要自己发明）
+
+| 模式 | 参数编号 | 长什么样 | 什么时候用 |
+| --- | --- | --- | --- |
+| 逐笔单场景 | \`VP-09\` | 一张画布从上往下落墨，已画内容保留 | 默认，讲解 / 科普 / 白板 |
+| 双语义岛 | \`VP-10\` | 先画左、讲完再画右，左边保留 | 要点型、两组概念对照 |
+| 多幕故事 | \`VP-12\` | 每页从空白纸重新起笔，页头标幕号 | 人物、事件、叙事 |
+| 程序动画 | \`VP-11\` | 卡片 / 箭头 / 精确文字各自滑入，不手抖 | 流程、关系、产品结构 |
+
+另有 \`VP-06\` 讲解配音、\`VP-08\` 静音速出（先看构图）。
+预设包：\`VB-04\` 竖屏白板、\`VB-05\` 横屏科普、\`VB-06\` 程序动画、\`VB-07\` 双语义岛。
+
+### 分镜稿（唯一的事实来源）
+
+一页一段，\`## 标题｜版式\` 开头，\`>\` 是这一页的口播：
+
+\`\`\`md
+---
+title: 勾股定理：一眼看懂
+style: VS-010
+voice: zh-CN-XiaoxiaoNeural
+---
+
+## 开场｜title
+> 三秒钟，说出一个你背过、却从来没真正看懂的公式。
+
+## 三条边｜point
+> 先画一个直角三角形。
+- 两条直角边：a 和 b
+- 一条斜边：c，永远最长
+
+## 结论｜formula
+> 于是就有了那个熟悉的式子。
+formula: a² + b² = c²
+\`\`\`
+
+版式取值：\`title\` / \`point\` / \`formula\` / \`steps\` / \`compare\` / \`islands\` / \`quote\` / \`end\`。
+完整语法见 \`references/whiteboard-video.md\`。
+
+### 出片命令（在仓库里跑）
+
+\`\`\`bash
+node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --out out/lesson
+node packages/gateway/src/cli.ts run "VB-06" --script ./storyboard.md --out out/lesson   # 程序动画
+node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --mode islands    # 临时换模式
+\`\`\`
+
+产物：\`<标题>.mp4\` + \`字幕.srt\` + \`plan.json\`（每页起止与配音后端）+ \`poster.jpg\`。
+
+### 四条纪律
+
+1. **先写分镜再渲染**。没有分镜稿不要开工；一页 2～3 句，全片 ≤ 12 页。
+2. **先出静音粗片**（\`VP-08\`）看构图，再配音出正式版。
+3. 配音后端按 \`edge-tts\` → \`MEDIAFORGE_TTS_URL\` → 静音 依次降级，**降级了要告诉用户**，不要声称配好了音。
+4. 分镜里的口播就是字幕，改文案要改分镜，不要事后改 srt。
+`;
+}
 
 function skillMd(catalog: Catalog, module: DomainModule, options: { version: string; hasBin: boolean }): string {
   const label = DOMAIN_LABEL[catalog.domain];
@@ -94,7 +161,7 @@ ${table(
 | 约束编号 | \`references/catalog-constraints.md\` | ${catalog.constraints.size} |
 | 全部预设包 | \`references/catalog-bundles.md\` | ${catalog.bundles.size} |
 | 组合规则与错误码 | \`references/rules.md\` | - |
-| 字段到 payload 的映射 | \`references/payload-mapping.md\` | - |
+| 字段到 payload 的映射 | \`references/payload-mapping.md\` | - |${catalog.domain === "video" ? "\n| 白板讲解片：模式、分镜语法、排错 | `references/whiteboard-video.md` | - |" : ""}
 
 表里没有的编号一律不要编；不确定就查表或交给入口报错。
 
@@ -151,7 +218,7 @@ node "<本 skill 目录>/bin/compose.mjs" search "把照片做成动漫短视频
 
 目标执行器由宿主或配置决定，本域可用 target：${module.targets.join(" / ")}。
 宿主没有对应执行器时，**把缺执行器这件事告诉用户**，不要改编号硬凑。
-
+${localVideoBlock(actions)}
 ## 禁止行为
 
 - 不编造编号；不确定就查 references 或退回自然语言模式。
@@ -227,8 +294,87 @@ function references(catalog: Catalog): Record<string, string> {
       catalog.rules.map((r) => [r.id, r.level, r.code, r.message]),
     )}\n`;
 
-  out["payload-mapping.md"] = `# payload 字段映射
+  if (catalog.domain === "video") {
+    out["whiteboard-video.md"] = `# 白板讲解片（VA-009 / local-video）
 
+## 一、四种画面模式
+
+| 模式 | 参数 | 出现方式 | 适合 |
+| --- | --- | --- | --- |
+| 逐笔单场景 | \`VP-09\` | 一张画布从上往下落墨，已画内容保留 | 讲解、科普、白板 |
+| 双语义岛 | \`VP-10\` | 先左后右，左边保留；条目 ≥4 的页自动拆岛 | 两组概念、前后对照 |
+| 多幕故事 | \`VP-12\` | 每页一张新纸，页头标幕号 | 人物、事件、叙事 |
+| 程序动画 | \`VP-11\` | 卡片 / 箭头 / 精确文字滑入，无笔迹 | 流程、关系、结构 |
+
+风格（\`VS-009\`～\`VS-013\`）决定纸色、墨色、重点色和底纹，与模式正交：同一个模式可以换风格，同一套风格也能跑四种模式。
+
+## 二、分镜稿语法
+
+\`\`\`md
+---
+title: 片名（进页头与文件名）
+style: VS-010          # 可选，覆盖编号里的风格
+voice: zh-CN-XiaoxiaoNeural   # 可选，覆盖配音音色
+---
+
+## 页标题｜版式
+> 这一页的口播，逐字进 TTS 与字幕。
+
+- 条目一
+- 条目二
+
+formula: a² + b² = c²      # 公式页用
+note: 小字注解              # 任意页可用
+steps: 第一步 | 第二步 | 第三步
+left: 左岛标题:要点1,要点2
+right: 右岛标题:要点3,要点4
+\`\`\`
+
+版式取值：
+
+| 版式 | 画什么 | 必填字段 |
+| --- | --- | --- |
+| \`title\` | 大标题 + 手绘双下划线 + 口播 | \`title\` 或片名 |
+| \`point\` | 标题 + 打勾条目（无条目时把口播当正文） | \`bullets\` 可选 |
+| \`formula\` | 居中公式 + 手绘框 + 注解 | \`formula\` |
+| \`steps\` | 编号圆点 + 竖线连接 | \`steps\` |
+| \`compare\` / \`islands\` | 左右两栏卡片 + 中间箭头 | \`left\` / \`right\` |
+| \`quote\` | 大字引文 + 出处 | \`title\` 或口播 |
+| \`end\` | 收尾大字 + 双下划线 + 注解 | \`title\` 或 \`note\` |
+
+不写 \`｜版式\` 时按内容自动判断：有 \`formula\` → 公式页，有 \`steps\` → 流程页，有 \`left/right\` → 对照页，第一页无条目 → 标题页。
+
+## 三、时长与配音
+
+- 每页时长 = 该页配音音频时长 + \`holdSec\`（默认 0.4s），首尾另加 0.5s / 0.8s 呼吸。
+- 没有可用 TTS 时按「4.6 字/秒」估时长，静音出片，字幕照旧。
+- 配音后端优先级：\`edge-tts\`（\`python -m edge_tts\`）→ \`MEDIAFORGE_TTS_URL\`（OpenAI 兼容 \`/audio/speech\`）→ 静音。
+
+## 四、产物
+
+\`\`\`
+<out>/
+├─ <标题>.mp4     成片（h264 + aac）
+├─ 字幕.srt       按页切句，纯口播页不出字幕（避免与正文重复）
+├─ plan.json      每页起止、配音后端、模式
+├─ poster.jpg     第二页画完的那一帧
+├─ frames/        逐帧 PNG（改一页只重渲这一页）
+└─ audio/         每页配音切片
+\`\`\`
+
+## 五、排错
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| \`NO_FFMPEG\` | 没有 ffmpeg | 装到 PATH，或设 \`MEDIAFORGE_FFMPEG\` |
+| 片子没声音 | 没有 TTS 后端 | 装 \`edge-tts\`（\`pip install edge-tts\`）或配 \`MEDIAFORGE_TTS_URL\` |
+| 中文变方块 | 缺中文字体 | 装「霞鹜文楷」或「思源黑体」，Windows 自带雅黑也可 |
+| 某页字太多挤出画面 | 单页口播 / 条目过长 | 拆成两页，一页 2～3 句、≤5 条 |
+| 字幕与画面重复 | 纯口播页 | 这是有意为之：该页把口播当正文写出来，不再压字幕 |
+`;
+  }
+
+  out["payload-mapping.md"] = `# payload 字段映射
 ${catalog.domain} 域的 payload 形状：
 
 \`\`\`json

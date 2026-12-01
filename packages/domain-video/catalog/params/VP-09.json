@@ -1,0 +1,9 @@
+{
+  "id": "VP-09",
+  "name": "逐笔单场景",
+  "zh": "一张画布从上往下落墨，讲到哪画到哪，已画内容保留（默认）",
+  "en": "single canvas stroke drawing, draw as you speak, keep what is already drawn",
+  "payload": {
+    "mode": "single"
+  }
+}

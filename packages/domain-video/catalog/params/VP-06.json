@@ -1,0 +1,12 @@
+{
+  "id": "VP-06",
+  "name": "讲解配音",
+  "zh": "逐句合成配音并压字幕；本机有 edge-tts 就用它，没有就走 HTTP TTS，再没有就静音出片",
+  "en": "per-sentence narration with burned subtitles; edge-tts if available, then HTTP TTS, then silent",
+  "payload": {
+    "tts": "auto",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+0%",
+    "subtitles": true
+  }
+}

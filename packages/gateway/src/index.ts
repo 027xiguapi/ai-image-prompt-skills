@@ -1,10 +1,11 @@
 /**
  * 网关门面（仓库侧）：核心逻辑在 `core.ts`，这里只补两样仓库才有的东西。
  *
- *   1. 本机执行器 LocalImageExecutor（压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / OCR）
+ *   1. 本机执行器：LocalImageExecutor（压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / OCR）
+ *      与 LocalVideoExecutor（白板讲解片：逐笔绘帧 + 配音 + ffmpeg 出片）
  *   2. 发布版本号与 SKILL bundle 目录：导出时写进 SKILL.md 与包内 bin
  *
- * SKILL 包内的 bundle 不走这条路径（它不 import executor-local），
+ * SKILL 包内的 bundle 不走这条路径（它不 import 执行器），
  * 只 import `core.ts` + 内联 catalog，见 `skill-cli.ts`。
  */
 import { readFileSync } from "node:fs";
@@ -12,6 +13,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MediaExecutor } from "@mediaforge/kernel";
 import { LocalImageExecutor } from "@mediaforge/executor-local";
+import { LocalVideoExecutor } from "@mediaforge/executor-video";
 import { createGatewayCore } from "./core.ts";
 import type { Gateway, GatewayOptions } from "./core.ts";
 
@@ -34,7 +36,7 @@ export function skillBundleDir(): string {
 }
 
 export function createGateway(options: GatewayOptions & { extraExecutors?: MediaExecutor[] } = {}): Gateway {
-  const extra = options.extraExecutors ?? [new LocalImageExecutor()];
+  const extra = options.extraExecutors ?? [new LocalImageExecutor(), new LocalVideoExecutor()];
   return createGatewayCore({
     ...options,
     extraExecutors: extra,

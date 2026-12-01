@@ -1,0 +1,13 @@
+{
+  "id": "VP-08",
+  "name": "静音速出",
+  "zh": "不配音只出画面和字幕，10fps，先给一版粗片看构图",
+  "en": "silent fast draft: no narration, picture and subtitles only, 10fps",
+  "payload": {
+    "tts": "none",
+    "fps": 10,
+    "drawRatio": 0.6,
+    "holdSec": 0.6,
+    "subtitles": true
+  }
+}

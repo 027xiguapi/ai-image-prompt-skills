@@ -1,0 +1,12 @@
+{
+  "id": "VSP-06",
+  "name": "竖屏 1080p 白板",
+  "zh": "1080×1920，9:16，60 秒 12fps，短视频平台的白板讲解画幅",
+  "en": "portrait 1080x1920, 9:16, 60s at 12fps, whiteboard explainer for short video",
+  "width": 1080,
+  "height": 1920,
+  "ratio": "9:16",
+  "durationSec": 60,
+  "fps": 12,
+  "format": "mp4"
+}

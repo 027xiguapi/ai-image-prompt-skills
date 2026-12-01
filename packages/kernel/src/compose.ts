@@ -82,6 +82,7 @@ export function composeWithDomain(module: DomainModule, catalog: Catalog, select
     firstFrame: resolved.assets.firstFrame,
     lastFrame: resolved.assets.lastFrame,
     referenceAudio: resolved.assets.referenceAudio,
+    scriptPath: resolved.assets.scriptPath,
     bundle: expanded.bundleId,
     target,
     styleActivation,

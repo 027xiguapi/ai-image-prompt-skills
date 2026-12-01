@@ -1,0 +1,21 @@
+{
+  "id": "VB-05",
+  "name": "横屏科普",
+  "zh": "课堂笔记风横屏 1920×1080，讲原理、公式、流程",
+  "en": "landscape study-notes explainer 1920x1080 for principles, formulas and flows",
+  "action": "VA-009",
+  "styles": [
+    "VS-009"
+  ],
+  "spec": "VSP-07",
+  "param": "VP-07",
+  "constraints": [
+    "VK-06"
+  ],
+  "tags": [
+    "白板",
+    "科普",
+    "横屏"
+  ],
+  "status": "active"
+}

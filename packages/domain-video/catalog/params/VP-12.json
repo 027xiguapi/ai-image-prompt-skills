@@ -1,0 +1,9 @@
+{
+  "id": "VP-12",
+  "name": "多幕故事",
+  "zh": "每页是一幕，从空白纸重新起笔，页头标幕号，适合人物与事件叙事",
+  "en": "multi-act story: each page is a fresh act on a blank sheet with an act label",
+  "payload": {
+    "mode": "acts"
+  }
+}

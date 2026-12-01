@@ -1,0 +1,13 @@
+{
+  "id": "VK-07",
+  "name": "确定性渲染",
+  "zh": "同一份分镜、同一时刻两次渲染像素一致，改一页只重渲受影响片段",
+  "en": "deterministic frames: same storyboard renders identical pixels, only affected scenes re-render",
+  "negative": [
+    "random jitter between renders",
+    "frames drift on re-render"
+  ],
+  "keep": [
+    "seeded jitter derived from scene id"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "VSP-07",
+  "name": "横屏 1080p 白板",
+  "zh": "1920×1080，16:9，60 秒 12fps，B 站 / 课程平台的白板讲解画幅",
+  "en": "landscape 1920x1080, 16:9, 60s at 12fps, whiteboard explainer for course platforms",
+  "width": 1920,
+  "height": 1080,
+  "ratio": "16:9",
+  "durationSec": 60,
+  "fps": 12,
+  "format": "mp4"
+}

@@ -13,6 +13,7 @@
     "@mediaforge/domain-video": "workspace:*",
     "@mediaforge/domain-audio": "workspace:*",
     "@mediaforge/executor-local": "workspace:*",
+    "@mediaforge/executor-video": "workspace:*",
     "@mediaforge/studio": "workspace:*"
   }
 }

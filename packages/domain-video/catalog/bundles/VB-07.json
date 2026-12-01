@@ -1,0 +1,21 @@
+{
+  "id": "VB-07",
+  "name": "双语义岛（竖屏）",
+  "zh": "先左后右的语义岛结构，竖屏 1080×1920，适合要点型知识短片",
+  "en": "two semantic islands, portrait 1080x1920, for point-driven knowledge clips",
+  "action": "VA-009",
+  "styles": [
+    "VS-009"
+  ],
+  "spec": "VSP-06",
+  "param": "VP-10",
+  "constraints": [
+    "VK-06",
+    "VK-07"
+  ],
+  "tags": [
+    "双语义岛",
+    "竖屏"
+  ],
+  "status": "active"
+}
