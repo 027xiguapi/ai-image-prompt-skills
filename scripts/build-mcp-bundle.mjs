@@ -13,8 +13,11 @@
  *   2. 安装根注入：server 原本按 import.meta.url 上溯三层推算仓库根，bundle 后
  *      位置不同。启动器写入 MEDIAFORGE_REPO_ROOT，server 优先读它。
  *
- * 软依赖：sharp / tesseract.js 保持 external，只有用到 LocalImageExecutor 的
+ * 软依赖：sharp / tesseract.js 不进 bundle，只有用到 LocalImageExecutor 的
  * 本地动作（压缩 / OCR / 放大等）才需要，缺失时不影响其余工具。
+ * 关键是"按需加载"：executor-local 顶部静态 import sharp，若原样 external，
+ * bundle 一启动就会因为找不到 sharp 而崩。这里用虚拟模块把它换成懒加载 shim，
+ * 启动零依赖，真正调用本地动作时才 require，失败给可操作的提示。
  *
  * 用法：node scripts/build-mcp-bundle.mjs
  */
@@ -65,10 +68,11 @@ if (broken.length) {
 const version = readVersion();
 const sha = gitFingerprint();
 
-/** gateway 替身：用内联 catalog 建网关，不读磁盘，也不注入带原生依赖的 LocalImageExecutor */
+/** gateway 替身：用内联 catalog 建网关，不读磁盘；本地执行器照常注入，sharp 由懒加载 shim 兜底 */
 const gatewayShim = `
 import { createGatewayCore } from ${JSON.stringify(asImport(join(repoRoot, "packages/gateway/src/core.ts")))};
 import { hydrateCatalog } from ${JSON.stringify(asImport(join(repoRoot, "packages/kernel/src/catalog.ts")))};
+import { LocalImageExecutor } from ${JSON.stringify(asImport(join(repoRoot, "packages/executor-local/src/index.ts")))};
 import { CATALOGS } from "#mediaforge-catalogs";
 
 const loaded = {};
@@ -78,7 +82,7 @@ export function createGateway(options = {}) {
   return createGatewayCore({
     ...options,
     catalogs: options.catalogs ?? loaded,
-    extraExecutors: options.extraExecutors ?? [],
+    extraExecutors: options.extraExecutors ?? [new LocalImageExecutor()],
     version: options.version ?? ${JSON.stringify(version)},
   });
 }
@@ -121,6 +125,23 @@ try { process.chdir(installRoot); } catch {}
 await import("./server.ts");
 `;
 
+/** sharp 懒加载替身：保持 executor-local 的 `sharp(input)` 调用形式不变，只是把真实 require 推迟到首次调用 */
+const sharpShim = `
+import { createRequire } from "node:module";
+const nodeRequire = createRequire(import.meta.url);
+let real;
+function load() {
+  if (real) return real;
+  try {
+    real = nodeRequire("sharp");
+  } catch {
+    throw new Error("[mediaforge] 本地图像动作（压缩/尺寸/放大/抠图/OCR 等）需要 sharp。请在安装目录执行 npm install sharp 后重试；其余工具不受影响。");
+  }
+  return real;
+}
+export default function sharp(...args) { return load()(...args); }
+`;
+
 function bundlePlugin() {
   return {
     name: "mediaforge-mcp-bundle",
@@ -132,6 +153,8 @@ function bundlePlugin() {
       }));
       b.onResolve({ filter: /^@mediaforge\/gateway$/ }, () => ({ path: "gateway-shim", namespace: "mf" }));
       b.onLoad({ filter: /^gateway-shim$/, namespace: "mf" }, () => ({ contents: gatewayShim, loader: "js", resolveDir: repoRoot }));
+      b.onResolve({ filter: /^sharp$/ }, () => ({ path: "sharp-shim", namespace: "mf" }));
+      b.onLoad({ filter: /^sharp-shim$/, namespace: "mf" }, () => ({ contents: sharpShim, loader: "js" }));
     },
   };
 }
@@ -155,7 +178,7 @@ try {
     target: "node22",
     legalComments: "none",
     charset: "utf8",
-    external: ["sharp", "tesseract.js"],
+    external: ["tesseract.js"],
     plugins: [bundlePlugin()],
     define: { __MF_VERSION__: JSON.stringify(version) },
     banner: {
@@ -192,8 +215,9 @@ const readme = `# MediaForge MCP（自包含）
 - 构建时间：${new Date().toISOString()}
 - 工具：domains / search / compose / run / gallery / ops / timeline / snapshot / capabilities
 - 需要 Node ≥ 22.18
-- \`run\` 的本地动作（压缩 / 放大 / OCR 等）需要额外安装 sharp 与 tesseract.js；
-  其余编排与执行目标不受影响
+- \`run\` 的本地动作（压缩 / 放大 / 抠图等）需要在本目录 \`npm install sharp\`；
+  OCR 另外需要 \`npm install tesseract.js\`。两者都是懒加载，不装也能启动，
+  只是用到对应工具时才报错；其余编排与模型执行目标完全不受影响
 - 画廊与快照写在 MEDIAFORGE_STUDIO_DIR，默认本包下的 studio/
 `;
 writeFileSync(join(outDir, "README.md"), readme);
@@ -206,7 +230,8 @@ const meta = {
   bytes,
   sha256_12: contentHash,
   inputs: Object.keys(result.metafile.inputs).length,
-  external: ["sharp", "tesseract.js"],
+  external: ["tesseract.js"],
+  softDeps: ["sharp (懒加载，首次用本地图像动作时才 require)", "tesseract.js (OCR 时按需 import)"],
   requiresNode: ">=22.18",
   tools: 9,
 };
