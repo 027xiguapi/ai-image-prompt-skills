@@ -7,9 +7,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderFrame } from "../src/frame.ts";
 import { programFrame } from "../src/program.ts";
-import { applyMode, normalizeMode, parseMarkdown, parseJson, storyboardFromNarration } from "../src/storyboard.ts";
+import {
+  applyMode,
+  defaultCamera,
+  normalizeCamera,
+  normalizeMode,
+  normalizeTransition,
+  parseMarkdown,
+  parseJson,
+  resolveMotion,
+  storyboardFromNarration,
+} from "../src/storyboard.ts";
 import { normalizePalette, DEFAULT_PALETTE, isDark } from "../src/palette.ts";
 import { wrapText, textWidth, fitSize } from "../src/layout.ts";
+import { composeTransition } from "../src/transition.ts";
+import { formatIssues, lintStoryboard, storyboardStats } from "../src/lint.ts";
 
 const MD = `---
 title: 勾股定理
@@ -148,4 +160,91 @@ test("深色风格：字幕底板与纸底反色", () => {
   const board = parseMarkdown(MD, "inline");
   const svg = renderFrame({ ...frameInput(board.scenes[1], 1), palette: dark });
   assert.ok(svg.includes("rgba(0,0,0,0.45)"), "深色底应使用深色字幕底板");
+});
+
+test("镜头：中文别名能识别，默认值按版式给，resolveMotion 落到每页", () => {
+  assert.equal(normalizeCamera("推"), "push");
+  assert.equal(normalizeCamera("右摇"), "pan-right");
+  assert.equal(normalizeCamera("不存在的"), undefined);
+  assert.equal(normalizeTransition("擦除"), "wipe");
+  assert.equal(normalizeTransition("硬切"), "cut");
+  assert.equal(defaultCamera("title"), "push");
+  assert.equal(defaultCamera("end"), "pull");
+  assert.equal(defaultCamera("point"), "static");
+
+  const board = resolveMotion(
+    parseMarkdown(`---\ncamera: pan-left\ntransition: wipe\n---\n## 一｜title\n> 甲。\n\n## 二｜point\n> 乙。\ncamera: pull\ntransition: cut\n`, "inline"),
+  );
+  assert.equal(board.scenes[0].camera, "pan-left", "页内没写就用全片默认");
+  assert.equal(board.scenes[0].transition, "wipe");
+  assert.equal(board.scenes[1].camera, "pull", "页内写了就覆盖全片默认");
+  assert.equal(board.scenes[1].transition, "cut");
+});
+
+test("镜头：push 改变画面且只作用于内容，页头页脚不动", () => {
+  const board = parseMarkdown(MD, "inline");
+  const still = renderFrame({ ...frameInput(board.scenes[1], 1), camera: "static" });
+  const pushed = renderFrame({ ...frameInput(board.scenes[1], 1), camera: "push" });
+  assert.notEqual(still, pushed);
+  assert.ok(!still.includes(`<g transform="translate`), "static 不该包镜头组");
+  assert.ok(/<g transform="translate\([\d.]+ [\d.]+\) scale\(1\.0/.test(pushed), "push 应有缩放组");
+  // 页脚在镜头组之后单独画，两层都在
+  assert.ok(pushed.includes("MediaForge · 白板讲解"));
+  assert.ok(!pushed.includes("NaN"));
+});
+
+test("转场：cut 直接给新画面，fade 是两层叠加，id 不互相覆盖", () => {
+  const board = parseMarkdown(MD, "inline");
+  const prev = renderFrame({ ...frameInput(board.scenes[0], 0), camera: "static" });
+  const next = renderFrame({ ...frameInput(board.scenes[1], 1), camera: "static" });
+  assert.equal(composeTransition(prev, next, "cut", 0.4, 1080, 1920), next);
+  assert.equal(composeTransition(prev, next, "fade", 1, 1080, 1920), next);
+
+  const fade = composeTransition(prev, next, "fade", 0.5, 1080, 1920, "#fbfbf9");
+  assert.equal((fade.match(/<svg/g) ?? []).length, 3, "两层嵌套 + 外壳");
+  assert.ok(fade.includes('fill="#fbfbf9"'), "应铺底色，避免透明边");
+  // 两层各自的 clipPath id 必须被加上不同前缀
+  const ids = [...fade.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "id 不能重复");
+  for (const id of ids) assert.ok(/^t[pon]/.test(id), `id 应带层前缀: ${id}`);
+  assert.ok(!fade.includes("NaN"));
+});
+
+test("转场：四种接缝都能出画面，进度 0 与 1 收在两端", () => {
+  const board = parseMarkdown(MD, "inline");
+  const prev = renderFrame({ ...frameInput(board.scenes[0], 0) });
+  const next = renderFrame({ ...frameInput(board.scenes[1], 1) });
+  for (const kind of ["fade", "wipe", "slide", "zoom"] as const) {
+    const svg = composeTransition(prev, next, kind, 0.35, 1080, 1920, "#ffffff");
+    assert.ok(svg.startsWith("<svg"), `${kind} 应输出 SVG`);
+    assert.ok(svg.includes(next.slice(0, 200).split(">")[1] ?? ""), `${kind} 应包含新画面内容`);
+    assert.ok(!svg.includes("NaN"), `${kind} 不应出现 NaN`);
+    assert.equal(composeTransition(prev, next, kind, 0, 1080, 1920), prev, `${kind} 进度 0 = 上一页`);
+  }
+});
+
+test("分镜体检：字数、条目、版式节奏、时长都能拦下来", () => {
+  const bad = parseMarkdown(
+    `## 一｜point\n> ${"很长的一句话。".repeat(12)}\n${"- 条目\n".repeat(8)}\n## 二｜point\n> 短。\n\n## 三｜point\n> 短。\n\n## 四｜point\n> 短。\n`,
+    "inline",
+  );
+  const codes = lintStoryboard(bad).map((i) => i.code);
+  assert.ok(codes.includes("LONG_NARRATION"));
+  assert.ok(codes.includes("TOO_MANY_BULLETS"));
+  // 连续四页同版式只报一次，别刷屏
+  assert.equal(codes.filter((c) => c === "MONOTONE_PAGES").length, 1);
+  assert.ok(formatIssues(lintStoryboard(bad)).includes("[MONOTONE_PAGES]"));
+
+  const clean = lintStoryboard(parseMarkdown(MD, "inline"));
+  assert.deepEqual(clean, []);
+  assert.equal(formatIssues(clean), "分镜体检通过：没有发现问题。");
+
+  const empty = lintStoryboard({ title: "空", scenes: [], source: "inline" });
+  assert.equal(empty[0].code, "NO_SCENES");
+  assert.equal(empty[0].level, "error");
+
+  const stats = storyboardStats(parseMarkdown(MD, "inline"));
+  assert.equal(stats.scenes, 3);
+  assert.equal(stats.avgCharsPerScene, Math.round(stats.chars / 3));
+  assert.ok(stats.estimatedDurationSec > 0);
 });

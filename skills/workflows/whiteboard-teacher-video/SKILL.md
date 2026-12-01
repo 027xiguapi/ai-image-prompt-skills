@@ -1,6 +1,6 @@
 ---
 name: whiteboard-teacher-video
-description: 白板 / 手绘讲解视频工作流，支持四种画面模式（逐笔单场景、双语义岛、多幕故事、程序动画）。用户要把讲解稿、知识点、文章、课程内容做成"边讲边画"的手绘视频，或提到白板动画、板书讲解、知识短片、流程卡片动画时使用。
+description: 白板 / 手绘讲解视频工作流，支持四种画面模式（逐笔单场景、双语义岛、多幕故事、程序动画）与镜头/转场/分镜体检。用户要把讲解稿、知识点、文章、课程内容做成"边讲边画"的手绘视频，或提到白板动画、板书讲解、知识短片、流程卡片动画时使用。
 ---
 
 # 白板讲解视频（多模式）
@@ -37,6 +37,8 @@ description: 白板 / 手绘讲解视频工作流，支持四种画面模式（�
 title: 勾股定理：一眼看懂
 style: VS-010
 voice: zh-CN-XiaoxiaoNeural
+camera: static          # 全片默认镜头，可省
+transition: fade        # 全片默认转场，可省
 ---
 
 ## 开场｜title
@@ -44,6 +46,7 @@ voice: zh-CN-XiaoxiaoNeural
 
 ## 三条边｜point
 > 先画一个直角三角形。它只有三条边，却有说不完的故事。
+camera: push
 - 两条直角边：a 和 b
 - 一条斜边：c，永远最长
 - 直角就是那个小方块
@@ -57,7 +60,25 @@ note: 只对直角三角形成立
 版式：`title` / `point` / `formula` / `steps` / `compare` / `islands` / `quote` / `end`。
 完整语法、自动判断规则、八种版式的写法见 `references/storyboard.md`。
 
-## 3. 选编号
+## 3. 镜头与转场（别让片子像翻 PPT）
+
+页内可写两个键，不写就按版式给默认值：
+
+| 键 | 取值 | 说明 |
+| --- | --- | --- |
+| `camera` | `static` 固定 / `push` 推近 / `pull` 拉远 / `pan-left` 左摇 / `pan-right` 右摇 | 只动画面内容，页头页脚与字幕不动，幅度很小（3～5%） |
+| `transition` | `cut` 硬切 / `fade` 淡入（默认）/ `wipe` 擦除 / `slide` 滑入 / `zoom` 推镜 | 进这一页时的接缝，默认 0.45s |
+
+按版式给的镜头默认值：`title` / `formula` → 推近，`quote` / `end` → 拉远，`steps` → 右摇，其余固定。
+**整片镜头不要全靠默认值**：连续几页都固定会发闷，一页推近 + 一页固定就够有呼吸。
+
+转场纪律：
+
+- 全片只挑 1～2 种转场，`fade` 做底，关键转折处才用 `wipe` / `slide`。
+- 页数多、节奏快（口播短）时用 `cut`，淡入叠化会拖慢观感。
+- 临时改：`--transition cut`（全硬切）或 `--transition 0.3`（改时长）。
+
+## 4. 选编号
 
 | 位 | 取值 | 说明 |
 | --- | --- | --- |
@@ -84,41 +105,47 @@ VA-009 VS-010 VSP-06 VP-06 VK-06 VK-07 | 勾股定理，竖屏，中文女声
 
 编号一律交给入口校验，不存在的编号会被拒绝，**不要改编号重试后当作成功**。
 
-## 4. 出片
+## 5. 出片
 
 ```bash
+# 先体检（不出片，几毫秒）：字数、条目、版式节奏、估算时长
+node packages/gateway/src/cli.ts lint ./storyboard.md
+
 # 竖屏白板（预设包）
 node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --out out/lesson
 
 # 程序动画（横屏）
 node packages/gateway/src/cli.ts run "VB-06" --script ./storyboard.md --out out/lesson
 
-# 临时换模式 / 换帧率（不改编号）
+# 临时换模式 / 换帧率 / 换转场（不改编号）
 node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --mode islands --fps 10
+node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --transition cut
 
 # 先看构图：静音粗片
 node packages/gateway/src/cli.ts run "VB-04 VP-08" --script ./storyboard.md --out out/draft
 ```
 
-产物：`<标题>.mp4`、`字幕.srt`、`plan.json`（每页起止 + 配音后端）、`poster.jpg`、`frames/`、`audio/`。
+产物：`<标题>.mp4`、`字幕.srt`、`plan.json`（每页起止 + 镜头转场 + 配音后端 + 体检结果）、`poster.jpg`、`frames/`、`audio/`。
 
-## 5. 验收（缺一不可）
+## 6. 验收（缺一不可）
 
 1. **画面**：打开 `poster.jpg` 或抽帧看每页，确认没有文字被框压住、没有一页挤爆、没有空页。
 2. **声音**：`plan.json` 的 `tts.used` 是 `edge-cli` / `http` 才算配上音；是 `none` 就要如实告诉用户。
 3. **对齐**：`plan.json` 里每页 `duration` 与 `hasAudio` 一致，字幕时间不重叠。
-4. **成片**：`ffprobe` 确认有 h264 视频流 + aac 音频流，时长与 `plan.json` 的 `durationSec` 对得上。
+4. **接缝**：抽两页交界处的帧，确认转场是叠化/擦除而不是黑闪或破图；页与页之间不出现空白竖条。
+5. **成片**：`ffprobe` 确认有 h264 视频流 + aac 音频流，时长与 `plan.json` 的 `durationSec` 对得上。
 
 ## 硬纪律
 
-1. **先分镜，后渲染**。没有分镜稿不开工；一页 2～3 句、≤ 5 条，全片 ≤ 12 页。
-2. **先粗片再正式版**。静音 10fps 出一版看构图，比一次渲染到底省时间。
-3. **降级要说**。没有 ffmpeg、没有 TTS、字体缺失，都要在交付时讲清楚，不要静默降级后宣称完成。
-4. **文案改动落在分镜**。字幕由分镜口播生成，事后改 srt 会和音轨脱节。
-5. **模式不混称**。逐笔是落墨，程序动画是元素运动，两者不要互相冒充。
+1. **先体检，后渲染**。`lint` 报的 `LONG_NARRATION` / `TOO_MANY_BULLETS` / `MONOTONE_PAGES` 要先改稿再渲，渲完再返工最贵。
+2. **先分镜，后渲染**。没有分镜稿不开工；一页 2～3 句、≤ 5 条，全片 ≤ 12 页。
+3. **先粗片再正式版**。静音 10fps 出一版看构图，比一次渲染到底省时间。
+4. **降级要说**。没有 ffmpeg、没有 TTS、字体缺失，都要在交付时讲清楚，不要静默降级后宣称完成。
+5. **文案改动落在分镜**。字幕由分镜口播生成，事后改 srt 会和音轨脱节。
+6. **模式不混称**。逐笔是落墨，程序动画是元素运动，两者不要互相冒充。
 
 ## 参考
 
-- `references/storyboard.md`：分镜语法、八种版式、写稿节奏
+- `references/storyboard.md`：分镜语法、八种版式、镜头与转场字段、写稿节奏
 - `references/modes.md`：四种模式的视觉规则与风格表
-- `references/troubleshooting.md`：出片失败、没声音、字体、字幕错位
+- `references/troubleshooting.md`：出片失败、没声音、字体、字幕错位、转场异常

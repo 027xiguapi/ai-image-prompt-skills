@@ -14,9 +14,12 @@ import { isDark, type Palette } from "./palette.ts";
 import type { Scene } from "./storyboard.ts";
 import {
   arrowPath,
+  cameraTransform,
   clamp01,
   esc,
+  gridLayer,
   mulberry32,
+  paperTexture,
   roughBox,
   roughCircle,
   roughLine,
@@ -43,6 +46,8 @@ export interface FrameInput {
   subtitle: boolean;
   seed: number;
   mode?: FrameMode;
+  /** 镜头：static / push / pull / pan-left / pan-right */
+  camera?: string;
 }
 
 interface Drawable {
@@ -95,22 +100,6 @@ export function sceneHasBody(scene: Scene): boolean {
       scene.left ||
       scene.right,
   );
-}
-
-function gridLayer(geo: Geometry, pal: Palette): string {
-  if (pal.grid === "none") return "";
-  const step = pal.grid === "grid" ? Math.round(geo.width / 24) : Math.round(geo.width / 20);
-  if (pal.grid === "grid") {
-    let d = "";
-    for (let x = step; x < geo.width; x += step) d += `M ${x} 0 L ${x} ${geo.height} `;
-    for (let y = step; y < geo.height; y += step) d += `M 0 ${y} L ${geo.width} ${y} `;
-    return `<path d="${d}" stroke="${pal.gridColor}" stroke-width="1" opacity="0.55" fill="none"/>`;
-  }
-  const dots: string[] = [];
-  for (let x = step; x < geo.width; x += step) {
-    for (let y = step; y < geo.height; y += step) dots.push(`<circle cx="${x}" cy="${y}" r="${pal.grid === "chalk" ? 1.4 : 1.8}"/>`);
-  }
-  return `<g fill="${pal.gridColor}" opacity="${pal.grid === "chalk" ? 0.5 : 0.7}">${dots.join("")}</g>`;
 }
 
 function subtitleLayer(geo: Geometry, pal: Palette, caption: string): string {
@@ -462,16 +451,19 @@ function strokeFrame(input: FrameInput): string {
 
   const caption = input.subtitle && sceneHasBody(scene) ? subtitleLayer(geo, pal, input.caption) : "";
   const actLabel = isActs ? `第 ${input.index + 1} 幕` : truncate(input.docTitle, 22);
+  const camera = cameraTransform(input.camera ?? "static", p, geo);
+  const bodyGroup = camera ? `<g transform="${camera}">${body}</g>` : body;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
 <rect width="${width}" height="${height}" fill="${pal.paper}"/>
-${gridLayer(geo, pal)}
+${paperTexture(geo, pal, input.seed)}
+${gridLayer(geo, pal, p)}
 <g font-family="${esc(pal.font)}">
   <text x="${geo.margin}" y="${geo.headerY}" font-size="${Math.round(30 * s)}" fill="${sub}" opacity="0.85" letter-spacing="1.5">${esc(actLabel)}</text>
   <text x="${geo.width - geo.margin}" y="${geo.headerY}" font-size="${Math.round(28 * s)}" fill="${sub}" opacity="0.7" text-anchor="end" letter-spacing="2">${kicker}</text>
 </g>
 <path d="M ${geo.margin} ${geo.ruleY} L ${geo.width - geo.margin} ${geo.ruleY}" stroke="${sub}" stroke-width="1.6" opacity="0.35"/>
-${body}
+${bodyGroup}
 ${caption}
 <text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(24 * s)}" fill="${sub}" opacity="0.6" letter-spacing="1">MediaForge · 白板讲解</text>
 <text x="${geo.width - geo.margin}" y="${geo.footerY}" font-size="${Math.round(24 * s)}" fill="${sub}" opacity="0.45" text-anchor="end">逐笔绘制 · 本地渲染</text>

@@ -87,24 +87,29 @@ formula: a² + b² = c²
 \`\`\`
 
 版式取值：\`title\` / \`point\` / \`formula\` / \`steps\` / \`compare\` / \`islands\` / \`quote\` / \`end\`。
+页内还可写 \`camera:\`（\`static\` / \`push\` / \`pull\` / \`pan-left\` / \`pan-right\`）与
+\`transition:\`（\`cut\` / \`fade\` / \`wipe\` / \`slide\` / \`zoom\`），写在 frontmatter 就是全片默认。
 完整语法见 \`references/whiteboard-video.md\`。
 
 ### 出片命令（在仓库里跑）
 
 \`\`\`bash
+node packages/gateway/src/cli.ts lint ./storyboard.md                                  # 先体检：字数 / 条目 / 版式节奏
 node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --out out/lesson
 node packages/gateway/src/cli.ts run "VB-06" --script ./storyboard.md --out out/lesson   # 程序动画
 node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --mode islands    # 临时换模式
+node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --transition cut  # 全硬切
 \`\`\`
 
-产物：\`<标题>.mp4\` + \`字幕.srt\` + \`plan.json\`（每页起止与配音后端）+ \`poster.jpg\`。
+产物：\`<标题>.mp4\` + \`字幕.srt\` + \`plan.json\`（每页起止、镜头转场、配音后端、体检结果）+ \`poster.jpg\`。
 
-### 四条纪律
+### 五条纪律
 
-1. **先写分镜再渲染**。没有分镜稿不要开工；一页 2～3 句，全片 ≤ 12 页。
-2. **先出静音粗片**（\`VP-08\`）看构图，再配音出正式版。
-3. 配音后端按 \`edge-tts\` → \`MEDIAFORGE_TTS_URL\` → 静音 依次降级，**降级了要告诉用户**，不要声称配好了音。
-4. 分镜里的口播就是字幕，改文案要改分镜，不要事后改 srt。
+1. **先体检再渲染**。\`lint\` 报 \`LONG_NARRATION\` / \`TOO_MANY_BULLETS\` / \`MONOTONE_PAGES\` 先改稿，渲完再返工最贵。
+2. **先写分镜再渲染**。没有分镜稿不要开工；一页 2～3 句，全片 ≤ 12 页。
+3. **先出静音粗片**（\`VP-08\`）看构图，再配音出正式版。
+4. 配音后端按 \`edge-tts\` → \`MEDIAFORGE_TTS_URL\` → 静音 依次降级，**降级了要告诉用户**，不要声称配好了音。
+5. 分镜里的口播就是字幕，改文案要改分镜，不要事后改 srt。
 `;
 }
 
@@ -328,7 +333,13 @@ note: 小字注解              # 任意页可用
 steps: 第一步 | 第二步 | 第三步
 left: 左岛标题:要点1,要点2
 right: 右岛标题:要点3,要点4
+camera: push                # 可选：static / push / pull / pan-left / pan-right
+transition: wipe            # 可选：cut / fade / wipe / slide / zoom
 \`\`\`
+
+\`camera\` / \`transition\` 写在 frontmatter 就是全片默认，写在某一页里覆盖默认；
+不写则按版式给（\`title\` / \`formula\` 推近，\`quote\` / \`end\` 拉远，\`steps\` 右摇，其余固定），
+转场默认 \`fade\` 0.45s。镜头只动画面内容，页头页脚与字幕不动。
 
 版式取值：
 
@@ -344,25 +355,46 @@ right: 右岛标题:要点3,要点4
 
 不写 \`｜版式\` 时按内容自动判断：有 \`formula\` → 公式页，有 \`steps\` → 流程页，有 \`left/right\` → 对照页，第一页无条目 → 标题页。
 
-## 三、时长与配音
+## 三、分镜体检
+
+渲染前自动跑一遍，告警打到 stderr 并写进 \`plan.json\` 的 \`lint\` 字段；也可单独跑：
+
+\`\`\`bash
+node packages/gateway/src/cli.ts lint ./storyboard.md          # 人读
+node packages/gateway/src/cli.ts lint ./storyboard.md --json   # 机读
+\`\`\`
+
+| 代码 | 门槛 | 改法 |
+| --- | --- | --- |
+| \`NO_SCENES\` | 一页都没有（error） | 检查 \`##\` 分页 |
+| \`LONG_NARRATION\` | 单页 > 60 字 | 拆页或压到 45 字内 |
+| \`TOO_MANY_BULLETS\` | 条目 > 6 | 拆页或改 \`steps\` |
+| \`MONOTONE_PAGES\` | 连续 ≥3 页同版式 | 换一页 \`formula\` / \`steps\` / \`quote\` |
+| \`LONG_TITLE\` | 标题 > 16 字 | 压到 14 字内 |
+| \`LONG_FORMULA\` | 公式 > 18 字符 | 拆成公式页 + 推导页 |
+| \`TOO_MANY_STEPS\` / \`TOO_MANY_COLUMN_ITEMS\` | 步骤或单栏 > 5 | 第 6 条起不会渲染 |
+| \`EMPTY_NARRATION\` | 没有口播 | 补一句，否则静音无字幕 |
+| \`TOO_MANY_SCENES\` / \`LONG_VIDEO\` | 页数 > 12 / 估算 > 120s | 拆成两集 |
+
+## 四、时长与配音
 
 - 每页时长 = 该页配音音频时长 + \`holdSec\`（默认 0.4s），首尾另加 0.5s / 0.8s 呼吸。
 - 没有可用 TTS 时按「4.6 字/秒」估时长，静音出片，字幕照旧。
 - 配音后端优先级：\`edge-tts\`（\`python -m edge_tts\`）→ \`MEDIAFORGE_TTS_URL\`（OpenAI 兼容 \`/audio/speech\`）→ 静音。
 
-## 四、产物
+## 五、产物
 
 \`\`\`
 <out>/
 ├─ <标题>.mp4     成片（h264 + aac）
 ├─ 字幕.srt       按页切句，纯口播页不出字幕（避免与正文重复）
-├─ plan.json      每页起止、配音后端、模式
+├─ plan.json      每页起止、镜头转场、配音后端、体检结果
 ├─ poster.jpg     第二页画完的那一帧
 ├─ frames/        逐帧 PNG（改一页只重渲这一页）
 └─ audio/         每页配音切片
 \`\`\`
 
-## 五、排错
+## 六、排错
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |

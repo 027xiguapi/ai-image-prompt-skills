@@ -21,10 +21,13 @@ import {
   estimateDuration,
   loadStoryboard,
   normalizeMode,
+  resolveMotion,
   type Scene,
   type Storyboard,
   type VideoMode,
 } from "./storyboard.ts";
+import { composeTransition } from "./transition.ts";
+import { formatIssues, lintStoryboard, storyboardStats } from "./lint.ts";
 import { synthesize } from "./tts.ts";
 import { concatAudio, encodeVideo, hasFfmpeg, makeSilence, padAudio, probeDuration } from "./encode.ts";
 
@@ -56,6 +59,8 @@ interface RenderOptions {
   seed: number;
   maxScenes: number;
   mode: VideoMode;
+  /** 页与页之间的转场时长（秒）；0 = 全硬切 */
+  transitionSec: number;
 }
 
 function num(value: unknown, fallback: number): number {
@@ -131,14 +136,21 @@ export class LocalVideoExecutor implements MediaExecutor {
       if (verbose) process.stderr.write(`[local-video] ${msg}\n`);
     };
 
-    const storyboard = applyMode(
-      await loadStoryboard(
-        typeof p.script === "string" ? p.script : undefined,
-        typeof p.narration === "string" ? p.narration : payload.positive,
+    const storyboard = resolveMotion(
+      applyMode(
+        await loadStoryboard(
+          typeof p.script === "string" ? p.script : undefined,
+          typeof p.narration === "string" ? p.narration : payload.positive,
+        ),
+        normalizeMode(p.mode),
       ),
-      normalizeMode(p.mode),
     );
     if (!storyboard.scenes.length) throw new ExecutorError("BAD_CONFIG", "分镜稿里没有场景");
+
+    // 先体检再渲染：注定挤成墙的稿子，画出来再改就贵了
+    const lint = lintStoryboard(storyboard);
+    if (lint.length > 0) process.stderr.write(`[local-video] 分镜体检\n${formatIssues(lint)}\n`);
+    const stats = storyboardStats(storyboard);
 
     const mode = normalizeMode(p.mode);
     const options: RenderOptions = {
@@ -159,6 +171,8 @@ export class LocalVideoExecutor implements MediaExecutor {
       seed: Math.round(num(p.seed, 20261201)),
       maxScenes: Math.round(num(p.maxScenes, 12)),
       mode,
+      // 0 是有效值（全硬切），不能走 num 的 fallback
+      transitionSec: p.transitionSec === 0 || p.transitionSec === "0" ? 0 : num(p.transitionSec, 0.45),
     };
     const palette = normalizePalette(p.palette);
     const scenes = storyboard.scenes.slice(0, options.maxScenes);
@@ -230,38 +244,64 @@ export class LocalVideoExecutor implements MediaExecutor {
     log(`共 ${timings.length} 页，总时长 ${totalDuration.toFixed(2)}s`);
 
     // —— 2. 逐帧渲染
+    // 画面 = f(分镜, 进度, 镜头)，上一页的收尾帧单独缓存一份给转场用
+    const sceneSeed = (index: number, scene: Scene) =>
+      options.seed + index * 977 + (scene.id ? scene.id.length * 31 : 0);
+    const sceneSvg = (scene: Scene, index: number, progress: number) =>
+      renderFrame({
+        scene,
+        index,
+        total: timings.length,
+        progress,
+        drawRatio: options.drawRatio,
+        caption: scene.narration,
+        docTitle: storyboard.title,
+        palette,
+        width: options.width,
+        height: options.height,
+        subtitle: options.subtitles,
+        seed: sceneSeed(index, scene),
+        mode: options.mode,
+        camera: scene.camera,
+      });
+
+    const tailCache = new Map<number, string>();
+    const tailFrame = (index: number) => {
+      const cached = tailCache.get(index);
+      if (cached) return cached;
+      const svg = sceneSvg(timings[index].scene, index, 1);
+      tailCache.set(index, svg);
+      return svg;
+    };
+    // 第 0 页之前没有画面：从纸面淡入，别一上来就硬闪
+    const blank = `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${options.height}" viewBox="0 0 ${options.width} ${options.height}"><rect width="${options.width}" height="${options.height}" fill="${palette.paper}"/></svg>`;
+
     const totalFrames = Math.max(1, Math.round(totalDuration * options.fps));
-    const frameJobs: Array<{ frame: number; scene: Scene; index: number; progress: number }> = [];
+    const frameJobs: Array<{ frame: number; scene: Scene; index: number; progress: number; fade: number }> = [];
     for (const [index, timing] of timings.entries()) {
       const frames = Math.max(1, Math.round(timing.duration * options.fps));
+      const fadeSec = Math.min(options.transitionSec, timing.duration * 0.4);
       for (let i = 0; i < frames; i++) {
-        frameJobs.push({ frame: frameJobs.length + 1, scene: timing.scene, index, progress: frames === 1 ? 1 : i / (frames - 1) });
+        const progress = frames === 1 ? 1 : i / (frames - 1);
+        const fade = fadeSec > 0 ? Math.min(1, i / options.fps / fadeSec) : 1;
+        frameJobs.push({ frame: frameJobs.length + 1, scene: timing.scene, index, progress, fade });
       }
     }
     while (frameJobs.length < totalFrames) {
       const last = frameJobs[frameJobs.length - 1];
-      frameJobs.push({ ...last, frame: frameJobs.length + 1, progress: 1 });
+      frameJobs.push({ ...last, frame: frameJobs.length + 1, progress: 1, fade: 1 });
     }
 
     const concurrency = Math.max(2, Math.min(8, cpus().length));
     let rendered = 0;
     await mapLimit(frameJobs, concurrency, async (job) => {
       if (ctx?.signal?.aborted) throw new ExecutorError("ABORTED", "渲染被中断");
-      const svg = renderFrame({
-        scene: job.scene,
-        index: job.index,
-        total: timings.length,
-        progress: job.progress,
-        drawRatio: options.drawRatio,
-        caption: job.scene.narration,
-        docTitle: storyboard.title,
-        palette,
-        width: options.width,
-        height: options.height,
-        subtitle: options.subtitles,
-        seed: options.seed + job.index * 977 + (job.scene.id ? job.scene.id.length * 31 : 0),
-        mode: options.mode,
-      });
+      let svg = sceneSvg(job.scene, job.index, job.progress);
+      const kind = job.scene.transition ?? "fade";
+      if (job.fade < 1 && kind !== "cut") {
+        const prev = job.index === 0 ? blank : tailFrame(job.index - 1);
+        svg = composeTransition(prev, svg, kind, job.fade, options.width, options.height, palette.paper);
+      }
       await sharp(Buffer.from(svg)).png({ compressionLevel: 3 }).toFile(join(framesDir, `f${String(job.frame).padStart(5, "0")}.png`));
       rendered++;
       if (verbose && rendered % 60 === 0) log(`帧 ${rendered}/${frameJobs.length}`);
@@ -323,9 +363,12 @@ export class LocalVideoExecutor implements MediaExecutor {
       fps: options.fps,
       durationSec: Number(totalDuration.toFixed(2)),
       tts: { requested: options.tts, used: ttsBackend, voice: storyboard.voice || options.voice, error: ttsError },
+      lint: { issues: lint, summary: formatIssues(lint), stats },
       scenes: timings.map((t) => ({
         id: t.scene.id,
         kind: t.scene.kind,
+        camera: t.scene.camera,
+        transition: t.scene.transition,
         start: Number(t.start.toFixed(2)),
         duration: Number(t.duration.toFixed(2)),
         narration: t.scene.narration,
@@ -336,22 +379,7 @@ export class LocalVideoExecutor implements MediaExecutor {
 
     // 海报：取第二页画完的那一帧，没有第二页就取第一页
     const posterIndex = Math.min(1, timings.length - 1);
-    const posterTiming = timings[posterIndex];
-    const posterSvg = renderFrame({
-      scene: posterTiming.scene,
-      index: posterIndex,
-      total: timings.length,
-      progress: 1,
-      drawRatio: options.drawRatio,
-      caption: posterTiming.scene.narration,
-      docTitle: storyboard.title,
-      palette,
-      width: options.width,
-      height: options.height,
-      subtitle: options.subtitles,
-      seed: options.seed + posterIndex * 977,
-      mode: options.mode,
-    });
+    const posterSvg = sceneSvg(timings[posterIndex].scene, posterIndex, 1);
     const posterPath = join(workRoot, "poster.jpg");
     await sharp(Buffer.from(posterSvg)).jpeg({ quality: 88 }).toFile(posterPath);
 
@@ -374,6 +402,8 @@ export class LocalVideoExecutor implements MediaExecutor {
         tts: { used: ttsBackend, voice: storyboard.voice || options.voice, error: ttsError },
         scenes: timings.length,
         palette,
+        lint,
+        stats,
       },
     };
   }
@@ -404,10 +434,17 @@ export {
   estimateDuration,
   applyMode,
   normalizeMode,
+  resolveMotion,
+  normalizeCamera,
+  normalizeTransition,
+  defaultCamera,
 } from "./storyboard.ts";
+export { lintStoryboard, storyboardStats, formatIssues } from "./lint.ts";
+export { composeTransition } from "./transition.ts";
 export { normalizePalette, DEFAULT_PALETTE } from "./palette.ts";
 export { detectEdgeTts } from "./tts.ts";
 export { programFrame } from "./program.ts";
-export type { Storyboard, Scene, SceneKind, VideoMode } from "./storyboard.ts";
+export type { Storyboard, Scene, SceneKind, VideoMode, CameraKind, TransitionKind } from "./storyboard.ts";
+export type { LintIssue, LintLevel } from "./lint.ts";
 
 export default LocalVideoExecutor;

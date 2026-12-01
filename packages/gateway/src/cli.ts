@@ -126,12 +126,15 @@ async function main(argv: string[]): Promise<void> {
       const cfgFlag = extractFlag(outFlag.rest, "config");
       const modeFlag = extractFlag(cfgFlag.rest, "mode");
       const fpsFlag = extractFlag(modeFlag.rest, "fps");
-      const selection = applyAssetFlags(parseSelection(fpsFlag.rest), flags);
+      const trFlag = extractFlag(fpsFlag.rest, "transition");
+      const selection = applyAssetFlags(parseSelection(trFlag.rest), flags);
 
       const params: Record<string, unknown> = {};
       if (outFlag.value) params.outDir = outFlag.value;
       if (modeFlag.value) params.mode = modeFlag.value;
       if (fpsFlag.value) params.fps = Number(fpsFlag.value);
+      // cut = 全硬切，0 = 不转场；其余按秒数
+      if (trFlag.value) params.transitionSec = trFlag.value === "cut" ? 0 : Number(trFlag.value);
 
       const result = await gw.run(selection, {
         domain: parseDomain(flags.domain.value),
@@ -243,6 +246,33 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
 
+    case "lint": {
+      // 只体检不出片：稿子写完先跑一遍，比渲完 32 秒再发现问题便宜
+      const asJson = /(^|\s)--json\b/.test(text);
+      const cleaned = text.replace(/(^|\s)--json\b/, " ").replace(/\s+/g, " ").trim();
+      const fileFlag = extractFlag(cleaned, "file");
+      const modeFlag = extractFlag(fileFlag.rest, "mode");
+      const path = fileFlag.value ?? modeFlag.rest.trim();
+      if (!path) {
+        print("用法: lint ./storyboard.md [--mode islands] [--json]");
+        process.exitCode = 1;
+        return;
+      }
+      const video = await import("@mediaforge/executor-video");
+      const board = video.resolveMotion(video.applyMode(await video.loadStoryboard(path, undefined), video.normalizeMode(modeFlag.value)));
+      const issues = video.lintStoryboard(board);
+      const stats = video.storyboardStats(board);
+      if (asJson) print({ ok: issues.every((i) => i.level !== "error"), stats, issues });
+      else {
+        process.stdout.write(`${video.formatIssues(issues)}\n`);
+        process.stdout.write(
+          `页数 ${stats.scenes} · 字数 ${stats.chars} · 估算 ${stats.estimatedDurationSec}s · 平均 ${stats.avgCharsPerScene} 字/页\n`,
+        );
+      }
+      if (issues.some((issue) => issue.level === "error")) process.exitCode = 1;
+      return;
+    }
+
     case "export": {
       const outFlag = extractFlag(text, "out");
       const outDir = outFlag.value ?? "dist";
@@ -252,7 +282,7 @@ async function main(argv: string[]): Promise<void> {
     }
 
     default:
-      print(`命令：domains | validate | list | build | run | search | studio | gallery | plan | export`);
+      print(`命令：domains | validate | list | build | run | lint | search | studio | gallery | plan | export`);
       print('示例：run "VB-02 | 镜头慢慢推近" --first ./frame.png --out out');
       process.exitCode = command ? 1 : 0;
   }

@@ -13,6 +13,12 @@ import { isAbsolute, resolve } from "node:path";
 
 export type SceneKind = "title" | "point" | "formula" | "compare" | "steps" | "quote" | "end" | "islands";
 
+/** 镜头运动：只做不改变构图语义的轻微推拉摇，避免"逐句贴卡"的死板 */
+export type CameraKind = "static" | "push" | "pull" | "pan-left" | "pan-right";
+
+/** 页与页之间的接缝：默认淡入，相邻同版式优先用擦除，避免连续硬切 */
+export type TransitionKind = "cut" | "fade" | "wipe" | "slide" | "zoom";
+
 export interface SceneColumn {
   title: string;
   items: string[];
@@ -30,18 +36,77 @@ export interface Scene {
   left?: SceneColumn;
   right?: SceneColumn;
   note?: string;
+  /** 本页镜头；不写则按版式给默认值 */
+  camera?: CameraKind;
+  /** 进入本页的转场；不写则用全片默认 */
+  transition?: TransitionKind;
 }
 
 export interface Storyboard {
   title: string;
   styleId?: string;
   voice?: string;
+  /** 全片默认镜头与转场 */
+  camera?: CameraKind;
+  transition?: TransitionKind;
   scenes: Scene[];
   /** 解析来源，排错时打日志用 */
   source: string;
 }
 
 const KINDS: SceneKind[] = ["title", "point", "formula", "compare", "steps", "quote", "end", "islands"];
+const CAMERAS: CameraKind[] = ["static", "push", "pull", "pan-left", "pan-right"];
+const TRANSITIONS: TransitionKind[] = ["cut", "fade", "wipe", "slide", "zoom"];
+
+export function normalizeCamera(value: unknown): CameraKind | undefined {
+  const v = String(value ?? "").trim().toLowerCase();
+  if (!v) return undefined;
+  if (v === "推" || v === "推近" || v === "push-in" || v === "pushin") return "push";
+  if (v === "拉" || v === "拉远" || v === "pull-out" || v === "pullout") return "pull";
+  if (v === "左摇" || v === "左移" || v === "pan-left" || v === "panleft") return "pan-left";
+  if (v === "右摇" || v === "右移" || v === "pan-right" || v === "panright") return "pan-right";
+  if (v === "静" || v === "固定" || v === "static" || v === "none") return "static";
+  return CAMERAS.includes(v as CameraKind) ? (v as CameraKind) : undefined;
+}
+
+export function normalizeTransition(value: unknown): TransitionKind | undefined {
+  const v = String(value ?? "").trim().toLowerCase();
+  if (!v) return undefined;
+  if (v === "切" || v === "硬切" || v === "cut") return "cut";
+  if (v === "淡入" || v === "淡" || v === "fade") return "fade";
+  if (v === "擦除" || v === "wipe") return "wipe";
+  if (v === "滑入" || v === "slide") return "slide";
+  if (v === "推镜" || v === "zoom") return "zoom";
+  return TRANSITIONS.includes(v as TransitionKind) ? (v as TransitionKind) : undefined;
+}
+
+/** 按版式给镜头默认值：标题推近、收尾拉远、其余固定，整片有起伏但不喧宾夺主 */
+export function defaultCamera(kind: SceneKind): CameraKind {
+  switch (kind) {
+    case "title":
+    case "formula":
+      return "push";
+    case "quote":
+    case "end":
+      return "pull";
+    case "steps":
+      return "pan-right";
+    default:
+      return "static";
+  }
+}
+
+/** 把全片默认值与逐页默认值落到每一页上，渲染层只认具体值 */
+export function resolveMotion(board: Storyboard): Storyboard {
+  return {
+    ...board,
+    scenes: board.scenes.map((scene) => ({
+      ...scene,
+      camera: scene.camera ?? board.camera ?? defaultCamera(scene.kind),
+      transition: scene.transition ?? board.transition ?? "fade",
+    })),
+  };
+}
 
 function asKind(value: string | undefined, fallback: SceneKind): SceneKind {
   const v = (value ?? "").trim().toLowerCase() as SceneKind;
@@ -91,6 +156,10 @@ function normalizeScene(raw: Record<string, unknown>, index: number): Scene {
   if (raw.left) scene.left = typeof raw.left === "string" ? parseColumn(raw.left) : (raw.left as SceneColumn);
   if (raw.right) scene.right = typeof raw.right === "string" ? parseColumn(raw.right) : (raw.right as SceneColumn);
   if (typeof raw.note === "string") scene.note = raw.note.trim();
+  const camera = normalizeCamera(raw.camera);
+  if (camera) scene.camera = camera;
+  const transition = normalizeTransition(raw.transition);
+  if (transition) scene.transition = transition;
   scene.kind = asKind(raw.kind as string, inferKind(scene, index));
   return scene;
 }
@@ -104,6 +173,8 @@ export function parseJson(raw: string, source: string): Storyboard {
     title: String(root.title ?? scenes[0]?.title ?? "白板讲解"),
     styleId: typeof root.style === "string" ? root.style : undefined,
     voice: typeof root.voice === "string" ? root.voice : undefined,
+    camera: normalizeCamera(root.camera),
+    transition: normalizeTransition(root.transition),
     scenes,
     source,
   };
@@ -183,6 +254,8 @@ export function parseMarkdown(raw: string, source = "inline"): Storyboard {
       else if (key === "left") current.left = parseColumn(value);
       else if (key === "right") current.right = parseColumn(value);
       else if (key === "note") current.note = value;
+      else if (key === "camera") current.camera = value;
+      else if (key === "transition") current.transition = value;
       continue;
     }
     narration.push(trimmed);
@@ -193,6 +266,8 @@ export function parseMarkdown(raw: string, source = "inline"): Storyboard {
     title: title || scenes[0]?.title || "白板讲解",
     styleId: meta.style,
     voice: meta.voice,
+    camera: normalizeCamera(meta.camera),
+    transition: normalizeTransition(meta.transition),
     scenes,
     source,
   };

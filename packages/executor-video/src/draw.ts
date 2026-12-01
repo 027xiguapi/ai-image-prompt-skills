@@ -4,7 +4,8 @@
  * 两种画面引擎（逐笔 / 程序动画）共用这里，保证同一个分镜在两种模式下
  * 字号、断行、颜色来源一致，只有"怎么出现"不同。
  */
-import { textWidth, wrapText } from "./layout.ts";
+import { textWidth, wrapText, type Geometry } from "./layout.ts";
+import { isDark, type Palette } from "./palette.ts";
 
 export function hashString(input: string): number {
   let h = 2166136261;
@@ -186,4 +187,74 @@ export function plainText(options: {
     )
     .join("");
   return { svg, height: lines.length * lh, lines };
+}
+
+/** 纸张颗粒 + 四角压暗：静止不动，避免整片像一张干净的 PPT 底 */
+export function paperTexture(geo: Geometry, pal: Palette, seed: number): string {
+  const rnd = mulberry32(seed ^ 0x9e3779b9);
+  const count = Math.round((geo.width * geo.height) / 26000);
+  const dots: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = rnd() * geo.width;
+    const y = rnd() * geo.height;
+    const r = 0.6 + rnd() * 1.1;
+    dots.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}"/>`);
+  }
+  const dark = isDark(pal.paper);
+  const vig = dark ? "#ffffff" : "#000000";
+  return `<defs><radialGradient id="mf-vig" cx="50%" cy="46%" r="72%">
+    <stop offset="58%" stop-color="${vig}" stop-opacity="0"/>
+    <stop offset="100%" stop-color="${vig}" stop-opacity="${dark ? 0.16 : 0.07}"/>
+  </radialGradient></defs>
+  <g fill="${pal.ink}" opacity="${dark ? 0.05 : 0.045}">${dots.join("")}</g>
+  <rect width="${geo.width}" height="${geo.height}" fill="url(#mf-vig)"/>`;
+}
+
+/** 底纹：跟着镜头缓慢平移，制造"纸比画面更大"的视差 */
+export function gridLayer(geo: Geometry, pal: Palette, progress = 0): string {
+  if (pal.grid === "none") return "";
+  const step = pal.grid === "grid" ? Math.round(geo.width / 24) : Math.round(geo.width / 20);
+  const shift = Math.round(progress * step * 0.6);
+  if (pal.grid === "grid") {
+    let d = "";
+    for (let x = step - shift; x < geo.width + step; x += step) d += `M ${x} 0 L ${x} ${geo.height} `;
+    for (let y = step - shift; y < geo.height + step; y += step) d += `M 0 ${y} L ${geo.width} ${y} `;
+    return `<path d="${d}" stroke="${pal.gridColor}" stroke-width="1" opacity="0.55" fill="none"/>`;
+  }
+  const dots: string[] = [];
+  for (let x = step - shift; x < geo.width + step; x += step) {
+    for (let y = step - shift; y < geo.height + step; y += step) {
+      dots.push(`<circle cx="${x}" cy="${y}" r="${pal.grid === "chalk" ? 1.4 : 1.8}"/>`);
+    }
+  }
+  return `<g fill="${pal.gridColor}" opacity="${pal.grid === "chalk" ? 0.5 : 0.7}">${dots.join("")}</g>`;
+}
+
+/** 镜头：只做小幅推拉摇，作用在画面内容上，页头页脚与字幕保持不动 */
+export function cameraTransform(camera: string, progress: number, geo: Geometry): string {
+  const p = clamp01(progress);
+  const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const cx = geo.width / 2;
+  const cy = (geo.contentTop + geo.contentBottom) / 2;
+  let scale = 1;
+  let tx = 0;
+  switch (camera) {
+    case "push":
+      scale = 1 + 0.05 * e;
+      break;
+    case "pull":
+      scale = 1.05 - 0.05 * e;
+      break;
+    case "pan-left":
+      scale = 1.03;
+      tx = (0.5 - e) * geo.width * 0.045;
+      break;
+    case "pan-right":
+      scale = 1.03;
+      tx = (e - 0.5) * geo.width * 0.045;
+      break;
+    default:
+      return "";
+  }
+  return `translate(${(cx + tx).toFixed(1)} ${cy.toFixed(1)}) scale(${scale.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`;
 }

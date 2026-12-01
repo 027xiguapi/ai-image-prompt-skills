@@ -9,7 +9,7 @@
  */
 import { geometry, wrapText, fitSize, textWidth, type Geometry } from "./layout.ts";
 import { isDark, type Palette } from "./palette.ts";
-import { clamp01, easeOutCubic, esc, plainText } from "./draw.ts";
+import { cameraTransform, clamp01, easeOutCubic, esc, gridLayer, paperTexture, plainText } from "./draw.ts";
 import type { FrameInput } from "./frame.ts";
 
 interface Element {
@@ -339,14 +339,20 @@ function programFrame(input: FrameInput): string {
         })()
       : "";
 
+  // 程序动画不做手抖，但底子仍是同一张纸：颗粒 + 压角 + 会呼吸的底纹
+  const camera = cameraTransform(input.camera ?? "static", p, geo);
+  const bodyGroup = camera ? `<g transform="${camera}">${body}</g>` : body;
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
 <rect width="${width}" height="${height}" fill="${pal.paper}"/>
+${paperTexture(geo, pal, input.seed)}
+${gridLayer(geo, pal, p)}
 <g font-family="${esc(pal.font)}">
   <rect x="${geo.margin}" y="${geo.headerY - 20 * s}" width="${16 * s}" height="${16 * s}" rx="${4 * s}" fill="${pal.accent}" opacity="0.9"/>
   <text x="${geo.margin + 30 * s}" y="${geo.headerY}" font-size="${Math.round(28 * s)}" fill="${pal.sub}" letter-spacing="1.2">${esc(input.docTitle)}</text>
   <text x="${geo.width - geo.margin}" y="${geo.headerY}" font-size="${Math.round(26 * s)}" fill="${pal.sub}" opacity="0.7" text-anchor="end" letter-spacing="2">${kicker}</text>
 </g>
-${body}
+${bodyGroup}
 ${caption}
 <text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(22 * s)}" fill="${pal.sub}" opacity="0.55" letter-spacing="1">MediaForge · 程序动画</text>
 </svg>`;

@@ -92,12 +92,16 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 
 ## 白板讲解片（`VA-009` · 本机出片）
 
-参考 [whiteboard-teacher-video](https://github.com/liangdabiao/whiteboard-teacher-video) 与
-[hand-drawn-explainer-video-nikola](https://github.com/hi-nikola/hand-drawn-explainer-video-nikola)
+参考 [whiteboard-teacher-video](https://github.com/liangdabiao/whiteboard-teacher-video)、
+[hand-drawn-explainer-video-nikola](https://github.com/hi-nikola/hand-drawn-explainer-video-nikola) 与
+[fy-code-animation](https://github.com/Akillll-DuoHe/fy-code-animation)
 的做法，视频域补了一条**完全不调模型**的出片路线：画面由代码逐笔画出、配音逐句合成、字幕压进画面、ffmpeg 出 mp4。
 零生图成本，同一份分镜两次渲染像素一致，改一页只重渲那一页。
 
 ```bash
+# 先体检：字数 / 条目 / 版式节奏 / 估算时长（几毫秒，不出片）
+node packages/gateway/src/cli.ts lint examples/whiteboard/pythagoras.md
+
 # 竖屏白板：分镜稿 → 成片（约 20 秒，6 页 32 秒示例）
 node packages/gateway/src/cli.ts run "VB-04" --script examples/whiteboard/pythagoras.md --out out/lesson
 
@@ -119,13 +123,26 @@ node packages/gateway/src/cli.ts run "VB-07" --script examples/whiteboard/island
 
 风格 `VS-009`～`VS-013`（课堂笔记 / 白板马克笔 / 黑板粉笔 / 暖光故事 / 深色科技）与模式正交，决定纸色、墨色、重点色与底纹。
 
+分镜里还能写**镜头**与**转场**，让片子不像翻 PPT：
+
+| 键 | 取值 | 说明 |
+|---|---|---|
+| `camera` | `static` / `push` / `pull` / `pan-left` / `pan-right` | 3～5% 的推拉摇，只作用于画面内容；页头、页码、页脚、字幕不动 |
+| `transition` | `cut` / `fade` / `wipe` / `slide` / `zoom` | 进这一页时的接缝，默认 `fade` 0.45s；`--transition cut` 可全硬切 |
+
+两者都写在 frontmatter 就是全片默认，写在某一页里覆盖默认；不写则按版式给（`title` / `formula` 推近、`quote` / `end` 拉远、`steps` 右摇）。
+转场是 SVG 级合成（嵌套 `<svg>` + 裁剪 / 位移 / 透明度），不落地中间 PNG，所以转场帧仍是时间的纯函数。
+
 分镜稿是唯一事实来源（`## 页标题｜版式` + `>` 口播 + 条目 / 公式 / 流程），语法见
 [`skills/workflows/whiteboard-teacher-video/references/storyboard.md`](skills/workflows/whiteboard-teacher-video/references/storyboard.md)。
 
-产物：`<标题>.mp4`（h264 + aac）、`字幕.srt`、`plan.json`（每页起止 + 配音后端）、`poster.jpg`、`frames/`、`audio/`。
+渲染前会先跑一遍**分镜体检**（`lintStoryboard`）：单页字数、条目数、标题长度、公式长度、连续同版式、全片时长，
+告警打到 stderr 并写进 `plan.json` 的 `lint` 字段——注定挤成墙的稿子，不必等渲完 32 秒才发现。
+
+产物：`<标题>.mp4`（h264 + aac）、`字幕.srt`、`plan.json`（每页起止 + 镜头转场 + 配音后端 + 体检结果）、`poster.jpg`、`frames/`、`audio/`。
 
 依赖只有 ffmpeg；配音按 `edge-tts` → `MEDIAFORGE_TTS_URL` → 静音 依次降级，降级了 `plan.json` 的 `tts.used` 会是 `none`，不会假装配好。
-实现见 [`packages/executor-video`](packages/executor-video)（逐笔 / 程序两套渲染引擎 + 分镜解析 + TTS + 编码），排错见
+实现见 [`packages/executor-video`](packages/executor-video)（逐笔 / 程序两套渲染引擎 + 分镜解析 + 转场合成 + 体检 + TTS + 编码），排错见
 [`references/troubleshooting.md`](skills/workflows/whiteboard-teacher-video/references/troubleshooting.md)。
 
 ## 三个域
@@ -148,7 +165,7 @@ node packages/gateway/src/cli.ts run "VB-07" --script examples/whiteboard/island
 cd mediaforge
 
 pnpm install                    # 建立 workspace 链接（各域互相 import）
-pnpm test                       # 109 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + 白板视频 8 + Studio 13 + MCP 22）
+pnpm test                       # 114 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + 白板视频 13 + Studio 13 + MCP 22）
 
 node packages/gateway/src/cli.ts domains    # 看三域是否加载
 node packages/gateway/src/cli.ts validate   # 校验三份 catalog 结构与引用
