@@ -14,7 +14,8 @@ function pick(params: Params, keys: string[]): Params {
 export function buildTts(ctx: BuildContext): ModelPayload {
   const p = ctx.params;
   const params: Params = {
-    ...pick(p, ["sampleRate", "channels", "format", "speed", "pitch", "durationSec"]),
+    // perLine / takes：逐句生成与每句遍数，整段一口气生成会吞掉句间停顿（见 AP-04）
+    ...pick(p, ["sampleRate", "channels", "format", "speed", "pitch", "durationSec", "perLine", "takes"]),
     // 音色用编号 + 英文描述双写：有的模型吃 voice id，有的吃描述
     voice_ids: ctx.instruction.styles.map((s) => s.id),
     voice: ctx.instruction.styles.map((s) => s.en).join("; ") || undefined,

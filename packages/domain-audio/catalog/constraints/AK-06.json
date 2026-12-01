@@ -1,0 +1,10 @@
+{
+  "id": "AK-06",
+  "name": "响度一致",
+  "zh": "逐句响度拉平，句间差异控制在 0.5 LU 以内",
+  "en": "even loudness across lines, within 0.5 LU",
+  "negative": [
+    "uneven loudness",
+    "volume jumps between lines"
+  ]
+}

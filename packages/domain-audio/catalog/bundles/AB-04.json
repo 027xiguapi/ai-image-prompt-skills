@@ -1,0 +1,20 @@
+{
+  "id": "AB-04",
+  "name": "克隆旁白",
+  "zh": "用参考音克隆自己的声音配旁白：逐句多遍、句间留停顿、响度拉平",
+  "en": "cloned voice-over from a reference clip, line by line, even loudness",
+  "action": "AU-002",
+  "styles": [],
+  "spec": "ASP-02",
+  "param": "AP-04",
+  "constraints": [
+    "AK-01",
+    "AK-05",
+    "AK-06"
+  ],
+  "tags": [
+    "克隆",
+    "旁白"
+  ],
+  "status": "active"
+}

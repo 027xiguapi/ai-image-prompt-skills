@@ -1,0 +1,22 @@
+{
+  "id": "AU-009",
+  "name": "人声音效",
+  "zh": "给已有人声加场景音效：空谷回响、老式录音机、水下说话",
+  "en": "apply scene effects to an existing voice: canyon echo, old tape recorder, underwater",
+  "kind": "effect",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": false,
+    "referenceAudio": true
+  },
+  "runtime": [
+    "audio-proc"
+  ],
+  "tags": [
+    "fx"
+  ],
+  "promptless": true,
+  "status": "active"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "AU-007",
+  "name": "参考音清理",
+  "zh": "把参考录音清理成可用的克隆素材：去直流、高通、按需降噪、去混响、裁干净尾音",
+  "en": "clean a reference recording for cloning: DC offset, high-pass, optional denoise, dereverb, tail trim",
+  "kind": "enhance",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": false,
+    "referenceAudio": true
+  },
+  "runtime": [
+    "audio-proc"
+  ],
+  "tags": [
+    "reference",
+    "preprocess"
+  ],
+  "promptless": true,
+  "status": "active"
+}

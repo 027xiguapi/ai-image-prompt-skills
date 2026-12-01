@@ -1,0 +1,12 @@
+{
+  "id": "AK-05",
+  "name": "句间不吞停顿",
+  "zh": "句与句之间保留自然停顿，不要连读成一整段",
+  "en": "keep natural pauses between lines",
+  "negative": [
+    "swallowed pauses",
+    "merged sentences",
+    "clipped silence",
+    "run-on delivery"
+  ]
+}

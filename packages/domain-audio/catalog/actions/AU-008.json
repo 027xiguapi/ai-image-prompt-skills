@@ -1,0 +1,23 @@
+{
+  "id": "AU-008",
+  "name": "后期规整",
+  "zh": "变速不变调、按语义重排停顿、逐句响度拉平；只改节奏与电平，不改内容",
+  "en": "tempo change without pitch shift, semantic pause re-layout, per-line loudness normalization",
+  "kind": "enhance",
+  "allows": {
+    "style": false,
+    "spec": true,
+    "param": false,
+    "constraint": false
+  },
+  "runtime": [
+    "audio-proc"
+  ],
+  "tags": [
+    "post",
+    "tempo",
+    "loudness"
+  ],
+  "promptless": true,
+  "status": "active"
+}

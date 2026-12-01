@@ -1,0 +1,10 @@
+{
+  "id": "AP-04",
+  "name": "逐句多遍",
+  "zh": "按句切分生成，每句出 4 遍供挑选；整段一口气生成会吞掉句间停顿",
+  "en": "generate line by line, four takes per line",
+  "payload": {
+    "perLine": true,
+    "takes": 4
+  }
+}

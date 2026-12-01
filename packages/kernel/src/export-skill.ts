@@ -45,7 +45,8 @@ function skillMd(catalog: Catalog, module: DomainModule, options: { version: str
   const label = DOMAIN_LABEL[catalog.domain];
   const actions = [...catalog.actions.values()];
   const styles = [...catalog.styles.values()];
-  const bundles = [...catalog.bundles.values()].slice(0, 3);
+  // 摘要表最多列 4 条预设包：三域原本各 3 条，音频补到 4 条后仍能全部露出
+  const bundles = [...catalog.bundles.values()].slice(0, 4);
 
   const styleHead = catalog.domain === "audio" ? "音色" : "风格";
 
