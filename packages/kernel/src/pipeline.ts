@@ -21,7 +21,30 @@ const promptProcessor: Processor = (ctx) => {
     return;
   }
 
-  for (const style of instruction.styles) ctx.positive.push(style.en);
+  for (const style of instruction.styles) {
+    const policy = instruction.styleActivation?.[style.id];
+    const calibrated = Boolean(style.traitsEn || style.traits || style.reference);
+    // 旧本地预设未登记激活特征，保持既有行为：直接渲染英文描述
+    if (!calibrated) {
+      ctx.positive.push(style.en);
+      continue;
+    }
+    const nameLevel = policy?.nameActivation ?? "unknown";
+    const traitsLevel = policy?.traitsActivation ?? "none";
+    if (nameLevel === "strong") {
+      if (style.name) ctx.positive.push(style.name);
+      if (style.reference) ctx.positive.push(style.reference);
+    }
+    if (traitsLevel === "strong") ctx.positive.push(style.traitsEn ?? style.traits ?? style.en);
+    if (policy?.useReferenceImage && style.preview) {
+      const refs = Array.isArray(ctx.assets.styleReferences) ? (ctx.assets.styleReferences as string[]) : [];
+      refs.push(style.preview);
+      ctx.assets.styleReferences = refs;
+    }
+  }
+  for (const color of instruction.colors) {
+    ctx.positive.push(color.promptEn ?? color.promptZh ?? color.en ?? color.name);
+  }
   // 用户补充永远在最后，不能覆盖编号语义
   if (instruction.customPrompt) ctx.positive.push(instruction.customPrompt);
 };

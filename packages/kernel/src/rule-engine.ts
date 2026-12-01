@@ -35,6 +35,14 @@ export function validate(catalog: Catalog, r: ResolvedSelection): Issue[] {
     issues.push(issue(catalog, "STYLE_NOT_ALLOWED", `${action.id} 不接受风格编号`, "error", r.styles.map((s) => s.id).join(",")));
   }
 
+  if (r.colors.length > 0 && !action.allows.color) {
+    issues.push(issue(catalog, "COLOR_NOT_ALLOWED", `${action.id} 不接受主题色编号`, "error", r.colors.map((c) => c.id).join(",")));
+  }
+
+  if (r.colors.length > 2) {
+    issues.push(issue(catalog, "COLOR_TOO_MANY", "主题色最多主色 + 点缀色两个", "warn", r.colors.map((c) => c.id).join(",")));
+  }
+
   if (r.param && !action.allows.param) {
     issues.push(issue(catalog, "PARAM_NOT_ALLOWED", `${action.id} 不使用参数预设，${r.param.id} 被忽略`, "warn"));
   }
@@ -50,7 +58,7 @@ export function validate(catalog: Catalog, r: ResolvedSelection): Issue[] {
     }
   }
 
-  for (const item of [action, ...r.styles, ...(r.spec ? [r.spec] : []), ...(r.param ? [r.param] : []), ...r.constraints]) {
+  for (const item of [action, ...r.styles, ...r.colors, ...(r.spec ? [r.spec] : []), ...(r.param ? [r.param] : []), ...r.constraints]) {
     if ((item as { status?: string }).status === "deprecated") {
       issues.push(issue(catalog, "DEPRECATED_ITEM", `${item.id} 已废弃`, "warn", item.id));
     }

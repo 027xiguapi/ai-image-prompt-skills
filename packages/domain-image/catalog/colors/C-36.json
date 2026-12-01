@@ -1,0 +1,15 @@
+{
+  "id": "C-36",
+  "name": "Taupe",
+  "zh": "米驼色",
+  "en": "Taupe",
+  "family": "neutral",
+  "quoteZh": "自然而高级 温柔又克制",
+  "quoteEn": "A SOFTER LIFE",
+  "promptZh": "主题色：米驼色（Taupe）。",
+  "promptEn": "Theme color: Taupe.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

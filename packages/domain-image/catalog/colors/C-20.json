@@ -1,0 +1,15 @@
+{
+  "id": "C-20",
+  "name": "Magenta",
+  "zh": "洋红",
+  "en": "Magenta",
+  "family": "purple",
+  "quoteZh": "自信的姿态 走向更大的世界",
+  "quoteEn": "A BOLDER YOU",
+  "promptZh": "主题色：洋红（Magenta）。",
+  "promptEn": "Theme color: Magenta.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

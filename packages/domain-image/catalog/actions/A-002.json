@@ -9,6 +9,7 @@
     "spec": true,
     "param": true,
     "constraint": true,
+    "color": true,
     "referenceImage": true
   },
   "runtime": [

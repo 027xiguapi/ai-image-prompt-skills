@@ -15,43 +15,18 @@ import { join } from "node:path";
 import type { Domain, Selection } from "@mediaforge/kernel";
 import { Studio } from "@mediaforge/studio";
 import { createGateway } from "./index.ts";
-
-const ID_RE = /(?:^|[^A-Za-z0-9])((?:VSP|VK|VB|VA|VS|VP|ASP|AK|AB|AU|AV|AP|SP|K|B|A|S|P)-\d{1,3})/g;
-const DOMAIN_RE = /^image|video|audio$/;
+import {
+  applyAssetFlags,
+  extractFlag,
+  joinArgv,
+  parseDomain,
+  parseSelection,
+  print,
+  splitSelectionFlags,
+} from "./argv.ts";
 
 const gw = createGateway();
 
-function print(value: unknown): void {
-  console.log(typeof value === "string" ? value : JSON.stringify(value, null, 2));
-}
-
-function extractFlag(text: string, name: string): { value?: string; rest: string } {
-  const re = new RegExp(`--${name}(?:=|\\s+)(\\S+)`);
-  const match = text.match(re);
-  if (!match) return { rest: text };
-  return { value: match[1], rest: text.replace(re, " ").replace(/\s+/g, " ").trim() };
-}
-
-function parseDomain(value?: string): Domain | undefined {
-  if (!value) return undefined;
-  return DOMAIN_RE.test(value) ? (value as Domain) : undefined;
-}
-
-function parseSelection(text: string): Selection {
-  const [head, ...tail] = text.split("|");
-  const ids: string[] = [];
-  for (const m of head.matchAll(ID_RE)) ids.push(m[1].toUpperCase());
-
-  return {
-    actionId: ids.find((i) => /^VA-|^AU-|^A-/.test(i)),
-    styleIds: ids.filter((i) => /^VS-|^AV-|^S-/.test(i)),
-    specId: ids.find((i) => /^VSP-|^ASP-|^SP-/.test(i)),
-    paramId: ids.find((i) => /^VP-|^AP-|^P-/.test(i)),
-    constraintIds: ids.filter((i) => /^VK-|^AK-|^K-/.test(i)),
-    bundleId: ids.find((i) => /^VB-|^AB-|^B-/.test(i)),
-    customPrompt: tail.join("|").trim() || undefined,
-  };
-}
 
 function extOf(media: string, mime?: string): string {
   if (mime?.includes("svg")) return "svg";
@@ -93,7 +68,7 @@ function writeAssets(outDir: string, assets: Array<Record<string, unknown>>): st
 
 async function main(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
-  const text = rest.join(" ").trim();
+  const text = joinArgv(rest);
 
   switch (command) {
     case "domains": {
@@ -125,20 +100,9 @@ async function main(argv: string[]): Promise<void> {
     }
 
     case "build": {
-      const domainFlag = extractFlag(text, "domain");
-      const targetFlag = extractFlag(domainFlag.rest, "target");
-      const refFlag = extractFlag(targetFlag.rest, "ref");
-      const firstFlag = extractFlag(refFlag.rest, "first");
-      const lastFlag = extractFlag(firstFlag.rest, "last");
-      const audioFlag = extractFlag(lastFlag.rest, "audio");
-      const instrFlag = extractFlag(audioFlag.rest, "instruction");
-      const selection = parseSelection(instrFlag.rest);
-
-      if (refFlag.value) selection.referenceImage = refFlag.value;
-      if (firstFlag.value) selection.firstFrame = firstFlag.value;
-      if (lastFlag.value) selection.lastFrame = lastFlag.value;
-      if (audioFlag.value) selection.referenceAudio = audioFlag.value;
-      if (targetFlag.value) selection.target = targetFlag.value;
+      const flags = splitSelectionFlags(text);
+      const instrFlag = extractFlag(flags.rest, "instruction");
+      const selection = applyAssetFlags(parseSelection(instrFlag.rest), flags);
 
       if (!selection.actionId && !selection.bundleId) {
         print('用法: build "B-01 S-012 | 补充描述" [--domain image|video|audio] [--target xxx] [--ref url] [--first f] [--last l]');
@@ -146,7 +110,7 @@ async function main(argv: string[]): Promise<void> {
         return;
       }
 
-      const result = gw.compose(selection, { domain: parseDomain(domainFlag.value) });
+      const result = gw.compose(selection, { domain: parseDomain(flags.domain.value) });
       if (!result.ok) {
         print(result);
         process.exitCode = 1;
@@ -157,24 +121,13 @@ async function main(argv: string[]): Promise<void> {
     }
 
     case "run": {
-      const domainFlag = extractFlag(text, "domain");
-      const targetFlag = extractFlag(domainFlag.rest, "target");
-      const refFlag = extractFlag(targetFlag.rest, "ref");
-      const firstFlag = extractFlag(refFlag.rest, "first");
-      const lastFlag = extractFlag(firstFlag.rest, "last");
-      const audioFlag = extractFlag(lastFlag.rest, "audio");
-      const outFlag = extractFlag(audioFlag.rest, "out");
+      const flags = splitSelectionFlags(text);
+      const outFlag = extractFlag(flags.rest, "out");
       const cfgFlag = extractFlag(outFlag.rest, "config");
-      const selection = parseSelection(cfgFlag.rest);
-
-      if (refFlag.value) selection.referenceImage = refFlag.value;
-      if (firstFlag.value) selection.firstFrame = firstFlag.value;
-      if (lastFlag.value) selection.lastFrame = lastFlag.value;
-      if (audioFlag.value) selection.referenceAudio = audioFlag.value;
-      if (targetFlag.value) selection.target = targetFlag.value;
+      const selection = applyAssetFlags(parseSelection(cfgFlag.rest), flags);
 
       const result = await gw.run(selection, {
-        domain: parseDomain(domainFlag.value),
+        domain: parseDomain(flags.domain.value),
         configPath: cfgFlag.value,
       });
 
@@ -222,7 +175,7 @@ async function main(argv: string[]): Promise<void> {
             domain: h.domain,
             score: h.score,
             reason: h.reason,
-            combo: [h.suggestion.actionId, ...(h.suggestion.styleIds ?? []), h.suggestion.specId, h.suggestion.paramId]
+            combo: [h.suggestion.actionId, ...(h.suggestion.styleIds ?? []), ...(h.suggestion.colorIds ?? []), h.suggestion.specId, h.suggestion.paramId]
               .filter(Boolean)
               .join(" "),
           })),

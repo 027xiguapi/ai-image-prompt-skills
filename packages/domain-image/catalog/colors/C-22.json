@@ -1,0 +1,15 @@
+{
+  "id": "C-22",
+  "name": "Dusty Rose",
+  "zh": "灰粉",
+  "en": "Dusty Rose",
+  "family": "purple",
+  "quoteZh": "温柔的力量 让日常更美好",
+  "quoteEn": "A SOFTER TOMORROW",
+  "promptZh": "主题色：灰粉（Dusty Rose）。",
+  "promptEn": "Theme color: Dusty Rose.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

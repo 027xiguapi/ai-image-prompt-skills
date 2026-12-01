@@ -1,0 +1,15 @@
+{
+  "id": "C-26",
+  "name": "Persimmon Orange",
+  "zh": "柿子橙",
+  "en": "Persimmon Orange",
+  "family": "warm",
+  "quoteZh": "温暖的时光 总是带来好心情",
+  "quoteEn": "A WARMER SEASON",
+  "promptZh": "主题色：柿子橙（Persimmon Orange）。",
+  "promptEn": "Theme color: Persimmon Orange.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

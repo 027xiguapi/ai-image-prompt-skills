@@ -1,0 +1,15 @@
+{
+  "id": "C-29",
+  "name": "Ochre",
+  "zh": "赭石",
+  "en": "Ochre",
+  "family": "warm",
+  "quoteZh": "大地的沉静 孕育永恒的美",
+  "quoteEn": "A DEEPER SELF",
+  "promptZh": "主题色：赭石（Ochre）。",
+  "promptEn": "Theme color: Ochre.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

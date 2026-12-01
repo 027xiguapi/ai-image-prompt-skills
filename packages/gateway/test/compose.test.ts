@@ -88,6 +88,42 @@ test("未知编号被拒绝", () => {
   assert.equal(r.errors[0]?.code, "UNKNOWN_ID");
 });
 
+test("主题色进入正向提示词与 meta", () => {
+  const r = gw.compose({ actionId: "A-001", colorIds: ["C-01"] });
+  assert.equal(r.ok, true);
+  assert.equal(r.instruction?.colors.map((c) => c.id).join(","), "C-01");
+  assert.match(r.payload?.positive ?? "", /Theme color: Klein Blue/);
+  assert.deepEqual(r.payload?.meta.colorIds, ["C-01"]);
+});
+
+test("不接受配色的动作带主题色被拒绝", () => {
+  const r = gw.compose({ actionId: "A-004", colorIds: ["C-01"], referenceImage: "https://x/a.jpg" });
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0]?.code, "COLOR_NOT_ALLOWED");
+});
+
+test("未知主题色编号被拒绝", () => {
+  const r = gw.compose({ actionId: "A-001", colorIds: ["C-999"] });
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0]?.code, "UNKNOWN_ID");
+});
+
+test("超过两个主题色给出告警", () => {
+  const r = gw.compose({ actionId: "A-001", colorIds: ["C-01", "C-07", "C-19"] });
+  assert.equal(r.ok, true);
+  assert.ok(r.warnings.some((w) => w.code === "COLOR_TOO_MANY"));
+});
+
+test("激活策略随 meta 落盘，未标定模型走全局兜底", () => {
+  const r = gw.compose({ actionId: "A-001", styleIds: ["S-012"] });
+  assert.equal(r.ok, true);
+  const activation = r.payload?.meta.activation ?? {};
+  assert.deepEqual(Object.keys(activation), ["S-012"]);
+  assert.equal(activation["S-012"].nameActivation, "unknown");
+  assert.equal(activation["S-012"].traitsActivation, "none");
+  assert.equal(activation["S-012"].useReferenceImage, true);
+});
+
 test("同族风格给出告警而不是报错", () => {
   const r = gw.compose({ actionId: "A-001", styleIds: ["S-002", "S-013"] });
   assert.equal(r.ok, true);
@@ -194,6 +230,12 @@ test("检索：背景音乐落到音频域", () => {
   const hits = gw.search("给我一条奶茶店宣传片的背景音乐");
   assert.equal(hits[0].domain, "audio");
   assert.equal(hits[0].suggestion.actionId, "AU-003");
+});
+
+test("检索：配色编号进入推荐组合", () => {
+  const hits = gw.search("做成克莱因蓝的插画", { domain: "image" });
+  assert.ok(hits.length > 0);
+  assert.ok(hits[0].suggestion.colorIds?.includes("C-01"));
 });
 
 test("检索：无有效信号时不给推荐", () => {

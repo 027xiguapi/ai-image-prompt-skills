@@ -1,0 +1,15 @@
+{
+  "id": "C-30",
+  "name": "Ivory",
+  "zh": "象牙白",
+  "en": "Ivory",
+  "family": "warm",
+  "quoteZh": "纯粹而柔软 让心回归宁静",
+  "quoteEn": "A PURER BEAUTY",
+  "promptZh": "主题色：象牙白（Ivory）。",
+  "promptEn": "Theme color: Ivory.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

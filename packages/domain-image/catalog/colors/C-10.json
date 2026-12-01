@@ -1,0 +1,15 @@
+{
+  "id": "C-10",
+  "name": "Sage Green",
+  "zh": "鼠尾草绿",
+  "en": "Sage Green",
+  "family": "green",
+  "quoteZh": "柔和的力量 让生活回归本真",
+  "quoteEn": "A KINDER HOME",
+  "promptZh": "主题色：鼠尾草绿（Sage Green）。",
+  "promptEn": "Theme color: Sage Green.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

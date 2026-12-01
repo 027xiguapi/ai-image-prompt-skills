@@ -1,0 +1,15 @@
+{
+  "id": "C-31",
+  "name": "Payne's Grey",
+  "zh": "佩恩灰",
+  "en": "Payne's Grey",
+  "family": "neutral",
+  "quoteZh": "冷静而深邃 沉淀思绪",
+  "quoteEn": "A CALMER MIND",
+  "promptZh": "主题色：佩恩灰（Payne's Grey）。",
+  "promptEn": "Theme color: Payne's Grey.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

@@ -4,6 +4,7 @@
 import type {
   ActionItem,
   Catalog,
+  ColorItem,
   ConstraintItem,
   ParamItem,
   Selection,
@@ -14,6 +15,7 @@ import type {
 export interface ResolvedSelection {
   action?: ActionItem;
   styles: StyleItem[];
+  colors: ColorItem[];
   spec?: SpecItem;
   param?: ParamItem;
   constraints: ConstraintItem[];
@@ -33,6 +35,7 @@ export function resolve(catalog: Catalog, selection: Selection): ResolvedSelecti
   const unknownIds: string[] = [];
   const styles: StyleItem[] = [];
   const constraints: ConstraintItem[] = [];
+  const colors: ColorItem[] = [];
 
   const actionId = selection.actionId?.trim().toUpperCase();
   let action: ActionItem | undefined;
@@ -67,9 +70,17 @@ export function resolve(catalog: Catalog, selection: Selection): ResolvedSelecti
     else unknownIds.push(id);
   }
 
+  for (const raw of selection.colorIds ?? []) {
+    const id = raw.trim().toUpperCase();
+    const color = catalog.colors.get(id);
+    if (color) colors.push(color);
+    else unknownIds.push(id);
+  }
+
   return {
     action,
     styles,
+    colors,
     spec,
     param,
     constraints,

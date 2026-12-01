@@ -1,0 +1,15 @@
+{
+  "id": "C-16",
+  "name": "Chinese Red",
+  "zh": "中国红",
+  "en": "Chinese Red",
+  "family": "red",
+  "quoteZh": "喜悦的色彩 连接每一个团圆",
+  "quoteEn": "A BRIGHTER TOGETHER",
+  "promptZh": "主题色：中国红（Chinese Red）。",
+  "promptEn": "Theme color: Chinese Red.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

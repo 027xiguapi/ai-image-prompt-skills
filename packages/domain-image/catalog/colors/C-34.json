@@ -1,0 +1,15 @@
+{
+  "id": "C-34",
+  "name": "Cream White",
+  "zh": "奶油白",
+  "en": "Cream White",
+  "family": "neutral",
+  "quoteZh": "轻柔而纯净 留下呼吸感",
+  "quoteEn": "A PURER BEAUTY",
+  "promptZh": "主题色：奶油白（Cream White）。",
+  "promptEn": "Theme color: Cream White.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C-24",
+  "name": "Imperial Purple",
+  "zh": "帝王紫",
+  "en": "Imperial Purple",
+  "family": "purple",
+  "quoteZh": "高贵的气度 成就非凡的自己",
+  "quoteEn": "A GREATER SELF",
+  "promptZh": "主题色：帝王紫（Imperial Purple）。",
+  "promptEn": "Theme color: Imperial Purple.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

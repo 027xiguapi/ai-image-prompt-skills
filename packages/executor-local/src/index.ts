@@ -51,7 +51,8 @@ function mimeOf(format: string): string {
 }
 
 async function loadSource(payload: ModelPayload): Promise<{ buffer: Buffer; origin: string }> {
-  const ref = payload.assets?.referenceImage ?? (payload.params.input as string | undefined) ?? (payload.params.image as string | undefined);
+  const rawRef = payload.assets?.referenceImage ?? payload.params.input ?? payload.params.image;
+  const ref = typeof rawRef === "string" ? rawRef : undefined;
   if (!ref) throw new ExecutorError("NO_ASSET", "缺少源图：用 --ref 给本地路径或 http(s) URL");
   if (/^https?:\/\//i.test(ref)) {
     const response = await fetch(ref);

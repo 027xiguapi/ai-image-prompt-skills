@@ -47,5 +47,19 @@
     "code": "REFERENCE_REQUIRED",
     "message": "该动作必须提供参考图",
     "enabled": true
+  },
+  {
+    "id": "R-08",
+    "level": "error",
+    "code": "COLOR_NOT_ALLOWED",
+    "message": "该动作不接受主题色编号，已拒绝组合",
+    "enabled": true
+  },
+  {
+    "id": "R-09",
+    "level": "warn",
+    "code": "COLOR_TOO_MANY",
+    "message": "主题色最多主色 + 点缀色两个，多余配色未参与编排",
+    "enabled": true
   }
 ]

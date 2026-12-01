@@ -1,0 +1,15 @@
+{
+  "id": "C-03",
+  "name": "Prussian Blue",
+  "zh": "普鲁士蓝",
+  "en": "Prussian Blue",
+  "family": "blue",
+  "quoteZh": "理性的深邃 沉淀思想",
+  "quoteEn": "A CALMER MIND",
+  "promptZh": "主题色：普鲁士蓝（Prussian Blue）。",
+  "promptEn": "Theme color: Prussian Blue.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

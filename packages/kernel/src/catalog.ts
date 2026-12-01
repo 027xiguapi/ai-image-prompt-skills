@@ -17,6 +17,7 @@ import type { DomainModule } from "./domain.ts";
 import type {
   Catalog,
   ActionItem,
+  Domain,
   StyleItem,
   SpecItem,
   ParamItem,
@@ -25,6 +26,10 @@ import type {
   RuleSpec,
   SearchHints,
   ItemBase,
+  ColorItem,
+  ActivationMatrix,
+  ActivationPolicy,
+  ActivationLevel,
 } from "./types.ts";
 
 function hasText(v: unknown): boolean {
@@ -74,6 +79,12 @@ function loadDir<T extends ItemBase>(dir: string, prefix: string, errors: string
   return map;
 }
 
+/** 可选实体目录：目录缺失视为空库，不报错（视频 / 音频域不装载主题色） */
+function loadOptionalDir<T extends ItemBase>(dir: string, prefix: string, errors: string[]): Map<string, T> {
+  if (!existsSync(dir)) return new Map<string, T>();
+  return loadDir<T>(dir, prefix, errors);
+}
+
 function readJson<T>(path: string, fallback: T, errors: string[]): T {
   if (!existsSync(path)) return fallback;
   try {
@@ -84,7 +95,41 @@ function readJson<T>(path: string, fallback: T, errors: string[]): T {
   }
 }
 
-function validateRefs(catalog: Catalog): string[] {
+const FALLBACK_POLICY: ActivationPolicy = {
+  nameActivation: "unknown",
+  traitsActivation: "none",
+  useReferenceImage: true,
+};
+
+const ACTIVATION_LEVELS: ActivationLevel[] = ["strong", "weak", "none", "unknown"];
+
+function normalizeMatrix(raw: unknown, errors: string[], path: string): ActivationMatrix {
+  const source = (raw ?? {}) as Partial<ActivationMatrix>;
+  const defaultPolicy: ActivationPolicy = { ...FALLBACK_POLICY, ...(source.default ?? {}) };
+  const models: ActivationMatrix["models"] = {};
+  for (const [model, entry] of Object.entries(source.models ?? {})) {
+    models[model] = { default: entry?.default ?? {}, styles: entry?.styles ?? {} };
+  }
+  for (const [model, entry] of Object.entries(models)) {
+    for (const [slot, policy] of [["default", entry.default], ...Object.entries(entry.styles ?? {})] as Array<[string, Partial<ActivationPolicy>]>) {
+      for (const levelKey of ["nameActivation", "traitsActivation"] as const) {
+        const level = policy?.[levelKey];
+        if (level !== undefined && !ACTIVATION_LEVELS.includes(level)) {
+          errors.push(`${path}: ${model}/${slot}.${levelKey} 非法档位 ${String(level)}`);
+        }
+      }
+    }
+  }
+  return { schemaVersion: source.schemaVersion, default: defaultPolicy, models };
+}
+
+/** 解析某模型 × 风格的有效激活策略：全局默认 → 模型默认 → 风格覆盖 */
+export function resolvePolicy(matrix: ActivationMatrix, model: string, styleId: string): ActivationPolicy {
+  const entry = matrix.models[model];
+  return { ...matrix.default, ...(entry?.default ?? {}), ...(entry?.styles?.[styleId] ?? {}) };
+}
+
+export function validateRefs(catalog: Catalog): string[] {
   const errors: string[] = [];
 
   for (const action of catalog.actions.values()) {
@@ -116,6 +161,18 @@ function validateRefs(catalog: Catalog): string[] {
     }
   }
 
+  for (const color of catalog.colors.values()) {
+    if (!color.promptZh && !color.promptEn) {
+      errors.push(`${color.id}: 缺少配色提示词 promptZh/promptEn`);
+    }
+  }
+
+  for (const [model, entry] of Object.entries(catalog.activation.models)) {
+    for (const styleId of Object.keys(entry.styles ?? {})) {
+      if (!catalog.styles.has(styleId)) errors.push(`激活矩阵 ${model}: 引用不存在的风格 ${styleId}`);
+    }
+  }
+
   return errors;
 }
 
@@ -132,6 +189,12 @@ export function loadDomainCatalog(module: DomainModule, dir: string): Catalog {
     params: loadDir<ParamItem>(join(dir, "params"), p.param, errors),
     constraints: loadDir<ConstraintItem>(join(dir, "constraints"), p.constraint, errors),
     bundles: loadDir<BundleItem>(join(dir, "bundles"), p.bundle, errors),
+    colors: loadOptionalDir<ColorItem>(join(dir, "colors"), p.color, errors),
+    activation: normalizeMatrix(
+      readJson<unknown>(join(dir, "references", "model_capabilities.json"), null, errors),
+      errors,
+      join(dir, "references", "model_capabilities.json"),
+    ),
     rules: readJson<RuleSpec[]>(join(dir, "rules.json"), [], errors).filter((r) => r.enabled !== false),
     hints: readJson<SearchHints>(join(dir, "hints.json"), {}, errors),
     loadErrors: errors,
@@ -147,6 +210,64 @@ export function findRule(catalog: Catalog, code: string): RuleSpec | undefined {
   return catalog.rules.find((r) => r.code === code);
 }
 
+/**
+ * 可序列化的 catalog 快照。
+ *
+ * 用途：SKILL 包把 catalog 内联进单文件 bundle，装上就能校验，不需要磁盘上的 JSON。
+ * 快照由构建时的 loadDomainCatalog 产出，因此包内快照与包内代码必然同版本。
+ */
+export interface PlainCatalog {
+  domain: Domain;
+  dir?: string;
+  actions: ActionItem[];
+  styles: StyleItem[];
+  specs: SpecItem[];
+  params: ParamItem[];
+  constraints: ConstraintItem[];
+  bundles: BundleItem[];
+  colors: ColorItem[];
+  activation: ActivationMatrix;
+  rules: RuleSpec[];
+  hints: SearchHints;
+  loadErrors: string[];
+}
+
+export function serializeCatalog(catalog: Catalog): PlainCatalog {
+  return {
+    domain: catalog.domain,
+    actions: [...catalog.actions.values()],
+    styles: [...catalog.styles.values()],
+    specs: [...catalog.specs.values()],
+    params: [...catalog.params.values()],
+    constraints: [...catalog.constraints.values()],
+    bundles: [...catalog.bundles.values()],
+    colors: [...catalog.colors.values()],
+    activation: catalog.activation,
+    rules: catalog.rules,
+    hints: catalog.hints,
+    loadErrors: catalog.loadErrors,
+  };
+}
+
+export function hydrateCatalog(data: PlainCatalog): Catalog {
+  const toMap = <T extends ItemBase>(items: T[]): Map<string, T> => new Map(items.map((item) => [item.id, item]));
+  return {
+    domain: data.domain,
+    dir: data.dir ?? "<embedded>",
+    actions: toMap(data.actions),
+    styles: toMap(data.styles),
+    specs: toMap(data.specs),
+    params: toMap(data.params),
+    constraints: toMap(data.constraints),
+    bundles: toMap(data.bundles),
+    colors: toMap(data.colors ?? []),
+    activation: data.activation ?? { default: FALLBACK_POLICY, models: {} },
+    rules: data.rules ?? [],
+    hints: data.hints ?? {},
+    loadErrors: data.loadErrors ?? [],
+  };
+}
+
 export function catalogStats(catalog: Catalog): Record<string, number> {
   return {
     actions: catalog.actions.size,
@@ -155,6 +276,7 @@ export function catalogStats(catalog: Catalog): Record<string, number> {
     params: catalog.params.size,
     constraints: catalog.constraints.size,
     bundles: catalog.bundles.size,
+    colors: catalog.colors.size,
     rules: catalog.rules.length,
   };
 }

@@ -1,0 +1,15 @@
+{
+  "id": "C-19",
+  "name": "Rose Red",
+  "zh": "玫瑰红",
+  "en": "Rose Red",
+  "family": "purple",
+  "quoteZh": "热烈的浪漫 永不凋零",
+  "quoteEn": "A BRIGHTER HEART",
+  "promptZh": "主题色：玫瑰红（Rose Red）。",
+  "promptEn": "Theme color: Rose Red.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

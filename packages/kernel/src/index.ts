@@ -1,7 +1,8 @@
 export * from "./types.ts";
 export type { DomainModule, DomainPrefixes, BuildContext } from "./domain.ts";
 export { basePayload, metaOf } from "./domain.ts";
-export { loadDomainCatalog, catalogStats, findRule } from "./catalog.ts";
+export { loadDomainCatalog, catalogStats, findRule, validateRefs, serializeCatalog, hydrateCatalog, resolvePolicy } from "./catalog.ts";
+export type { PlainCatalog } from "./catalog.ts";
 export { resolve, expandBundle } from "./resolver.ts";
 export { validate, splitIssues } from "./rule-engine.ts";
 export { runProcessors } from "./pipeline.ts";

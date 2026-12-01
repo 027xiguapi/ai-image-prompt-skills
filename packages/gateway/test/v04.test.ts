@@ -49,7 +49,7 @@ test("SKILL 资源包带 prompt-spec 与带 hash 的资源清单", () => {
   const spec = JSON.parse(readFileSync(specPath, "utf8"));
   assert.equal(spec.domain, "image");
   assert.equal(spec.counts.actions, entry.catalog.actions.size);
-  assert.deepEqual(spec.renderOrder, ["action", "styles", "spec", "param", "constraints", "customPrompt"]);
+  assert.deepEqual(spec.renderOrder, ["action", "styles", "colors", "spec", "param", "constraints", "customPrompt"]);
   assert.ok(spec.forbidden.length >= 3);
 
   const resources = JSON.parse(readFileSync(resourcesPath, "utf8"));

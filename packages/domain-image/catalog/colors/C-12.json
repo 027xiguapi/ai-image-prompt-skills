@@ -1,0 +1,15 @@
+{
+  "id": "C-12",
+  "name": "Olive Green",
+  "zh": "橄榄绿",
+  "en": "Olive Green",
+  "family": "green",
+  "quoteZh": "来自地中海的风 让生活更从容",
+  "quoteEn": "A RICHER LIFE",
+  "promptZh": "主题色：橄榄绿（Olive Green）。",
+  "promptEn": "Theme color: Olive Green.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

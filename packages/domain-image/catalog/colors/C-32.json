@@ -1,0 +1,15 @@
+{
+  "id": "C-32",
+  "name": "Charcoal Black",
+  "zh": "炭黑",
+  "en": "Charcoal Black",
+  "family": "neutral",
+  "quoteZh": "克制而有力 现代而坚定",
+  "quoteEn": "A STRONGER SELF",
+  "promptZh": "主题色：炭黑（Charcoal Black）。",
+  "promptEn": "Theme color: Charcoal Black.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

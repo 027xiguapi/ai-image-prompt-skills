@@ -1,0 +1,15 @@
+{
+  "id": "C-23",
+  "name": "Lavender",
+  "zh": "薰衣草紫",
+  "en": "Lavender",
+  "family": "purple",
+  "quoteZh": "浪漫的宁静 让心灵自由呼吸",
+  "quoteEn": "A CALMER TOMORROW",
+  "promptZh": "主题色：薰衣草紫（Lavender）。",
+  "promptEn": "Theme color: Lavender.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

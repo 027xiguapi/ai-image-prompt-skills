@@ -1,0 +1,15 @@
+{
+  "id": "C-15",
+  "name": "Cinnabar Red",
+  "zh": "朱砂红",
+  "en": "Cinnabar Red",
+  "family": "red",
+  "quoteZh": "东方的温度 点亮生活的诗意",
+  "quoteEn": "A WARMER TOMORROW",
+  "promptZh": "主题色：朱砂红（Cinnabar Red）。",
+  "promptEn": "Theme color: Cinnabar Red.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

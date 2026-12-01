@@ -1,0 +1,15 @@
+{
+  "id": "C-27",
+  "name": "Naples Yellow",
+  "zh": "那不勒斯黄",
+  "en": "Naples Yellow",
+  "family": "warm",
+  "quoteZh": "柔和的光线 让平凡的日子也变得美好",
+  "quoteEn": "A KINDER MORNING",
+  "promptZh": "主题色：那不勒斯黄（Naples Yellow）。",
+  "promptEn": "Theme color: Naples Yellow.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

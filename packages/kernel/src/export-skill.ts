@@ -4,7 +4,7 @@
  * 产物是纯 Markdown + 静态画廊，不含可执行代码：
  * 支持 SKILL.md 契约的宿主直接加载；不支持的平台丢知识库降级使用。
  */
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, copyFileSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { Catalog, Domain, SpecItem } from "./types.ts";
@@ -35,7 +35,13 @@ function specLine(_catalog: Catalog, spec: SpecItem): string {
   return parts.join(" · ") || "-";
 }
 
-function skillMd(catalog: Catalog, module: DomainModule): string {
+const DOMAIN_EXAMPLE: Record<Domain, { combo: string; extra: string }> = {
+  image: { combo: "B-01 | 手里握着奶茶", extra: "--ref https://example.com/me.jpg" },
+  video: { combo: "VB-02 | 镜头慢慢推近", extra: "--first ./frame.png" },
+  audio: { combo: "AB-01 | 今天上新了三款奶茶", extra: "" },
+};
+
+function skillMd(catalog: Catalog, module: DomainModule, options: { version: string; hasBin: boolean }): string {
   const label = DOMAIN_LABEL[catalog.domain];
   const actions = [...catalog.actions.values()];
   const styles = [...catalog.styles.values()];
@@ -46,7 +52,7 @@ function skillMd(catalog: Catalog, module: DomainModule): string {
   return `---
 name: mediaforge-${catalog.domain}
 description: ${label}结构化编排。用户要做${DOMAIN_TASK[catalog.domain]}时使用；按编号组合输出通过校验的模型请求体，而不是自由发挥写提示词。
-version: 0.2.0
+version: ${options.version}
 ---
 
 # MediaForge ${label}编排 Skill
@@ -54,7 +60,7 @@ version: 0.2.0
 ## 核心原则
 
 1. **不自己写提示词**。先选编号，再由框架按固定顺序渲染。
-2. **编号必须存在且组合合法**。不存在的编号会被拒绝，不会静默丢弃。
+2. **编号必须存在且组合合法**。校验由包内入口完成，不存在的编号会被拒绝，不会静默丢弃。
 3. **输出结构化结果**（语义指令 + 模型请求体），不是一段散文。
 4. **执行不是你的职责**。只产出编排结果，发请求交给宿主的媒体工具。
 
@@ -77,6 +83,13 @@ ${table(
 ${table(
   ["编号", "名称", "家族", "描述"],
   styles.map((s) => [s.id, s.name ?? "-", s.family ?? "-", s.zh]),
+)}
+
+### 主题色（可选，多值，主色 + 点缀色，仅动作允许时）
+
+${table(
+  ["编号", "名称", "色系", "中文 slogan"],
+  [...catalog.colors.values()].map((c) => [c.id, c.en, c.family ?? "-", c.quoteZh ?? "-"]),
 )}
 
 ### 规格
@@ -119,6 +132,36 @@ ${b.id} | ${b.zh}
   )
   .join("\n\n")}
 
+${
+  options.hasBin
+    ? `## 怎么跑（包内只读入口）
+
+编号组合由包里自带的入口算，**不要自己拼 positive / params**。它内联了 catalog 与渲染代码，
+装在哪个目录都能跑，不联网、不写盘、不发请求：
+
+\`\`\`bash
+node "<本 skill 目录>/bin/compose.mjs" --version     # 版本 + 构建指纹
+node "<本 skill 目录>/bin/compose.mjs" validate      # catalog 结构与引用
+node "<本 skill 目录>/bin/compose.mjs" list --domain ${catalog.domain}
+node "<本 skill 目录>/bin/compose.mjs" build "${DOMAIN_EXAMPLE[catalog.domain].combo}"${DOMAIN_EXAMPLE[catalog.domain].extra ? " " + DOMAIN_EXAMPLE[catalog.domain].extra.replace(/^--ref (\S+)$/, '--ref "$1"') : ""}
+node "<本 skill 目录>/bin/compose.mjs" search "把照片做成动漫短视频"
+\`\`\`
+
+三条硬规矩：
+
+1. 出 payload 必须来自这个入口的输出，原样转述，不要加工字段。
+2. 入口返回 \`ok:false\` 时，把 \`errors\` 原样给用户，别改编号重试后当作成功。
+3. 入口只做编排：真要出图 / 出片 / 出声，交给宿主的媒体工具，或接 MCP 的 \`mediaforge_run\`。
+
+宿主不允许执行命令时，只能给编号组合本身，并明确说明"没有经过校验"。
+`
+    : `## 怎么跑
+
+本包没带只读入口，只能按上面的编号表回答"该怎么选号"。要拿经过校验的 payload，
+请接 MCP（\`mediaforge_compose\`），或回仓库跑 \`node packages/gateway/src/cli.ts build\`。
+`
+}
+
 ## 执行侧
 
 | target | 交给谁 |
@@ -130,6 +173,7 @@ ${module.targets.map((t) => `| ${t} | 对应 ${label}执行器 |`).join("\n")}
 ## 禁止行为
 
 - 不编造编号；不确定就查 references 或退回自然语言模式。
+- 不手抄 payload：positive / negative / params 一律取入口输出，不自己拼。
 - 不因为用户描述很细就绕过编号直接写提示词。
 - 用户补充描述永远排在编号语义之后。
 - 动作不允许${styleHead}时（如抠图、转码），不要硬塞编号。
@@ -154,6 +198,12 @@ function references(catalog: Catalog): Record<string, string> {
     `# ${catalog.domain === "audio" ? "音色" : "风格"}\n\n${table(
       ["编号", "名称", "家族", "中文", "英文"],
       [...catalog.styles.values()].map((s) => [s.id, s.name, s.family ?? "-", s.zh, s.en]),
+    )}\n`;
+
+  out["catalog-colors.md"] =
+    `# 主题色\n\n${table(
+      ["编号", "名称", "色系", "中文", "英文提示词"],
+      [...catalog.colors.values()].map((c) => [c.id, c.zh, c.family ?? "-", c.quoteZh ?? "-", c.promptEn ?? c.en]),
     )}\n`;
 
   out["catalog-specs.md"] =
@@ -226,6 +276,7 @@ function galleryHtml(catalog: Catalog): string {
     params: [...catalog.params.values()],
     constraints: [...catalog.constraints.values()],
     bundles: [...catalog.bundles.values()],
+    colors: [...catalog.colors.values()],
   };
   const payload = JSON.stringify(data).replace(/</g, "\\u003c");
   const label = DOMAIN_LABEL[catalog.domain];
@@ -269,12 +320,13 @@ function galleryHtml(catalog: Catalog): string {
   <span class="chip" data-f="params">参数</span>
   <span class="chip" data-f="constraints">约束</span>
   <span class="chip" data-f="bundles">预设包</span>
+  <span class="chip" data-f="colors">主题色</span>
 </div>
 <div id="out"></div>
 <div class="toast" id="toast">已复制</div>
 <script>
 const DATA = ${payload};
-const LABELS = { actions: "动作", styles: "${catalog.domain === "audio" ? "音色" : "风格"}", specs: "规格", params: "参数", constraints: "约束", bundles: "预设包" };
+const LABELS = { actions: "动作", styles: "${catalog.domain === "audio" ? "音色" : "风格"}", specs: "规格", params: "参数", constraints: "约束", bundles: "预设包", colors: "主题色" };
 let filter = "all", keyword = "";
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function match(it){
@@ -321,16 +373,17 @@ function promptSpec(catalog: Catalog): string {
   const spec = {
     version: "1.0",
     domain: catalog.domain,
-    grammar: "<action> [<style>…] [<spec>] [<param>] [<constraint>…] [--ref <asset>] | <customPrompt>",
+    grammar: "<action> [<style>…] [<color>…] [<spec>] [<param>] [<constraint>…] [--ref <asset>] | <customPrompt>",
     slots: {
       action: { required: true, multi: false, source: "actions", note: "只有一个动作，决定执行流" },
       style: { required: false, multi: true, source: catalog.domain === "audio" ? "voices" : "styles", note: "仅在 action.allows.style 为真时使用" },
+      color: { required: false, multi: true, source: "colors", note: "主色 + 点缀色，仅在 action.allows.color 为真时使用" },
       spec: { required: false, multi: false, source: "specs", note: "画幅 / 时长 / 采样率" },
       param: { required: false, multi: false, source: "params", note: "数值预设，与动作语义配套" },
       constraint: { required: false, multi: true, source: "constraints", note: "只贡献负面词与保留项" },
       customPrompt: { required: false, multi: false, source: "user", note: "用户原话，永远排在编号语义之后" },
     },
-    renderOrder: ["action", "styles", "spec", "param", "constraints", "customPrompt"],
+    renderOrder: ["action", "styles", "colors", "spec", "param", "constraints", "customPrompt"],
     renderRules: [
       "风格按 weight 升序拼接，weight 相同按编号升序",
       "customPrompt 置于末尾，不得覆盖或改写编号语义",
@@ -354,6 +407,7 @@ function promptSpec(catalog: Catalog): string {
       params: catalog.params.size,
       constraints: catalog.constraints.size,
       bundles: catalog.bundles.size,
+      colors: catalog.colors.size,
     },
   };
   return JSON.stringify(spec, null, 2);
@@ -369,6 +423,7 @@ function resourceManifest(catalog: Catalog): string {
     ["params", [...catalog.params.values()]],
     ["constraints", [...catalog.constraints.values()]],
     ["bundles", [...catalog.bundles.values()]],
+    ["colors", [...catalog.colors.values()]],
   ] as const;
 
   const manifest = {
@@ -388,11 +443,22 @@ function resourceManifest(catalog: Catalog): string {
   return JSON.stringify(manifest, null, 2);
 }
 
-export function exportSkill(options: { outDir: string; catalog: Catalog; module: DomainModule }): { files: string[] } {
+export function exportSkill(options: {
+  outDir: string;
+  catalog: Catalog;
+  module: DomainModule;
+  /** 发布版本号，写进 SKILL.md frontmatter；缺省 0.0.0（说明不是从发布流程导出的） */
+  version?: string;
+  /** 只读编排入口所在目录（内含 bin/compose.mjs）；缺省则导出纯文档包 */
+  bundleDir?: string;
+}): { files: string[] } {
   const root = options.outDir;
   rmSync(root, { recursive: true, force: true });
   mkdirSync(join(root, "references"), { recursive: true });
   mkdirSync(join(root, "gallery"), { recursive: true });
+
+  const bundleBin = options.bundleDir ? join(options.bundleDir, "bin", "compose.mjs") : undefined;
+  const hasBin = Boolean(bundleBin && existsSync(bundleBin));
 
   const files: string[] = [];
   const write = (rel: string, content: string) => {
@@ -400,11 +466,17 @@ export function exportSkill(options: { outDir: string; catalog: Catalog; module:
     files.push(rel);
   };
 
-  write("SKILL.md", skillMd(options.catalog, options.module));
+  write("SKILL.md", skillMd(options.catalog, options.module, { version: options.version ?? "0.0.0", hasBin }));
   for (const [name, content] of Object.entries(references(options.catalog))) write(join("references", name), content);
   write(join("references", "prompt-spec.json"), promptSpec(options.catalog));
   write(join("references", "resources.json"), resourceManifest(options.catalog));
   write("gallery/index.html", galleryHtml(options.catalog));
+
+  if (hasBin && bundleBin) {
+    mkdirSync(join(root, "bin"), { recursive: true });
+    copyFileSync(bundleBin, join(root, "bin", "compose.mjs"));
+    files.push("bin/compose.mjs");
+  }
 
   return { files };
 }

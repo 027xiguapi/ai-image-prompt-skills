@@ -13,6 +13,7 @@ export const IMAGE_PREFIXES: DomainPrefixes = {
   param: "P-",
   constraint: "K-",
   bundle: "B-",
+  color: "C-",
 };
 
 export const imageModule: DomainModule = {

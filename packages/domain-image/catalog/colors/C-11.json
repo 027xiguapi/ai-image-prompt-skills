@@ -1,0 +1,15 @@
+{
+  "id": "C-11",
+  "name": "Emerald Green",
+  "zh": "祖母绿",
+  "en": "Emerald Green",
+  "family": "green",
+  "quoteZh": "深邃而珍贵 映照出更好的自己",
+  "quoteEn": "A MORE RADIANT YOU",
+  "promptZh": "主题色：祖母绿（Emerald Green）。",
+  "promptEn": "Theme color: Emerald Green.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

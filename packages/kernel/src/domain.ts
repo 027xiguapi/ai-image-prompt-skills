@@ -13,6 +13,7 @@ export interface DomainPrefixes {
   param: string;
   constraint: string;
   bundle: string;
+  color: string;
 }
 
 export interface BuildContext {
@@ -20,7 +21,7 @@ export interface BuildContext {
   positive: string[];
   negative: string[];
   params: Record<string, unknown>;
-  assets: Record<string, string>;
+  assets: Record<string, unknown>;
   warnings: SemanticInstruction["warnings"];
 }
 
@@ -43,6 +44,8 @@ export function metaOf(instruction: SemanticInstruction): ModelPayload["meta"] {
     paramId: instruction.param?.id,
     constraintIds: instruction.constraints.map((c) => c.id),
     bundle: instruction.bundle,
+    colorIds: instruction.colors.map((c) => c.id),
+    activation: instruction.styleActivation,
     createdAt: new Date().toISOString(),
   };
 }

@@ -1,0 +1,15 @@
+{
+  "id": "C-13",
+  "name": "Veronese Green",
+  "zh": "维罗纳绿",
+  "en": "Veronese Green",
+  "family": "red",
+  "quoteZh": "古典的优雅 穿越时光而来",
+  "quoteEn": "A MORE TIMELESS YOU",
+  "promptZh": "主题色：维罗纳绿（Veronese Green）。",
+  "promptEn": "Theme color: Veronese Green.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

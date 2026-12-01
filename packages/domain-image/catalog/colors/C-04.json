@@ -1,0 +1,15 @@
+{
+  "id": "C-04",
+  "name": "Cobalt Blue",
+  "zh": "钴蓝",
+  "en": "Cobalt Blue",
+  "family": "blue",
+  "quoteZh": "清晰而充满生命力 日常亦可动人",
+  "quoteEn": "A BRIGHTER DAY",
+  "promptZh": "主题色：钴蓝（Cobalt Blue）。",
+  "promptEn": "Theme color: Cobalt Blue.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

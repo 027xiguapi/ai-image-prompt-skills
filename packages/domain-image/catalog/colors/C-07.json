@@ -1,0 +1,15 @@
+{
+  "id": "C-07",
+  "name": "Tiffany Blue",
+  "zh": "蒂芙尼蓝",
+  "en": "Tiffany Blue",
+  "family": "green",
+  "quoteZh": "把美好封存 让日常闪闪发光",
+  "quoteEn": "A SWEETER LIFE",
+  "promptZh": "主题色：蒂芙尼蓝（Tiffany Blue）。",
+  "promptEn": "Theme color: Tiffany Blue.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

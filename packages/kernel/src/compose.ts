@@ -2,9 +2,10 @@
  * 域内编排：编号 → 校验 → 语义指令 → payload。
  * 只产编排结果，永远不发请求。
  */
-import type { Catalog, ComposeResult, Issue, Selection, SemanticInstruction } from "./types.ts";
+import type { Catalog, ComposeResult, Issue, Selection, SemanticInstruction, ActivationPolicy } from "./types.ts";
 import type { DomainModule } from "./domain.ts";
 import { resolve, expandBundle } from "./resolver.ts";
+import { resolvePolicy } from "./catalog.ts";
 import { validate, splitIssues } from "./rule-engine.ts";
 import { runProcessors } from "./pipeline.ts";
 
@@ -62,14 +63,20 @@ export function composeWithDomain(module: DomainModule, catalog: Catalog, select
 
   const param = action.allows.param ? resolved.param : undefined;
   const spec = action.allows.spec ? resolved.spec : undefined;
+  const colors = action.allows.color ? resolved.colors : [];
+  const styles = action.allows.style ? resolved.styles : [];
+
+  const styleActivation: Record<string, ActivationPolicy> = {};
+  for (const style of styles) styleActivation[style.id] = resolvePolicy(catalog.activation, target, style.id);
 
   const instruction: SemanticInstruction = {
     domain: catalog.domain,
     action,
-    styles: action.allows.style ? resolved.styles : [],
+    styles,
     spec,
     param,
     constraints: action.allows.constraint ? resolved.constraints : [],
+    colors,
     customPrompt: resolved.customPrompt,
     referenceImage: resolved.assets.referenceImage,
     firstFrame: resolved.assets.firstFrame,
@@ -77,6 +84,7 @@ export function composeWithDomain(module: DomainModule, catalog: Catalog, select
     referenceAudio: resolved.assets.referenceAudio,
     bundle: expanded.bundleId,
     target,
+    styleActivation,
     warnings,
   };
 

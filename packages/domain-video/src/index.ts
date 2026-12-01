@@ -12,6 +12,7 @@ export const VIDEO_PREFIXES: DomainPrefixes = {
   param: "VP-",
   constraint: "VK-",
   bundle: "VB-",
+  color: "C-",
 };
 
 export const videoModule: DomainModule = {

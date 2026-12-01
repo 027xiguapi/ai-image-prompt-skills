@@ -1,0 +1,15 @@
+{
+  "id": "C-09",
+  "name": "Mint Green",
+  "zh": "薄荷绿",
+  "en": "Mint Green",
+  "family": "green",
+  "quoteZh": "清新的气息 让生活更干净",
+  "quoteEn": "A FRESHER YOU",
+  "promptZh": "主题色：薄荷绿（Mint Green）。",
+  "promptEn": "Theme color: Mint Green.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

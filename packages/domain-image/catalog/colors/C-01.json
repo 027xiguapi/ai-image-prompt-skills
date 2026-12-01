@@ -1,0 +1,15 @@
+{
+  "id": "C-01",
+  "name": "Klein Blue",
+  "zh": "克莱因蓝",
+  "en": "Klein Blue",
+  "family": "blue",
+  "quoteZh": "纯粹之蓝 通向无限",
+  "quoteEn": "A DEEPER TOMORROW",
+  "promptZh": "主题色：克莱因蓝（Klein Blue）。",
+  "promptEn": "Theme color: Klein Blue.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

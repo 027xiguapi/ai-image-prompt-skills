@@ -1,0 +1,15 @@
+{
+  "id": "C-28",
+  "name": "Mustard Yellow",
+  "zh": "芥末黄",
+  "en": "Mustard Yellow",
+  "family": "warm",
+  "quoteZh": "复古的格调 让生活更有质感",
+  "quoteEn": "A BRIGHTER YOU",
+  "promptZh": "主题色：芥末黄（Mustard Yellow）。",
+  "promptEn": "Theme color: Mustard Yellow.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C-33",
+  "name": "Warm Grey",
+  "zh": "暖灰",
+  "en": "Warm Grey",
+  "family": "neutral",
+  "quoteZh": "温和而耐看 让生活松弛下来",
+  "quoteEn": "A KINDER HOME",
+  "promptZh": "主题色：暖灰（Warm Grey）。",
+  "promptEn": "Theme color: Warm Grey.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C-05",
+  "name": "Ultramarine",
+  "zh": "群青",
+  "en": "Ultramarine",
+  "family": "blue",
+  "quoteZh": "跨越时光的蓝 诗意而永恒",
+  "quoteEn": "A MORE POETIC LIFE",
+  "promptZh": "主题色：群青（Ultramarine）。",
+  "promptEn": "Theme color: Ultramarine.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

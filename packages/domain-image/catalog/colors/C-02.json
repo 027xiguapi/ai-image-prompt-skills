@@ -1,0 +1,15 @@
+{
+  "id": "C-02",
+  "name": "Majorelle Blue",
+  "zh": "马若雷勒蓝",
+  "en": "Majorelle Blue",
+  "family": "blue",
+  "quoteZh": "热带的阳光 也偏爱这抹蓝",
+  "quoteEn": "A BRIGHTER PLACE",
+  "promptZh": "主题色：马若雷勒蓝（Majorelle Blue）。",
+  "promptEn": "Theme color: Majorelle Blue.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

@@ -40,6 +40,47 @@ export interface StyleItem extends ItemBase {
   family?: string;
   weight?: number;
   preview?: string;
+  /** 参考作者 / 风格名，强名称激活时随名称输出 */
+  reference?: string;
+  /** 中文核心特征，逐字保留，禁止压缩改写 */
+  traits?: string;
+  /** 英文核心特征，与 traits 语义等价，直接喂模型 */
+  traitsEn?: string;
+  /** 上游传统数字编号，仅溯源与画廊展示 */
+  legacyNo?: string;
+}
+
+/** 激活档位：名称 / 特征在当前模型上是否被模型原生理解 */
+export type ActivationLevel = "strong" | "weak" | "none" | "unknown";
+
+export interface ActivationPolicy {
+  nameActivation: ActivationLevel;
+  traitsActivation: ActivationLevel;
+  useReferenceImage: boolean;
+}
+
+export interface ActivationModelEntry {
+  default?: Partial<ActivationPolicy>;
+  styles?: Record<string, Partial<ActivationPolicy>>;
+}
+
+/** 模型 × 风格激活矩阵；未标定时走 default 兜底 */
+export interface ActivationMatrix {
+  schemaVersion?: number;
+  default: ActivationPolicy;
+  models: Record<string, ActivationModelEntry>;
+}
+
+/** 主题色条目（C- 编号） */
+export interface ColorItem extends ItemBase {
+  family?: string;
+  /** 标准色值，前端取色 / 纯色底用，可缺省 */
+  hex?: string;
+  promptZh?: string;
+  promptEn?: string;
+  quoteZh?: string;
+  quoteEn?: string;
+  preview?: string;
 }
 
 export interface SpecItem {
@@ -114,6 +155,8 @@ export interface Catalog {
   params: Map<string, ParamItem>;
   constraints: Map<string, ConstraintItem>;
   bundles: Map<string, BundleItem>;
+  colors: Map<string, ColorItem>;
+  activation: ActivationMatrix;
   rules: RuleSpec[];
   hints: SearchHints;
   /** 结构性错误；非空时不允许服务启动 */
@@ -137,6 +180,7 @@ export interface Selection {
   constraintIds?: string[];
   bundleId?: string;
   customPrompt?: string;
+  colorIds?: string[];
   referenceImage?: string;
   firstFrame?: string;
   lastFrame?: string;
@@ -152,6 +196,7 @@ export interface SemanticInstruction {
   spec?: SpecItem;
   param?: ParamItem;
   constraints: ConstraintItem[];
+  colors: ColorItem[];
   customPrompt: string;
   referenceImage?: string;
   firstFrame?: string;
@@ -159,6 +204,8 @@ export interface SemanticInstruction {
   referenceAudio?: string;
   bundle?: string;
   target: string;
+  /** 每个风格在当前目标模型上的激活策略（按矩阵解析），供审计与回放 */
+  styleActivation?: Record<string, ActivationPolicy>;
   warnings: Issue[];
 }
 
@@ -168,7 +215,7 @@ export interface ModelPayload {
   positive: string;
   negative: string;
   params: Record<string, unknown>;
-  assets?: Record<string, string>;
+  assets?: Record<string, unknown>;
   warnings: Issue[];
   meta: {
     actionId: string;
@@ -177,6 +224,8 @@ export interface ModelPayload {
     paramId?: string;
     constraintIds: string[];
     bundle?: string;
+    colorIds?: string[];
+    activation?: Record<string, ActivationPolicy>;
     createdAt: string;
   };
 }

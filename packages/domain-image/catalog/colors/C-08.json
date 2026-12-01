@@ -1,0 +1,15 @@
+{
+  "id": "C-08",
+  "name": "Cerulean Blue",
+  "zh": "湖蓝",
+  "en": "Cerulean Blue",
+  "family": "green",
+  "quoteZh": "盛夏的光影 让心也变得轻盈",
+  "quoteEn": "A LIGHTER SUMMER",
+  "promptZh": "主题色：湖蓝（Cerulean Blue）。",
+  "promptEn": "Theme color: Cerulean Blue.",
+  "tags": [
+    "green"
+  ],
+  "status": "active"
+}

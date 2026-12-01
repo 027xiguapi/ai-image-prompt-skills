@@ -1,0 +1,15 @@
+{
+  "id": "C-14",
+  "name": "Forest Green",
+  "zh": "森林绿",
+  "en": "Forest Green",
+  "family": "red",
+  "quoteZh": "林间的宁静 让心灵回归自然",
+  "quoteEn": "A QUIETER WORLD",
+  "promptZh": "主题色：森林绿（Forest Green）。",
+  "promptEn": "Theme color: Forest Green.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

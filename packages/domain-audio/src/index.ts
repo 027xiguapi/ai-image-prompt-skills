@@ -13,6 +13,7 @@ export const AUDIO_PREFIXES: DomainPrefixes = {
   param: "AP-",
   constraint: "AK-",
   bundle: "AB-",
+  color: "C-",
 };
 
 export const audioModule: DomainModule = {

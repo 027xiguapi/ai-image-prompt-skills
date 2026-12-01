@@ -1,0 +1,15 @@
+{
+  "id": "C-17",
+  "name": "Burgundy",
+  "zh": "勃艮第红",
+  "en": "Burgundy",
+  "family": "red",
+  "quoteZh": "醇厚的时光 沉淀生活的品味",
+  "quoteEn": "A RICHER LIFE",
+  "promptZh": "主题色：勃艮第红（Burgundy）。",
+  "promptEn": "Theme color: Burgundy.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

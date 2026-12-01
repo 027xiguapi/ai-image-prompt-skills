@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "default": {
+    "nameActivation": "unknown",
+    "traitsActivation": "none",
+    "useReferenceImage": true,
+    "note": "未标定模型安全回退垫图兜底，保证风格保真"
+  },
+  "models": {
+    "gpt-image-2": {
+      "default": { "nameActivation": "strong", "traitsActivation": "weak", "useReferenceImage": true },
+      "styles": {}
+    },
+    "sd": {
+      "default": { "nameActivation": "none", "traitsActivation": "none", "useReferenceImage": true },
+      "styles": {}
+    },
+    "flux": {
+      "default": { "nameActivation": "none", "traitsActivation": "none", "useReferenceImage": true },
+      "styles": {}
+    },
+    "midjourney": {
+      "default": { "nameActivation": "weak", "traitsActivation": "none", "useReferenceImage": true },
+      "styles": {}
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C-21",
+  "name": "Coral Pink",
+  "zh": "珊瑚粉",
+  "en": "Coral Pink",
+  "family": "purple",
+  "quoteZh": "海风的温柔 治愈所有疲惫",
+  "quoteEn": "A WARMER LIFE",
+  "promptZh": "主题色：珊瑚粉（Coral Pink）。",
+  "promptEn": "Theme color: Coral Pink.",
+  "tags": [
+    "purple"
+  ],
+  "status": "active"
+}

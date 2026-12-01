@@ -1,0 +1,15 @@
+{
+  "id": "C-18",
+  "name": "Pompeian Red",
+  "zh": "庞贝红",
+  "en": "Pompeian Red",
+  "family": "red",
+  "quoteZh": "历史的回响 赋予当下新的力量",
+  "quoteEn": "A STRONGER TOMORROW",
+  "promptZh": "主题色：庞贝红（Pompeian Red）。",
+  "promptEn": "Theme color: Pompeian Red.",
+  "tags": [
+    "red"
+  ],
+  "status": "active"
+}

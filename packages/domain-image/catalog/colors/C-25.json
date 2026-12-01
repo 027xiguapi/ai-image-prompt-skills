@@ -1,0 +1,15 @@
+{
+  "id": "C-25",
+  "name": "Hermès Orange",
+  "zh": "爱马仕橙",
+  "en": "Hermès Orange",
+  "family": "warm",
+  "quoteZh": "优雅的热爱 成就更好的自己",
+  "quoteEn": "A RICHER LIFE",
+  "promptZh": "主题色：爱马仕橙（Hermès Orange）。",
+  "promptEn": "Theme color: Hermès Orange.",
+  "tags": [
+    "warm"
+  ],
+  "status": "active"
+}

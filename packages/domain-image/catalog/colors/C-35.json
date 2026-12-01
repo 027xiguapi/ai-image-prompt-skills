@@ -1,0 +1,15 @@
+{
+  "id": "C-35",
+  "name": "Slate Gray",
+  "zh": "石板灰",
+  "en": "Slate Gray",
+  "family": "neutral",
+  "quoteZh": "理性而利落 充满建筑感",
+  "quoteEn": "A CLEARER VISION",
+  "promptZh": "主题色：石板灰（Slate Gray）。",
+  "promptEn": "Theme color: Slate Gray.",
+  "tags": [
+    "neutral"
+  ],
+  "status": "active"
+}

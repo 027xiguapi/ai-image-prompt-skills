@@ -1,0 +1,15 @@
+{
+  "id": "C-06",
+  "name": "Peacock Blue",
+  "zh": "孔雀蓝",
+  "en": "Peacock Blue",
+  "family": "blue",
+  "quoteZh": "优雅而神秘 生而独特",
+  "quoteEn": "A RARER BEAUTY",
+  "promptZh": "主题色：孔雀蓝（Peacock Blue）。",
+  "promptEn": "Theme color: Peacock Blue.",
+  "tags": [
+    "blue"
+  ],
+  "status": "active"
+}

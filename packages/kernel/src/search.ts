@@ -4,7 +4,7 @@
  * 推荐可以模糊，执行必须精确。提示表（hints.json）数据驱动，
  * 不同领域的动作关键词、规格推断、参数推断各放各的。
  */
-import type { Catalog, SearchHit, Selection, ActionItem, StyleItem, ItemBase } from "./types.ts";
+import type { Catalog, SearchHit, Selection, ActionItem, StyleItem, ColorItem, ItemBase } from "./types.ts";
 import { findRule } from "./catalog.ts";
 
 function tokenize(query: string): string[] {
@@ -27,6 +27,14 @@ function scoreItem(item: ItemBase, tokens: string[]): { score: number; hits: str
   const zh = (item.zh ?? "").toLowerCase();
   const en = (item.en ?? "").toLowerCase();
   const tags = (item.tags ?? []).map((t) => t.toLowerCase());
+  const extra = [
+    (item as { promptZh?: string }).promptZh,
+    (item as { promptEn?: string }).promptEn,
+    (item as { quoteZh?: string }).quoteZh,
+    (item as { quoteEn?: string }).quoteEn,
+  ]
+    .filter(Boolean)
+    .map((s) => String(s).toLowerCase());
   let score = 0;
   const hits: string[] = [];
 
@@ -38,7 +46,7 @@ function scoreItem(item: ItemBase, tokens: string[]): { score: number; hits: str
       hits.push(token);
       continue;
     }
-    if (name.includes(token) || zh.includes(token) || en.includes(token)) {
+    if (name.includes(token) || zh.includes(token) || en.includes(token) || extra.some((s) => s.includes(token))) {
       score += weight;
       hits.push(token);
     }
@@ -95,6 +103,16 @@ function pickStyles(catalog: Catalog, tokens: string[], action: ActionItem): Arr
   return picked;
 }
 
+function pickColors(catalog: Catalog, tokens: string[], action: ActionItem): ColorItem[] {
+  if (!action.allows.color) return [];
+  return [...catalog.colors.values()]
+    .map((color) => ({ color, ...scoreItem(color, tokens) }))
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((c) => c.color);
+}
+
 export function search(catalog: Catalog, query: string, limit = 3): SearchHit[] {
   const normalized = query.trim();
   if (!normalized) return [];
@@ -109,6 +127,7 @@ export function search(catalog: Catalog, query: string, limit = 3): SearchHit[] 
   }
 
   const styles = pickStyles(catalog, tokens, action);
+  const colors = pickColors(catalog, tokens, action);
   const specId = (catalog.hints.specHints ?? []).find((h) => safeMatch(h.pattern, normalized))?.id;
   const paramId =
     (catalog.hints.paramHints ?? []).find((h) => safeMatch(h.pattern, normalized))?.id ?? catalog.hints.defaultParam;
@@ -120,6 +139,7 @@ export function search(catalog: Catalog, query: string, limit = 3): SearchHit[] 
     domain: catalog.domain,
     actionId: action.id,
     styleIds: styles.map((s) => s.style.id),
+    colorIds: colors.map((c) => c.id),
     specId,
     paramId: action.allows.param ? paramId : undefined,
     constraintIds: action.allows.constraint && constraintIds.length > 0 ? constraintIds : undefined,
@@ -128,6 +148,7 @@ export function search(catalog: Catalog, query: string, limit = 3): SearchHit[] 
 
   const reason: string[] = [`动作命中 ${action.id}（${action.name}）`];
   if (styles.length > 0) reason.push(`风格匹配 ${styles.map((s) => `${s.style.id} ${s.style.name}`).join("、")}`);
+  if (colors.length > 0) reason.push(`配色匹配 ${colors.map((c) => `${c.id} ${c.zh}`).join("、")}`);
   if (specId) reason.push(`按场景推断规格 ${specId}`);
   if (actionHits.length > 0) reason.push(`关键词：${actionHits.join(" / ")}`);
 
