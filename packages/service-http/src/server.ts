@@ -212,12 +212,58 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/cases") {
+      try {
+        const raw = await readFile(join(REFS_DIR, "cases", "index.json"), "utf8");
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" });
+        res.end(raw);
+      } catch {
+        json(res, 404, { error: "案例图库缺失：references/cases/index.json" });
+      }
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/templates") {
       try {
         const dir = join(REFS_DIR, "templates");
         const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
         const categories = [];
         const items = [];
+        // 同类案例缩略图：按分类分桶，再用标题的二元字重叠挑最贴近的样张
+        type CaseThumb = { url: string; grams: Set<string>; seed: number };
+        const caseBuckets: Record<string, CaseThumb[]> = {};
+        const bigrams = (s: string): Set<string> => {
+          const t = String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+          const set = new Set<string>();
+          for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+          return set;
+        };
+        try {
+          const casesIdx = JSON.parse(await readFile(join(REFS_DIR, "cases", "index.json"), "utf8"));
+          for (const c of casesIdx.items ?? []) {
+            const bucket = (caseBuckets[c.category] ??= []);
+            if (bucket.length < 80) bucket.push({ url: `/refs/${c.file}`, grams: bigrams(c.title), seed: bucket.length });
+          }
+        } catch {
+          /* 图库缺失时模板照常返回，只是没有参考缩略图 */
+        }
+        const pickThumbs = (category: string, text: string, seed: number): string[] => {
+          const arr = caseBuckets[category] ?? [];
+          if (!arr.length) return [];
+          const want = bigrams(text);
+          const scored = arr.map((c) => {
+            let hit = 0;
+            for (const g of want) if (c.grams.has(g)) hit++;
+            return { url: c.url, score: hit };
+          });
+          scored.sort((a, b) => b.score - a.score || ((a.url.length + seed) % 97) - ((b.url.length + seed) % 97));
+          const out: string[] = [];
+          for (const s of scored) {
+            if (out.length >= 2) break;
+            if (!out.includes(s.url)) out.push(s.url);
+          }
+          return out;
+        };
         for (const file of files) {
           const pack = JSON.parse(await readFile(join(dir, file), "utf8"));
           categories.push({
@@ -229,7 +275,10 @@ const server = createServer(async (req, res) => {
             source: pack.source ?? [],
             count: pack.items.length,
           });
-          for (const item of pack.items) items.push({ ...item, category: pack.category });
+          for (const item of pack.items) {
+            const seed = Number(item.code.replace(/\D/g, "")) || 0;
+            items.push({ ...item, category: pack.category, thumbs: pickThumbs(pack.category, `${item.title} ${item.keywords?.join(" ") ?? ""}`, seed) });
+          }
         }
         const order = ["photo", "handdrawn", "magazine", "knowledge", "figurine", "sticker", "illustration", "product", "comic"];
         categories.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));

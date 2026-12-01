@@ -128,6 +128,9 @@
   .refgrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   .refgrid.big { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
   .refgrid .shot { aspect-ratio: 4 / 5; background: #fbf8f3; }
+  .refgrid .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .btnlike { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13px; background: #fff; }
+  .btnlike:hover { border-color: var(--accent); color: var(--accent); }
   .refgrid .tile .code { color: var(--accent); }
   .refdetail { margin-top: 18px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
   .refdetail .bigshot { border: 1px solid var(--line); border-radius: 8px; background: #fbf8f3; overflow: hidden; }
@@ -139,7 +142,9 @@
   /* 提示词模板 */
   .tplgrid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .tplgrid.big { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
-  .tplgrid .tile .shot { aspect-ratio: 16 / 10; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 14px 16px; color: #fff; border-bottom: 0; }
+  .tplgrid .tile .shot { position: relative; overflow: hidden; aspect-ratio: 16 / 10; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 14px 16px; color: #fff; border-bottom: 0; }
+  .tplgrid .tile .shot .tt-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; z-index: 0; }
+  .tplgrid .tile .shot .tt-top, .tplgrid .tile .shot .tt-title, .tplgrid .tile .shot .tt-desc { position: relative; z-index: 1; }
   .tplgrid .tile .shot .tt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .tplgrid .tile .shot .tt-code { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; opacity: .92; }
   .tplgrid .tile .shot .tt-cat { font-size: 11px; padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 99px; opacity: .9; }
@@ -147,6 +152,9 @@
   .tplgrid .tile .shot .tt-desc { font-size: 12px; line-height: 1.5; opacity: .88; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tplgrid .tile .cap { border-top: 1px solid var(--line); }
   .tplgrid .tile .cap .name { font-size: 12px; color: var(--muted); }
+  .tplthumbs { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+  .tplthumbs img { width: 118px; height: 92px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #fbf8f3; cursor: zoom-in; }
+  .tplthumbs img:hover { border-color: var(--accent); }
   .tplbody { background: #f7f2ea; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.75; }
   .tplbody .lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
   .tplbody .k { font-weight: 700; }
@@ -206,6 +214,7 @@
     <button class="navpill on" data-page="gallery">画廊<span class="num" id="nGallery">0</span></button>
     <button class="navpill" data-page="refs">参考图<span class="num" id="nRefs">0</span></button>
     <button class="navpill" data-page="templates">模板<span class="num" id="nTpl">0</span></button>
+    <button class="navpill" data-page="cases">案例<span class="num" id="nCase">0</span></button>
     <button class="navpill" data-page="tools">工具</button>
     <button class="navpill" data-page="canvas">画布</button>
     <button class="navpill" data-page="timeline">时间轴</button>
@@ -283,6 +292,28 @@
   <div class="filters" id="tplCatRow"></div>
   <div class="grid refgrid tplgrid" id="tplGrid"></div>
   <div class="panel refdetail" id="tplDetail" hidden></div>
+</section>
+
+<!-- 案例图库 -->
+<section class="page" id="page-cases" hidden>
+  <div class="page-head">
+    <div>
+      <h1>案例图库</h1>
+      <p class="desc" id="caseDesc">
+        来自 8 个公开 prompt 合集的上游样张，压到长边 480 的缩略图，按九个方向归类，用来挑风格、找参考。
+      </p>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg" id="caseSeg">
+      <button data-casez="1" class="on">1x</button>
+      <button data-casez="2">2x</button>
+    </div>
+  </div>
+  <div class="filters" id="caseCatRow"></div>
+  <div class="filters" id="caseSrcRow"></div>
+  <div class="grid refgrid" id="caseGrid"></div>
+  <div class="row" style="margin-top:14px"><button class="ghost" id="caseMore">加载更多</button></div>
+  <div class="panel refdetail" id="caseDetail" hidden></div>
 </section>
 
 <!-- 工具 -->
@@ -491,7 +522,7 @@ const state = {
   tplSel: null,
 };
 let toastTimer = 0;
-const PAGES = ["gallery", "refs", "templates", "tools", "canvas", "timeline", "snapshots", "providers"];
+const PAGES = ["gallery", "refs", "templates", "cases", "tools", "canvas", "timeline", "snapshots", "providers"];
 
 function toast(msg, isErr) {
   const el = $("toast");
@@ -525,6 +556,7 @@ function switchPage(name) {
   if (name === "gallery") renderGallery();
   if (name === "refs") loadReferences().then(renderRefs).catch((e) => toast(e.message, true));
   if (name === "templates") loadTemplates().then(renderTpls).catch((e) => toast(e.message, true));
+  if (name === "cases") loadCases().then(renderCases).catch((e) => toast(e.message, true));
   if (name === "canvas") drawStage();
   if (name === "timeline") renderShots();
   if (name === "snapshots") loadSnapshots();
@@ -798,6 +830,7 @@ function renderTpls() {
     const tile = document.createElement("div");
     tile.className = "tile" + (state.tplZoom === 2 ? " big" : "") + (state.tplSel && state.tplSel.code === t.code ? " on" : "");
     tile.innerHTML = `<div class="shot" style="background:linear-gradient(140deg, ${accent} 0%, ${accent}c9 55%, #2b2320 150%)">
+        ${t.thumbs && t.thumbs.length ? `<img class="tt-bg" src="${esc(t.thumbs[0])}" loading="lazy" alt="">` : ""}
         <div class="tt-top"><span class="tt-code">${esc(t.code)}</span><span class="tt-cat">${esc(cat ? cat.title : "")}</span></div>
         <div class="tt-title">${esc(t.title)}</div>
         <div class="tt-desc">${esc(t.desc)}</div>
@@ -835,6 +868,8 @@ function showTplDetail(t) {
         <div><span class="lbl">光线</span>${esc(t.light)}</div>
         <div><span class="lbl">配色</span>${esc(t.palette)}</div>
       </div>
+      ${(t.thumbs && t.thumbs.length) ? `<div class="hint">同类案例样张（点开看大图，来自上游合集，仅供选型参考）：</div>
+      <div class="tplthumbs">${t.thumbs.map((u) => `<img src="${esc(u)}" loading="lazy" alt="" data-big="${esc(u)}">`).join("")}</div>` : ""}
       <div class="hint">拿这个模板跑一遍编排：</div>
       <div class="cmd">${esc(cmd)}</div>
       <div class="row" style="margin-top:10px">
@@ -866,6 +901,125 @@ function showTplDetail(t) {
     box.hidden = true;
     renderTpls();
   };
+  box.querySelectorAll(".tplthumbs img").forEach((img) => {
+    img.onclick = () => window.open(img.dataset.big, "_blank");
+  });
+}
+
+/* ---------------- 案例图库（上游样张） ---------------- */
+
+const CASE_CAT_LABEL = { photo: "照片", handdrawn: "手绘", magazine: "杂志海报", knowledge: "知识图解", figurine: "3D手办", sticker: "表情", illustration: "插画", product: "产品", comic: "漫画" };
+const CASE_SRC_SHORT = { "nano-banana": "Nano", "gpt-image-2": "GPT-2", gpt4o: "GPT-4o", "api-prompts": "EvoLink", "banana-pro": "Pro", "nanobanana-pro": "Pro2", "gpt-image-2-small": "GPT-2s", baoyu: "Baoyu" };
+
+async function loadCases() {
+  if (state.cases) return state.cases;
+  const data = await api("/cases");
+  state.cases = data;
+  state.caseCat = state.caseCat || "all";
+  state.caseSrc = state.caseSrc || "all";
+  state.caseLimit = state.caseLimit || 240;
+  $("nCase").textContent = data.count;
+  return data;
+}
+
+function renderCaseFilters() {
+  const items = state.cases.items;
+  const catCount = { all: items.length };
+  const srcCount = { all: items.length };
+  for (const c of items) {
+    catCount[c.category] = (catCount[c.category] || 0) + 1;
+    srcCount[c.source] = (srcCount[c.source] || 0) + 1;
+  }
+  const catDefs = [["all", "全部"], ...Object.entries(CASE_CAT_LABEL)];
+  $("caseCatRow").innerHTML = catDefs
+    .map(([k, label]) => `<button class="chipbtn${state.caseCat === k ? " on" : ""}" data-cc="${k}">${label}<span class="c">${catCount[k] || 0}</span></button>`)
+    .join("");
+  const srcNames = {};
+  for (const s of state.cases.sources) srcNames[s.id] = s.name;
+  const srcDefs = [["all", "全部来源"], ...Object.keys(srcCount).filter((k) => k !== "all").sort((a, b) => srcCount[b] - srcCount[a]).map((k) => [k, srcNames[k] || k])];
+  $("caseSrcRow").innerHTML = srcDefs
+    .map(([k, label]) => `<button class="chipbtn${state.caseSrc === k ? " on" : ""}" data-cs="${k}">${label}<span class="c">${srcCount[k] || 0}</span></button>`)
+    .join("");
+  document.querySelectorAll("#caseCatRow .chipbtn").forEach((b) => {
+    b.onclick = () => { state.caseCat = b.dataset.cc; state.caseLimit = 240; renderCases(); };
+  });
+  document.querySelectorAll("#caseSrcRow .chipbtn").forEach((b) => {
+    b.onclick = () => { state.caseSrc = b.dataset.cs; state.caseLimit = 240; renderCases(); };
+  });
+}
+
+function caseRows() {
+  if (!state.cases) return [];
+  return state.cases.items.filter((c) => (state.caseCat === "all" || c.category === state.caseCat) && (state.caseSrc === "all" || c.source === state.caseSrc));
+}
+
+function renderCases() {
+  if (!state.cases) return;
+  renderCaseFilters();
+  const grid = $("caseGrid");
+  grid.className = "grid refgrid" + (state.caseZoom === 2 ? " big" : "");
+  const rows = caseRows();
+  grid.innerHTML = "";
+  if (!rows.length) {
+    grid.innerHTML = '<div class="empty">没有匹配的案例。</div>';
+    $("caseMore").hidden = true;
+    return;
+  }
+  const slice = rows.slice(0, state.caseLimit);
+  for (const c of slice) {
+    const tile = document.createElement("div");
+    const on = state.caseSel && state.caseSel.id === c.id && state.caseSel.source === c.source;
+    tile.className = "tile" + (on ? " on" : "");
+    tile.innerHTML = `<div class="shot"><img src="/refs/${esc(c.file)}" loading="lazy" alt=""></div>
+      <div class="cap"><span class="code">${esc(CASE_SRC_SHORT[c.source] || c.source)}</span><span class="name">${esc(c.title || c.id)}</span></div>`;
+    tile.onclick = () => showCaseDetail(c);
+    grid.appendChild(tile);
+  }
+  $("caseMore").hidden = rows.length <= slice.length;
+  $("caseMore").textContent = `加载更多（已显示 ${slice.length} / ${rows.length}）`;
+  const totalMB = Math.round(state.cases.items.reduce((n, c) => n + (c.kb || 0), 0) / 1024);
+  $("caseDesc").textContent = `8 个公开 prompt 合集的上游样张，共 ${state.cases.count} 张缩略图（长边 480，约 ${totalMB}MB），按九个方向归类，用来挑风格、找参考。`;
+}
+
+function showCaseDetail(c) {
+  state.caseSel = c;
+  renderCases();
+  const box = $("caseDetail");
+  const src = (state.cases.sources || []).find((s) => s.id === c.source) || {};
+  box.hidden = false;
+  box.innerHTML = `
+    <div>
+      <div class="shot" style="border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbf8f3">
+        <img src="/refs/${esc(c.file)}" alt="" style="width:100%;display:block;cursor:zoom-in" id="caseBig">
+      </div>
+    </div>
+    <div>
+      <h2>${esc(c.title || c.id)}</h2>
+      <div class="tagrow">
+        <span class="chip">${esc(CASE_CAT_LABEL[c.category] || c.category)}</span>
+        <span class="chip">${esc(src.name || c.source)}</span>
+        ${c.author ? `<span class="chip">${esc(c.author)}</span>` : ""}
+        ${c.w ? `<span class="chip">${c.w}×${c.h}</span>` : ""}
+      </div>
+      <div class="tplbody" style="margin-top:10px">${c.prompt ? esc(c.prompt) : "这个来源没有附提示词，图只作风格参考。"}</div>
+      <div class="row" style="margin-top:10px">
+        ${c.prompt ? `<button class="primary" id="copyCasePrompt">复制提示词</button>` : ""}
+        ${c.sourceUrl ? `<a class="ghost btnlike" href="${esc(c.sourceUrl)}" target="_blank" rel="noreferrer">打开来源仓库</a>` : ""}
+        <button class="ghost" id="closeCaseDetail">收起</button>
+      </div>
+      <div class="hint" style="margin-top:8px">许可：${esc(src.licence || "")}　署名与原始作品请回来源仓库核对。</div>
+    </div>`;
+  $("caseBig").onclick = () => window.open(c.file ? `/refs/${c.file}` : "", "_blank");
+  const cp = $("copyCasePrompt");
+  if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(c.prompt); toast("提示词已复制"); } catch { toast("复制失败", true); }
+  };
+  $("closeCaseDetail").onclick = () => {
+    state.caseSel = null;
+    box.hidden = true;
+    renderCases();
+  };
+  box.scrollIntoView({ block: "start" });
 }
 
 /* ---------------- 上传 ---------------- */
@@ -1376,12 +1530,25 @@ async function loadProviders() {
   }
 }
 
+document.querySelectorAll("#caseSeg button").forEach((b) => {
+  b.onclick = () => {
+    state.caseZoom = Number(b.dataset.casez);
+    document.querySelectorAll("#caseSeg button").forEach((x) => x.classList.toggle("on", x === b));
+    renderCases();
+  };
+});
+
+$("caseMore").onclick = () => {
+  state.caseLimit = (state.caseLimit || 240) + 240;
+  renderCases();
+};
+
 /* ---------------- 绑定 ---------------- */
 
-document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg) button").forEach((b) => {
+document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg):not(#caseSeg) button").forEach((b) => {
   b.onclick = () => {
     state.zoom = Number(b.dataset.z);
-    document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg) button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg):not(#caseSeg) button").forEach((x) => x.classList.toggle("on", x === b));
     renderGallery();
   };
 });
@@ -1447,6 +1614,7 @@ refreshGallery().catch((e) => toast(e.message, true));
 // 预取两个参考库，让导航计数一进页面就准（渲染留到切页时）
 loadReferences().then(() => { $("nRefs").textContent = state.refs.types.length; }).catch(() => {});
 loadTemplates().catch(() => {});
+loadCases().catch(() => {});
 </script>
 </body>
 </html>
