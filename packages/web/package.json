@@ -1,0 +1,26 @@
+{
+  "name": "@mediaforge/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MediaForge Studio 工作台（Next.js 全栈）：页面 + /api 接口一体，不依赖独立后端进程",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "@mediaforge/executor-local": "workspace:*",
+    "@mediaforge/gateway": "workspace:*",
+    "@mediaforge/kernel": "workspace:*",
+    "@mediaforge/studio": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

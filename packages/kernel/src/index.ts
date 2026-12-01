@@ -10,7 +10,7 @@ export { composeWithDomain } from "./compose.ts";
 export { executePayload } from "./run.ts";
 export { loadConfig, buildExecutors } from "./config.ts";
 export { ExecutorRouter, MockExecutor, HttpExecutor, ExecutorError } from "./executors/index.ts";
-export type { MediaExecutor, GeneratedAsset, ExecutionResult, HttpExecutorConfig, MediaType } from "./executors/index.ts";
+export type { MediaExecutor, GeneratedAsset, ExecutionResult, ExecuteContext, HttpExecutorConfig, MediaType } from "./executors/index.ts";
 export { exportSkill } from "./export-skill.ts";
 
 // v0.4：画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据

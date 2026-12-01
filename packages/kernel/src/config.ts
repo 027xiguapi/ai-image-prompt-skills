@@ -30,13 +30,13 @@ export function loadConfig(explicitPath?: string): LoadedConfig {
   const warnings: string[] = [];
   const candidate = explicitPath ?? process.env.MEDIAFORGE_CONFIG ?? resolve(process.cwd(), "mediaforge.config.json");
 
-  if (!existsSync(candidate)) {
+  if (!existsSync(/* turbopackIgnore: true */ candidate)) {
     if (explicitPath) warnings.push(`配置文件不存在: ${explicitPath}，回退到 mock`);
     return { config: { executors: [{ type: "mock" }] }, source: "default", warnings };
   }
 
   try {
-    const raw = JSON.parse(readFileSync(candidate, "utf8")) as MediaForgeConfig;
+    const raw = JSON.parse(readFileSync(/* turbopackIgnore: true */ candidate, "utf8")) as MediaForgeConfig;
     if (!raw.executors || raw.executors.length === 0) {
       warnings.push("配置里没有 executors，回退到 mock");
       return { config: { executors: [{ type: "mock" }] }, source: candidate, warnings };

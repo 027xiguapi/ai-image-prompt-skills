@@ -3,9 +3,7 @@
 跨 Agent 的结构化媒体编排框架：**图片 / 视频 / 音频三个领域模块 + 一套共享内核**。
 融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约、[dsh-images](https://github.com/kadaliao/dsh-images) 的执行与画廊、[dsh-drawai](https://github.com/fourzkw/dsh-drawai) 的时间轴与画布。
 
-English: [`README.en.md`](README.en.md)
-
-**一句话**：不让模型自由写提示词，改成「选编号 → 校验 → 编译成模型请求体」，一套内核分发到 SKILL 包 / OpenClaw 插件 / DSH Cordis 桥接 / MCP Server / 独立服务。
+**一句话**：不让模型自由写提示词，改成「选编号 → 校验 → 编译成模型请求体」，一套内核分发到 SKILL 包 / OpenClaw 插件 / DSH Cordis 桥接 / MCP Server / 工作台页面。
 
 ## 解决的两个问题
 
@@ -33,11 +31,15 @@ English: [`README.en.md`](README.en.md)
 
 ## 前端工作台
 
-`packages/service-http` 自带一个单文件页面（无构建、无依赖），启动服务后浏览器打开 `http://127.0.0.1:8787/` 就能用：
+工作台是 `packages/web`，**一整个 Next.js 应用**：页面（App Router）和 `/api/*` 接口都在同一个进程里，不再有独立后端、反向代理或第二套页面。
 
 ```powershell
-node packages/service-http/src/server.ts
+pnpm install
+pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
+# 或 pnpm --filter @mediaforge/web build && pnpm --filter @mediaforge/web start
 ```
+
+数据目录默认 `<repo>/studio`，可用 `MEDIAFORGE_STUDIO_DIR` / `MEDIAFORGE_CONFIG` 覆盖。结构、路由表与迁移映射见 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)，包内说明见 [`packages/web/README.md`](packages/web/README.md)。
 
 页面按 handraw-style 的编号画廊风格做：米白底 + 砖红主色，**画廊页给每条资产发一个编号**（`MF-001`、`MF-002`…，按入库倒序稳定编号），有分类筛选（全部/图片/文本/画布/快照）和 1x / 2x 缩略图档位，点卡片直接进工具台。七个页面：
 
@@ -46,12 +48,12 @@ node packages/service-http/src/server.ts
 | 画廊 | 编号网格、分类计数、体积占比条；支持整页拖拽上传 |
 | 图库 | 参考图 / 模板 / 案例样张三库合成一个网格（2040 条），按「类型 → 分类」两级 chip 加关键词搜索筛，点卡片按类型进各自的详情面板 |
 | 工具 | 单条资产的大图预览 + 全字段信息；压缩、改尺寸、转格式、放大、去背景、OCR 一键跑；原子编辑队列（缩放/裁切/调色/文字/擦除）与撤销、重做 |
-| 画布 | 新建画布、把选中图作为图层加入（等比居中）、鼠标拖动改位置、保存画布、一键转成时间轴 |
-| 时间轴 | 编辑镜头（起始秒 / 时长 / 动作 / 目标），编译成帧计划，出问题会列 error / warn |
+| 画布 | 新建画布、从画廊图片资产加图层（等比居中）、鼠标拖动改位置、保存画布、一键转成时间轴 |
+| 时间轴 | 编辑镜头（起始秒 / 时长 / 动作 / 目标），可从已保存的画布载入，编译成帧计划，出问题会列 error / warn |
 | 快照 | 保存与浏览会话快照 |
 | 能力表 | 11 个 Provider 的媒体、蒙版、序列、本地执行、凭据要求 |
 
-页面用到的接口都在同一次服务里：`GET /`（页面）、`GET /asset?id=`（原图二进制）、`GET /gallery?id=`、`POST /tools`（本机工具，服务端把 assetId 解析成真实文件再交给 local 执行器），加上原有的 `/gallery` `/ops` `/timeline` `/snapshots` `/capabilities` `/canvas`。
+页面用到的接口都在同一个 Next 进程里：`GET /api/asset?id=`（原图二进制）、`GET /api/gallery?id=`、`POST /api/tools`（本机工具，服务端把 assetId 解析成真实文件再交给 local 执行器），加上 `/api/gallery` `/api/ops` `/api/timeline` `/api/snapshots` `/api/capabilities` `/api/canvas`。
 
 ## 图库（三类合一）
 
@@ -93,7 +95,7 @@ node packages/service-http/src/server.ts
 cd mediaforge
 
 pnpm install                    # 建立 workspace 链接（各域互相 import）
-pnpm test                       # 66 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + Studio 13）
+pnpm test                       # 88 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + Studio 13 + MCP 22）
 
 node packages/gateway/src/cli.ts domains    # 看三域是否加载
 node packages/gateway/src/cli.ts validate   # 校验三份 catalog 结构与引用
@@ -128,8 +130,11 @@ node packages/gateway/src/cli.ts build "VA-008 VP-05 | 产品三段分镜" --fir
 # 导出三份 SKILL 包 + 画廊
 node packages/gateway/src/cli.ts export --out dist
 
-node packages/service-http/src/server.ts    # 本地 API + 前端页面：http://127.0.0.1:8787/ （/health /gallery /tools /ops /timeline /snapshots /capabilities）
-node packages/adapter-mcp/src/server.ts     # MCP stdio server
+pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
+
+# MCP（stdio）：所有支持 MCP 的客户端都用这一个入口
+node packages/adapter-mcp/bin/mediaforge-mcp.mjs --help    # 打印可复制的 command / args / env
+node packages/adapter-mcp/bin/mediaforge-mcp.mjs           # 直接起服务（stdout 只有 JSON-RPC）
 
 pwsh -File .\pack.ps1           # 打包成 dist/mediaforge-<版本>.zip（排除 node_modules / out / dist）
 ```
@@ -175,17 +180,24 @@ packages/
   adapter-openclaw/   形态 B：OpenClaw 轻插件（注入式，无 SDK 依赖）
   adapter-cordis-dsh/ 形态 C：DSH 桥接（复用 dsh-images 执行）
   adapter-mcp/        形态 D：MCP stdio server
-  service-http/       本地 HTTP API + 单文件前端页面（web/index.html），给小程序 / 网页用
+    bin/              标准入口 mediaforge-mcp.mjs（对齐 cwd + 加载 server.ts，各客户端共用）
+    src/server.ts     协议实现：9 个工具 + resources + 协议协商
+    test/             mcp.test.ts（17 条协议）+ launcher.test.ts（5 条启动路径）
+  web/                工作台（Next.js 全栈）：页面 + /api 接口同一进程
+    app/              App Router 页面：画廊 / 图库 / 工具 / 画布 / 时间轴 / 快照 / 能力表
+    app/api/[...path] 全部 API 的 Route Handler
+    lib/server/api.ts 接口内核（handleApi：Request → Response）
 docs/
   00-架构设计.md       完整方案与取舍（v0.1 起）
   01-接入指南.md       各 Agent 的接入步骤
   02-数据规约.md       字段表、编号规范、新增流程
-  03-静态图链路交付.md  阶段一（图片链路）交付细节
   04-三域架构.md        三域拆分：结构、路由、扩展步骤、与 v0.1 差异
   05-本地图像工具.md     压缩 / 尺寸 / 格式 / 放大 / 抠图 / OCR 的实现与取舍
   06-v0.4-三项目融合.md  画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据的融合设计
   07-参考图库.md        类型参考图：数据契约、编号映射、接口与边界
   08-提示词模板库.md    九类 191 条模板：数据结构、改编原则、许可与接口
+  09-案例图库.md        上游案例样张：来源、分类与接口
+  10-Next工作台.md      前后端同进程：结构、路由、迁移映射、打包要点
 vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 ```
 
@@ -230,8 +242,9 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 |---|---|---|
 | DSH | Cordis 桥接 + dsh-images | 复用其 Provider、凭据、附件与画廊；桥接只负责选号校验与 payload |
 | Codex / WorkBuddy | SKILL 包（三份） | 放进 skills 目录；`MediaForge-image` / `-video` / `-audio` 各管一域，避免一次加载三套编号 |
-| Claude Code | SKILL 包 + MCP | `.mcp.json` 指向 `packages/adapter-mcp/src/server.ts` |
-| 千文 / 豆包 | MCP + 知识库 | 无 SKILL 契约加载器，走 MCP 或 RAG 降级 |
+| Claude Code / Codex / Cursor | MCP（stdio） | `.mcp.json` 或 `~/.codex/config.toml` 指向 `packages/adapter-mcp/bin/mediaforge-mcp.mjs` |
+| 千文 | MCP + 知识库 | 无 SKILL 契约加载器，走 MCP 或 RAG 降级 |
+| 豆包（豆包工作客户端） | 自定义连接器 + MCP（STDIO） | 客户端左侧「插件·技能·伙伴」→ 插件 → + 添加 → 新建自定义连接器，传输类型选 STDIO，命令 `node`、参数填 `packages/adapter-mcp/src/server.ts` 绝对路径；只在本地电脑任务可用 |
 | 自研小程序 | gateway + HttpExecutor | 直接 import gateway，前端只选编号 |
 
 ## 执行器配置
@@ -273,13 +286,13 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 | kernel v0.4：资产仓 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据 | 可用（33 条新测试覆盖） |
 | studio：画廊 / 快照 / 重放式撤销 / 序列编排 / 清单 | 可用 |
 | 执行层：mock / http / router / 配置 | 可用 |
-| gateway + CLI + 66 条测试 | 可用 |
-| service-http / adapter-mcp / adapter-skill | 可用（含 /gallery /ops /timeline /snapshots /tools，冒烟通过） |
-| 前端工作台（单文件页面：画廊 / 图库（参考图+模板+案例）/ 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
+| gateway + CLI + 88 条测试 | 可用 |
+| web（Next.js 全栈）/ adapter-mcp / adapter-skill | 可用（页面 + /api 同进程，10 条路由构建通过；MCP 9 工具 + 22 条测试，stdlib 子进程实测） |
+| 前端工作台（Next.js：画廊 / 图库（参考图+模板+案例）/ 工具 / 画布 / 时间轴 / 快照 / 能力表） | 可用（浏览器实测） |
 | 类型参考图库（170 个版式类型全量 + manifest + `/references` 接口） | 可用，署名保留 |
 | 提示词模板库（九类 191 条 + `/templates` 接口） | 可用，署名保留 |
 | adapter-openclaw / adapter-cordis-dsh | 可用，单测通过，待宿主联调 |
 | 真 ComfyUI 联调 / 跨域串联（先出图再动起来） | 未开始 |
 | 抠图走 ML（`@imgly/background-removal-node` 未装成，当前只有纯色泛洪） | 待定 |
 
-详细设计见 [`docs/00-架构设计.md`](docs/00-架构设计.md)、[`docs/04-三域架构.md`](docs/04-三域架构.md)、[`docs/05-本地图像工具.md`](docs/05-本地图像工具.md)、[`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.md) 与 [`docs/07-参考图库.md`](docs/07-参考图库.md)。
+详细设计见 [`docs/00-架构设计.md`](docs/00-架构设计.md)、[`docs/04-三域架构.md`](docs/04-三域架构.md)、[`docs/05-本地图像工具.md`](docs/05-本地图像工具.md)、[`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.md)、[`docs/07-参考图库.md`](docs/07-参考图库.md) 与 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)。

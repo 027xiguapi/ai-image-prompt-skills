@@ -178,6 +178,7 @@ export class Studio {
     });
     const asset = result.assets[0];
     if (!asset?.b64) throw new StudioError("BAD_RESPONSE", "编辑执行器没有返回图片");
+    const rawMeta = result.raw as Record<string, unknown> | undefined;
     return this.store.put(Buffer.from(asset.b64, "base64"), {
       mime: asset.mime ?? "image/png",
       media: "image",
@@ -187,8 +188,8 @@ export class Studio {
       tags: ["edit", `${ops.length}-ops`],
       note: note ?? `重放 ${ops.length} 步`,
       params: { ops: ops.map((a) => a.op.op) },
-      ...(result.raw?.width ? { width: result.raw.width as number } : {}),
-      ...(result.raw?.height ? { height: result.raw.height as number } : {}),
+      ...(rawMeta?.width ? { width: rawMeta.width as number } : {}),
+      ...(rawMeta?.height ? { height: rawMeta.height as number } : {}),
     });
   }
 

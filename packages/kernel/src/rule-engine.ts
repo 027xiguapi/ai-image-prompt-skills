@@ -51,7 +51,7 @@ export function validate(catalog: Catalog, r: ResolvedSelection): Issue[] {
   }
 
   for (const item of [action, ...r.styles, ...(r.spec ? [r.spec] : []), ...(r.param ? [r.param] : []), ...r.constraints]) {
-    if (item.status === "deprecated") {
+    if ((item as { status?: string }).status === "deprecated") {
       issues.push(issue(catalog, "DEPRECATED_ITEM", `${item.id} 已废弃`, "warn", item.id));
     }
   }

@@ -1,0 +1,34 @@
+export const API = "/api";
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    headers: { "content-type": "application/json" },
+    cache: "no-store",
+    ...init,
+  });
+  let body: unknown = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+  if (!res.ok) {
+    const msg = (body as { error?: string }).error || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return body as T;
+}
+
+export const assetUrl = (id: string) => `${API}/asset?id=${encodeURIComponent(id)}`;
+export const refUrl = (file: string) => `${API}/refs/${file.replace(/^\/+/, "")}`;
+
+export const fmtBytes = (n: number) =>
+  n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)}MB` : `${(n / 1024).toFixed(1)}KB`;
+
+export const codeOf = (i: number) => `MF-${String(i + 1).padStart(3, "0")}`;
+
+export const isImageEntry = (e: { media: string; mime: string }) =>
+  e.media === "image" && String(e.mime || "").startsWith("image/");
+
+export const groupOf = (e: { kind: string }) =>
+  e.kind === "text" ? "text" : e.kind === "canvas" ? "canvas" : e.kind === "snapshot" ? "snapshot" : "image";

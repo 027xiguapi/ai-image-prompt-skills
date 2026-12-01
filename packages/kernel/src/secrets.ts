@@ -40,10 +40,10 @@ export function resolveSecret(ref?: string, opts: { fileBase?: string; env?: Rec
     const body = ref.replace(/^(file|keychain):/, "");
     const [rawPath, key] = body.split("#");
     const path = resolve(opts.fileBase ?? process.cwd(), rawPath);
-    if (!existsSync(path)) return { source: "file", ref: `file:${rawPath}#${key ?? ""}`, error: `密钥文件不存在: ${path}` };
+    if (!existsSync(/* turbopackIgnore: true */ path)) return { source: "file", ref: `file:${rawPath}#${key ?? ""}`, error: `密钥文件不存在: ${path}` };
     let parsed: Record<string, unknown>;
     try {
-      parsed = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+      parsed = JSON.parse(readFileSync(/* turbopackIgnore: true */ path, "utf8")) as Record<string, unknown>;
     } catch {
       return { source: "file", ref: `file:${rawPath}#${key ?? ""}`, error: `密钥文件不是合法 JSON: ${path}` };
     }

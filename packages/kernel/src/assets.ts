@@ -136,7 +136,8 @@ export class AssetStore {
     if (filter.kind) items = items.filter((e) => e.kind === filter.kind);
     if (filter.actionId) items = items.filter((e) => e.actionId === filter.actionId);
     if (filter.parentId) items = items.filter((e) => e.parentId === filter.parentId);
-    if (filter.tag) items = items.filter((e) => (e.tags ?? []).includes(filter.tag));
+    const tag = filter.tag;
+    if (tag) items = items.filter((e) => (e.tags ?? []).includes(tag));
     items = [...items].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     return typeof filter.limit === "number" ? items.slice(0, filter.limit) : items;
   }
@@ -161,8 +162,8 @@ export class AssetStore {
     }
 
     const media = opts.media ?? mediaOfMime(mime, "image");
-    const rel = join(sha.slice(0, 2), sha.slice(2, 4), `${sha.slice(0, 16)}.${extOf(mime)}`);
-    const absolute = join(this.dir, rel);
+    const rel = join(/* turbopackIgnore: true */ sha.slice(0, 2), sha.slice(2, 4), `${sha.slice(0, 16)}.${extOf(mime)}`);
+    const absolute = join(/* turbopackIgnore: true */ this.dir, rel);
     await mkdir(dirname(absolute), { recursive: true });
     await writeFile(absolute, buffer);
 

@@ -14,9 +14,10 @@
  */
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { isAbsolute, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import type { Sharp } from "sharp";
 import type { Domain, ModelPayload, EditOp, Issue } from "@mediaforge/kernel";
 import { ExecutorError, validateOp } from "@mediaforge/kernel";
 import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@mediaforge/kernel";
@@ -50,19 +51,19 @@ function mimeOf(format: string): string {
 }
 
 async function loadSource(payload: ModelPayload): Promise<{ buffer: Buffer; origin: string }> {
-  const ref = payload.assets.referenceImage ?? (payload.params.input as string | undefined) ?? (payload.params.image as string | undefined);
+  const ref = payload.assets?.referenceImage ?? (payload.params.input as string | undefined) ?? (payload.params.image as string | undefined);
   if (!ref) throw new ExecutorError("NO_ASSET", "缺少源图：用 --ref 给本地路径或 http(s) URL");
   if (/^https?:\/\//i.test(ref)) {
     const response = await fetch(ref);
     if (!response.ok) throw new ExecutorError("HTTP_STATUS", `下载源图失败: ${response.status}`);
     return { buffer: Buffer.from(await response.arrayBuffer()), origin: ref };
   }
-  const path = isAbsolute(ref) ? ref : resolve(process.cwd(), ref);
+  const path = isAbsolute(ref) ? ref : resolve(/* turbopackIgnore: true */ process.cwd(), ref);
   if (!existsSync(path)) throw new ExecutorError("NO_ASSET", `源图不存在: ${path}`);
   return { buffer: await readFile(path), origin: path };
 }
 
-function serialize(format: string, pipeline: sharp.Sharp, quality: number): sharp.Sharp {
+function serialize(format: string, pipeline: Sharp, quality: number): Sharp {
   switch (format) {
     case "jpeg":
       return pipeline.jpeg({ quality, mozjpeg: true });
@@ -77,9 +78,9 @@ function serialize(format: string, pipeline: sharp.Sharp, quality: number): shar
 }
 
 /** 按目标尺寸做等比缩放；fit=cover 时裁切填满，inside 时整体缩进 */
-function fitOption(value: unknown): keyof sharp.FitEnum {
+function fitOption(value: unknown): "inside" | "contain" | "fill" | "outside" | "cover" {
   return value === "inside" || value === "contain" || value === "fill" || value === "outside" || value === "cover"
-    ? (value as keyof sharp.FitEnum)
+    ? value
     : "cover";
 }
 
@@ -167,7 +168,8 @@ async function removeUniformBackground(
 /** 优先用 ML 抠图（若宿主自己装了），否则回落到纯色背景泛洪 */
 async function cutout(input: Buffer, tolerance: number): Promise<{ buffer: Buffer; method: string; removedRatio?: number }> {
   try {
-    const mod = (await import("@imgly/background-removal-node" as string)) as {
+    // 可选依赖：没装就退回泛洪抠图；webpackIgnore 让打包器别去解析它
+    const mod = (await import(/* webpackIgnore: true */ "@imgly/background-removal-node" as string)) as {
       removeBackground?: (input: Uint8Array | Blob) => Promise<Blob>;
     };
     if (typeof mod.removeBackground === "function") {
@@ -255,8 +257,8 @@ async function runOcr(
   if (!createWorker) throw new ExecutorError("BAD_CONFIG", "tesseract.js 版本不匹配，缺少 createWorker");
 
   // 优先用仓库自带的语言包（vendor/tessdata/*.traineddata.gz），没有才让 tesseract 联网下载。
-  // 注意要转成本地路径字符串：file:// URL 在 tesseract 的 node 适配器里不稳。
-  const bundled = fileURLToPath(new URL("../../../vendor/tessdata/", import.meta.url));
+  // 用 path 拼接而不是 new URL()：new URL 会被打包器当成静态资源去解析。
+  const bundled = join(dirname(fileURLToPath(import.meta.url)), "../../../vendor/tessdata/");
   const langPath = existsSync(bundled) ? bundled : undefined;
 
   const worker = await createWorker(lang, 1, {
