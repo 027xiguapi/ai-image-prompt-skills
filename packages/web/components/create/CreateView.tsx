@@ -24,6 +24,36 @@ type GenResult = {
   error?: { code?: string; message?: string };
 };
 
+type AgentStyle = { id: string; name?: string; zh?: string; en?: string };
+type AgentColor = { id: string; zh?: string; name?: string; en?: string; promptZh?: string; promptEn?: string };
+type AgentResult = {
+  ok?: boolean;
+  brief?: string;
+  mode?: string;
+  catTitle?: string;
+  template?: TplItem;
+  style?: AgentStyle;
+  colors?: AgentColor[];
+  reasons?: string[];
+  promptZh?: string;
+  promptEn?: string;
+  error?: string;
+};
+
+const AGENT_MODES: [string, string, string][] = [
+  ["pure", "纯图", "画面不出现文字，适合插画配图"],
+  ["text", "图文", "文字进画面，适合金句/社媒图"],
+  ["poster", "海报", "先造隐喻再出图，主标题明显"],
+];
+
+const AGENT_SAMPLES = [
+  "猫咪在窗台晒太阳的治愈插画，秋天午后",
+  "二十四节气·秋分的国风海报",
+  "新手手冲咖啡步骤信息图",
+  "复古港风奶茶产品海报",
+  "像素风独立游戏封面，夜景霓虹",
+];
+
 const TOKEN_RE = /\{([^{}]+)\}/g;
 
 export function CreateView() {
@@ -49,6 +79,11 @@ export function CreateView() {
   const [result, setResult] = useState<GenResult | null>(null);
   const [history, setHistory] = useState<GalleryEntry[]>([]);
   const [lb, setLb] = useState<string | null>(null);
+  const [brief, setBrief] = useState("");
+  const [agentMode, setAgentMode] = useState("pure");
+  const [agentBusy, setAgentBusy] = useState(false);
+  const [agent, setAgent] = useState<AgentResult | null>(null);
+  const [agentLang, setAgentLang] = useState<"zh" | "en">("zh");
 
   useEffect(() => {
     let alive = true;
@@ -170,6 +205,39 @@ export function CreateView() {
     }
   }
 
+  async function recommend() {
+    const text = brief.trim();
+    if (!text) {
+      toast("先用一句话写清想画什么", true);
+      return;
+    }
+    setAgentBusy(true);
+    try {
+      const res = await api<AgentResult>("/agent/recommend", {
+        method: "POST",
+        body: JSON.stringify({ brief: text, mode: agentMode }),
+      });
+      if (!res.ok) {
+        toast(res.error || "智能体没给出方案", true);
+        return;
+      }
+      setAgent(res);
+      setAgentLang("zh");
+    } catch (e) {
+      toast((e as Error).message, true);
+    } finally {
+      setAgentBusy(false);
+    }
+  }
+
+  function applyAgent() {
+    if (!agent?.template) return;
+    selectTemplate(agent.template);
+    if (agent.style?.id) setStyleId(agent.style.id);
+    if (agent.promptZh) setPrompt(agent.promptZh);
+    toast("已套用智能体方案，可直接生成或继续改");
+  }
+
   const specs = catalog?.specs || [];
   const styles = catalog?.styles || [];
   const need = tokens.filter((t) => !values[t]?.trim());
@@ -191,6 +259,115 @@ export function CreateView() {
           <span className="chip">
             {selected.code} · {selected.aspect} · {selected.actionId}
           </span>
+        )}
+      </div>
+
+      <div className="panel agent">
+        <div className="agent-head">
+          <h3>智能体 · 说一句需求，自动配版式 / 画风 / 主题色</h3>
+          <span className="hint">按 handraw-style 的「智能推荐 + 补齐」思路，不用先翻编号</span>
+        </div>
+        <div className="agent-input">
+          <textarea
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            rows={2}
+            placeholder="例：猫咪在窗台晒太阳的治愈插画，秋天午后；或「二十四节气·秋分的国风海报」"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void recommend();
+            }}
+          />
+          <div className="agent-controls">
+            <div className="seg">
+              {AGENT_MODES.map(([k, label, tip]) => (
+                <button key={k} className={`segbtn${agentMode === k ? " on" : ""}`} title={tip} onClick={() => setAgentMode(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button className="primary" onClick={() => void recommend()} disabled={agentBusy}>
+              {agentBusy ? "分析中…" : "推荐组合"}
+            </button>
+            <span className="hint">⌘/Ctrl + Enter 发送</span>
+          </div>
+        </div>
+        <div className="agent-samples">
+          {AGENT_SAMPLES.map((s) => (
+            <button key={s} className="chipbtn" onClick={() => setBrief(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+
+        {agent && (
+          <div className="agent-result">
+            <div className="agent-main">
+              {agent.template && (
+                <button
+                  className="agent-thumb"
+                  onClick={() => {
+                    const cover = (agent.template!.thumbs && agent.template!.thumbs[0]) || (agent.template!.image ? refUrl(agent.template!.image) : "");
+                    if (cover) setLb(cover);
+                  }}
+                >
+                  {(() => {
+                    const cover = (agent.template!.thumbs && agent.template!.thumbs[0]) || (agent.template!.image ? refUrl(agent.template!.image) : "");
+                    return cover ? <img src={cover} alt="" /> : <span className="fph">无图</span>;
+                  })()}
+                </button>
+              )}
+              <div className="agent-picks">
+                <div className="tagrow">
+                  {agent.template && (
+                    <span className="chip on">
+                      版式 {agent.template.code} · {agent.template.title}
+                    </span>
+                  )}
+                  {agent.style && (
+                    <span className="chip">
+                      画风 {agent.style.id} · {agent.style.name}
+                    </span>
+                  )}
+                  {agent.colors?.map((c, i) => (
+                    <span key={c.id} className="chip">
+                      {i === 0 ? "主色" : "点缀"} {c.id} · {c.zh}
+                    </span>
+                  ))}
+                </div>
+                <ul className="agent-reasons">
+                  {(agent.reasons || []).map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="agent-prompt">
+              <div className="agent-tabs">
+                <button className={`segbtn${agentLang === "zh" ? " on" : ""}`} onClick={() => setAgentLang("zh")}>
+                  中文提示词
+                </button>
+                <button className={`segbtn${agentLang === "en" ? " on" : ""}`} onClick={() => setAgentLang("en")}>
+                  English
+                </button>
+                <span className="spacer" />
+                <button
+                  className="ghost"
+                  onClick={() => {
+                    const text = `【中文】\n${agent.promptZh || ""}\n\n【English】\n${agent.promptEn || ""}`;
+                    void navigator.clipboard?.writeText(text);
+                    toast("中英双语提示词已复制");
+                  }}
+                >
+                  复制双语
+                </button>
+                <button className="primary" onClick={applyAgent}>
+                  套用这套方案
+                </button>
+              </div>
+              <pre>{agentLang === "zh" ? agent.promptZh : agent.promptEn}</pre>
+            </div>
+          </div>
         )}
       </div>
 

@@ -415,6 +415,203 @@ async function buildLibrary(url: URL): Promise<Response> {
   }
 }
 
+/** 智能体推荐：把一句自然语言需求落成「版式 + 画风 + 主题色 + 中英双语提示词」 */
+type StyleItem = { id: string; name?: string; zh?: string; en?: string; family?: string; tags?: string[] };
+type ColorItem = { id: string; name?: string; zh?: string; en?: string; promptZh?: string; promptEn?: string; family?: string; tags?: string[] };
+
+let artCache: { styles: StyleItem[]; colors: ColorItem[] } | null = null;
+
+async function loadArtCatalog(): Promise<{ styles: StyleItem[]; colors: ColorItem[] }> {
+  if (artCache) return artCache;
+  const stylesDir = join(REPO_ROOT, "packages", "domain-image", "catalog", "styles");
+  const colorsDir = join(REPO_ROOT, "packages", "domain-image", "catalog", "colors");
+  const readAll = async <T,>(dir: string): Promise<T[]> => {
+    try {
+      const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+      const out: T[] = [];
+      for (const f of files) out.push(JSON.parse(await readFile(join(dir, f), "utf8")) as T);
+      return out;
+    } catch {
+      return [];
+    }
+  };
+  const [styles, colors] = await Promise.all([readAll<StyleItem>(stylesDir), readAll<ColorItem>(colorsDir)]);
+  artCache = { styles, colors };
+  return artCache;
+}
+
+const STYLE_HINTS: Array<[RegExp, string[]]> = [
+  [/治愈|温暖|松弛|绘本|儿童|童话|故事|猫咪|狗|动物|宠物/, ["S-012", "S-002"]],
+  [/国风|水墨|书法|节气|东方|古风|山水|留白/, ["S-003"]],
+  [/动漫|二次元|头像|角色|番剧|少女|日系/, ["S-004"]],
+  [/水彩|清新|淡彩|温柔|植物|春天|自然/, ["S-013", "S-002"]],
+  [/扁平|图标|logo|LOGO|UI|界面|品牌|商业|Banner/i, ["S-006", "S-009"]],
+  [/3D|手办|盲盒|IP|立体|建模|黏土/, ["S-007"]],
+  [/复古|印刷|杂志|报纸|怀旧|港风|Riso/i, ["S-008"]],
+  [/极简|线描|简约|黑白|性冷淡/, ["S-009"]],
+  [/像素|游戏|8bit|电子/, ["S-010"]],
+  [/摄影|写实|照片|真实|胶片|电影感/, ["S-011"]],
+  [/油画|厚涂|艺术|古典|表现主义/, ["S-005"]],
+];
+const TEMPLATE_HINTS: Array<[RegExp, string[]]> = [
+  [/海报|节气|节日|主视觉|宣发|封面|banner|Banner/, ["magazine", "knowledge"]],
+  [/信息图|流程图|步骤|清单|攻略|指南|时间轴|科普|知识/, ["knowledge", "magazine"]],
+  [/漫画|分镜|条漫|剧情|四格|故事板/, ["comic", "illustration"]],
+  [/产品|电商|详情页|带货|商品|包装/, ["product"]],
+  [/表情|贴纸|表情包|meme|梗图/i, ["sticker"]],
+  [/头像|角色|人设|IP|盲盒|手办/, ["figurine", "illustration"]],
+  [/手绘|插画|涂鸦|治愈|简笔/, ["handdrawn", "illustration"]],
+  [/摄影|照片|写实/, ["photo"]],
+];
+const COLOR_HINTS: Array<[RegExp, string[]]> = [
+  [/科技|未来|数码|AI|赛博|电子|数据/, ["C-01", "C-04", "C-35"]],
+  [/国风|水墨|传统|节气|东方|古风/, ["C-15", "C-29", "C-30"]],
+  [/复古|怀旧|胶片|老照片|港风/, ["C-17", "C-28", "C-33"]],
+  [/清新|春|植物|自然|森系/, ["C-09", "C-07", "C-13"]],
+  [/夜|深|神秘|宇宙|星空/, ["C-03", "C-05", "C-24"]],
+  [/节日|新年|喜庆|红火|开业/, ["C-16", "C-15", "C-25"]],
+  [/少女|甜|浪漫|婚礼|恋爱/, ["C-21", "C-23", "C-19"]],
+  [/高级|极简|性冷淡|黑白|克制/, ["C-32", "C-30", "C-31"]],
+  [/海|水|天空|蓝/, ["C-08", "C-06", "C-01"]],
+  [/治愈|温暖|秋|奶茶|咖啡|午后|晒太阳|居家/, ["C-26", "C-34", "C-21"]],
+];
+
+async function recommendAgent(request: Request): Promise<Response> {
+  const body = (await readJson(request)) as {
+    brief?: string;
+    mode?: "pure" | "text" | "poster";
+    templateCode?: string;
+    styleId?: string;
+    colorId?: string;
+  };
+  const brief = String(body.brief ?? "").trim();
+  if (!brief) return json(422, { ok: false, error: "先写一句想画什么" });
+  const mode = body.mode === "text" || body.mode === "poster" ? body.mode : "pure";
+
+  const tpls = await loadTemplateData();
+  const { styles, colors } = await loadArtCatalog();
+  const grams = (s: string): Set<string> => {
+    const t = String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+    const set = new Set<string>();
+    for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+    return set;
+  };
+  const qGrams = grams(brief);
+  const overlap = (text: string): number => {
+    const g = grams(text);
+    let hit = 0;
+    for (const w of qGrams) if (g.has(w)) hit++;
+    return hit;
+  };
+  const matched = (text: string): string[] => {
+    const g = grams(text);
+    return [...qGrams].filter((w) => g.has(w));
+  };
+
+  // 1. 模板：先按意图归大类，再在该类里按关键词打分
+  let tpl = body.templateCode ? tpls.items.find((t) => t.code === body.templateCode) : undefined;
+  let category = tpl?.category ?? "";
+  if (!tpl) {
+    for (const [re, cats] of TEMPLATE_HINTS) {
+      if (re.test(brief)) {
+        category = cats.find((c) => tpls.items.some((t) => t.category === c)) ?? "";
+        if (category) break;
+      }
+    }
+    if (!category) category = "handdrawn";
+    // 同分时优先意图大类，但关键词命中更多的模板可以跨类胜出（避免大类里随便取第一条）
+    tpl = tpls.items
+      .map((t) => ({ t, s: overlap(`${t.title} ${t.desc ?? ""} ${(t.keywords ?? []).join(" ")} ${t.template ?? ""}`) * 10 + (t.category === category ? 60 : 0) }))
+      .sort((a, b) => b.s - a.s || a.t.code.localeCompare(b.t.code, "en"))[0]?.t;
+  }
+  if (!tpl) return json(404, { ok: false, error: "模板库为空" });
+  const catTitle = tpls.categories.find((c) => c.id === tpl.category)?.title ?? tpl.category;
+
+  // 2. 画风：指定优先，其次意图映射，最后按标签重叠
+  let style = body.styleId ? styles.find((s) => s.id === body.styleId) : undefined;
+  let styleWhy = "按你指定的风格";
+  if (!style) {
+    for (const [re, ids] of STYLE_HINTS) {
+      if (!re.test(brief)) continue;
+      const hit = ids.find((id) => styles.some((s) => s.id === id));
+      if (hit) {
+        style = styles.find((s) => s.id === hit);
+        const word = re.exec(brief)?.[0] ?? "这类";
+        styleWhy = `需求里有「${word}」倾向，匹配 ${style?.name ?? hit}`;
+        break;
+      }
+    }
+  }
+  if (!style) {
+    style = styles
+      .map((s) => ({ s, v: overlap(`${s.name ?? ""} ${s.zh ?? ""} ${s.en ?? ""} ${(s.tags ?? []).join(" ")}`) }))
+      .sort((a, b) => b.v - a.v)[0]?.s;
+    styleWhy = style ? "按标签相似度取最接近的画风" : "";
+  }
+
+  // 3. 主题色：主色 + 点缀色，取暖色/邻近色里的一深一浅
+  const colorHint = COLOR_HINTS.find(([re]) => re.test(brief));
+  const colorIds = colorHint?.[1] ?? ["C-26", "C-34", "C-15"];
+  const primary = body.colorId ? colors.find((c) => c.id === body.colorId) : colors.find((c) => c.id === colorIds[0]);
+  const accent = colors.find((c) => c.id === colorIds[1] && c.id !== primary?.id) ?? colors.find((c) => c.id !== primary?.id);
+  const colorWord = colorHint ? (colorHint[0].exec(brief)?.[0] ?? "温和") : "";
+  const colorWhy = body.colorId
+    ? "按你指定的主题色"
+    : colorWord
+      ? `需求里有「${colorWord}」，主色 ${primary?.zh ?? "暖橙"}，点缀 ${accent?.zh ?? "奶油白"}`
+      : `按通用暖色打底，主色 ${primary?.zh ?? "暖橙"}，点缀 ${accent?.zh ?? "奶油白"}`;
+
+  const fillTokens = (text: string) => text.replace(/\{([^{}]+)\}/g, () => brief);
+  const bodyZh = fillTokens(tpl.template ?? tpl.title ?? "");
+  const modeZh =
+    mode === "text"
+      ? `图文模式：保留主题原文「${brief}」，让文字参与构图，图文一体。`
+      : mode === "poster"
+        ? `海报模式：先设计画面隐喻再出图，主标题明显，小字少或不要。主题：${brief}。`
+        : `纯图模式：画面不出现任何文字，由「${brief}」决定内容。`;
+  const promptZh = [bodyZh, `画风：${style?.zh ?? ""}${style?.name ? `（${style.name}）` : ""}`, primary?.promptZh ?? "", accent ? `点缀色：${accent.zh}。` : "", modeZh, `画幅：${tpl.aspect || "按模板"}。`]
+    .filter(Boolean)
+    .join("\n");
+  const modeEn =
+    mode === "text"
+      ? "Typography mode: keep the theme text in the composition, text and image as one."
+      : mode === "poster"
+        ? "Poster mode: design a visual metaphor first, strong headline, minimal secondary text."
+        : "Pure image mode: no text in the image.";
+  const promptEn = [
+    style?.en ? `${style.en}.` : "",
+    primary?.promptEn ?? "",
+    accent ? `Accent color: ${accent.en || accent.zh}.` : "",
+    `Subject: ${brief}.`,
+    modeEn,
+    `Aspect ratio: ${tpl.aspect || "template default"}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const reasons = [
+    `版式 ${tpl.code} · ${tpl.title}：归到「${catTitle}」，${matched(`${tpl.title} ${(tpl.keywords ?? []).join(" ")}`).slice(0, 3).join("、") ? `命中「${matched(`${tpl.title} ${(tpl.keywords ?? []).join(" ")}`).slice(0, 3).join("、")}」` : "按大类取靠前模板"}。`,
+    style ? `画风 ${style.id} · ${style.name}：${styleWhy}，${style.zh ?? ""}` : "",
+    primary ? `主题色 ${primary.id} · ${primary.zh}：${colorWhy}` : "",
+    mode === "text" ? "图文模式：文字会进画面，适合金句、海报、社媒配图。" : mode === "poster" ? "海报模式：只给结构化字段，剩下交给生图模型。" : "纯图模式：文字不出现，适合插画、配图。",
+  ].filter(Boolean);
+
+  return json(200, {
+    ok: true,
+    brief,
+    mode,
+    category,
+    catTitle,
+    template: tpl,
+    style,
+    colors: [primary, accent].filter(Boolean),
+    reasons,
+    promptZh,
+    promptEn,
+  });
+}
+
+
 export async function handleApi(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
@@ -453,6 +650,8 @@ export async function handleApi(request: Request): Promise<Response> {
         gw.search(q, { domain: (url.searchParams.get("domain") as Domain | null) ?? undefined, limit: Number(url.searchParams.get("limit") ?? 3) }),
       );
     }
+
+    if (method === "POST" && pathname === "/agent/recommend") return recommendAgent(request);
 
     if (method === "POST" && pathname === "/compose") {
       const result = gw.compose(toSelection(await readJson(request)));

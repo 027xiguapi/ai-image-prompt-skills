@@ -352,3 +352,36 @@ button.primary.big { padding: 10px 22px; font-size: 14.5px; border-radius: 9px; 
   .hero { flex-direction: column; align-items: flex-start; }
   .tabs { overflow-x: auto; max-width: 100%; }
 }
+
+/* 智能体面板（创作台） */
+.agent { margin-bottom: 16px; }
+.agent-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.agent-head h3 { margin: 0; }
+.agent-input { margin-top: 10px; }
+.agent-input textarea {
+  width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff;
+  padding: 9px 11px; font-family: inherit; font-size: 14px; line-height: 1.6; resize: vertical;
+}
+.agent-input textarea:focus { outline: none; border-color: var(--accent); }
+.agent-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.seg .segbtn { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; font-family: var(--mono); font-size: 12px; }
+.seg .segbtn.on { background: var(--accent); color: #fff; }
+.seg .segbtn.on:hover { color: #fff; }
+.agent-samples { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.agent-result { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 12px; }
+.agent-main { display: flex; gap: 12px; align-items: flex-start; }
+.agent-thumb {
+  width: 132px; flex: none; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 10px;
+  overflow: hidden; background: #fff; padding: 0; cursor: zoom-in;
+}
+.agent-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.agent-picks { min-width: 0; }
+.agent-reasons { margin: 8px 0 0; padding-left: 18px; color: #7d6a58; font-size: 13px; line-height: 1.75; }
+.agent-tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.agent-tabs .segbtn { border: 1px solid var(--line-strong); background: #fff; border-radius: 8px; padding: 5px 11px; font-family: var(--mono); font-size: 12px; }
+.agent-tabs .segbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.agent-prompt pre {
+  margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; background: #fff;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font-family: inherit; font-size: 13px; line-height: 1.7; color: var(--ink); max-height: 320px; overflow: auto;
+}
