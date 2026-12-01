@@ -32,7 +32,10 @@ export function CreateView() {
   const { toast, toastView } = useToast();
   const tplCode = params.get("tpl");
 
-  const [tpls, setTpls] = useState<TplsDoc | null>(null);
+  const [list, setList] = useState<TplItem[]>([]);
+  const [selected, setSelected] = useState<TplItem | null>(null);
+  const [ready, setReady] = useState(false);
+  const [loadingList, setLoadingList] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [pick, setPick] = useState("");
@@ -51,17 +54,22 @@ export function CreateView() {
     let alive = true;
     (async () => {
       try {
-        const [t, c, p] = await Promise.all([
-          api<TplsDoc>("/templates"),
+        const [l, c, p] = await Promise.all([
+          api<TplsDoc>("/templates?limit=60"),
           api<Catalog>("/catalog?domain=image"),
           api<{ providers: Provider[] }>("/capabilities"),
         ]);
         if (!alive) return;
-        setTpls(t);
+        setList(l.items);
         setCatalog(c);
         setProviders(p.providers || []);
-        const first = t.items.find((x) => x.code === tplCode) || t.items[0];
-        if (first) selectTemplate(first, t);
+        // 地址栏里的模板可能不在首页 60 条里，按编号精确查一次
+        let first: TplItem | undefined = tplCode
+          ? (await api<TplsDoc>(`/templates?q=${encodeURIComponent(tplCode)}&limit=5`)).items.find((x) => x.code === tplCode)
+          : undefined;
+        if (!first) first = l.items[0];
+        if (first) selectTemplate(first);
+        setReady(true);
       } catch (e) {
         if (alive) toast(`创作台加载失败：${(e as Error).message}`, true);
       }
@@ -70,6 +78,24 @@ export function CreateView() {
       alive = false;
     };
   }, [tplCode, toast]);
+
+  // 模板选择器：服务端搜索，只在输入变化时拉 60 条
+  useEffect(() => {
+    if (!ready) return;
+    const q = pick.trim();
+    const timer = setTimeout(async () => {
+      setLoadingList(true);
+      try {
+        const d = await api<TplsDoc>(`/templates?limit=60${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+        setList(d.items);
+      } catch (e) {
+        toast(`模板搜索失败：${(e as Error).message}`, true);
+      } finally {
+        setLoadingList(false);
+      }
+    }, q ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [pick, ready, toast]);
 
   const refreshHistory = useMemo(
     () => async () => {
@@ -87,11 +113,6 @@ export function CreateView() {
     void refreshHistory();
   }, [refreshHistory]);
 
-  const selected = useMemo<TplItem | null>(() => {
-    if (!tpls) return null;
-    return tpls.items.find((x) => x.code === code) || null;
-  }, [tpls, code]);
-
   const tokens = useMemo(() => {
     if (!selected) return [];
     return [...new Set(Array.from(selected.template.matchAll(TOKEN_RE)).map((m) => m[1]))];
@@ -102,22 +123,15 @@ export function CreateView() {
     return selected.template.replace(TOKEN_RE, (_, name: string) => values[name]?.trim() || `{${name}}`);
   }, [selected, values]);
 
-  function selectTemplate(t: TplItem, doc?: TplsDoc | null) {
-    const docNow = doc ?? tpls;
+  function selectTemplate(t: TplItem) {
+    setSelected(t);
     setCode(t.code);
     setValues({});
-    setSpecId(t.specId || docNow?.items[0]?.specId || "");
+    setSpecId(t.specId || "");
     setPrompt(t.template);
     setResult(null);
     router.replace(`/create?tpl=${encodeURIComponent(t.code)}`, { scroll: false });
   }
-
-  const list = useMemo(() => {
-    if (!tpls) return [];
-    const q = pick.trim().toLowerCase();
-    if (!q) return tpls.items.slice(0, 60);
-    return tpls.items.filter((t) => `${t.code} ${t.title} ${t.desc} ${(t.keywords || []).join(" ")}`.toLowerCase().includes(q)).slice(0, 60);
-  }, [tpls, pick]);
 
   const targets = useMemo(() => {
     const set = new Set<string>();
@@ -204,7 +218,8 @@ export function CreateView() {
                   </span>
                 </button>
               ))}
-              {!list.length && <div className="hint">没有匹配的模板。</div>}
+              {loadingList && <div className="hint">搜索中…</div>}
+              {!loadingList && !list.length && <div className="hint">没有匹配的模板。</div>}
             </div>
           </div>
 
