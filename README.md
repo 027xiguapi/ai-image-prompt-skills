@@ -138,6 +138,24 @@ node scripts/verify-library-skill.mjs      # 14 项自检：计数 / 编号唯�
 
 pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
 
+## 从 GitHub 构建可安装包
+
+仓库遵循 handraw-style 的约定：**源码进 git，产物不进**（`dist/` 被 .gitignore）。clone 后两条命令重建全部产物：
+
+```bash
+git clone https://github.com/027xiguapi/mediaforge.git && cd mediaforge
+pnpm install
+pnpm audit:release      # 发布前审计：本机路径 / 私钥 / token / 视频混入（退出码 2 = 有问题）
+pnpm build:all          # 一键构建：三域 skill + MCP bundle + library + workflows + 3 个 verify
+pnpm build:workbuddy    # 打 WorkBuddy 轻量包：dist/mediaforge-workbuddy-v0.4.0.zip（约 63 MB）
+```
+
+`build:workbuddy` 产出的 zip 含 12 个 SKILL.md、自包含 MCP bundle、配置模板与安装说明，**不含源码与 node_modules**。把 zip 发给 WorkBuddy 说「帮我把这个 skill 包装到 WorkBuddy」即可自动安装；手动步骤见包内 README 与 [`docs/01-接入指南.md`](docs/01-接入指南.md) §3.5。
+
+也可以让 Agent 直接读仓库安装：把本仓库地址发给它，让它跑 `pnpm build:all` 后把 `dist/skill-*` 复制到 `~/.workbuddy/skills/`、把 `.mcp.json.example` 写到 `~/.workbuddy/mcp.json`。
+
+> 前提：Node ≥ 22.18。MCP 的本地图像动作（压缩 / 放大 / OCR）另需 `npm i sharp tesseract.js`；其余工具与编排不依赖。
+
 # MCP（stdio）：所有支持 MCP 的客户端都用这一个入口
 node packages/adapter-mcp/bin/mediaforge-mcp.mjs --help    # 打印可复制的 command / args / env
 node packages/adapter-mcp/bin/mediaforge-mcp.mjs           # 直接起服务（stdout 只有 JSON-RPC）

@@ -32,7 +32,10 @@
     "demo:audio": "node packages/gateway/test/demo.ts audio",
     "web:dev": "pnpm --filter @mediaforge/web dev",
     "web:build": "pnpm --filter @mediaforge/web build",
-    "web:start": "pnpm --filter @mediaforge/web start"
+    "web:start": "pnpm --filter @mediaforge/web start",
+    "build:all": "node scripts/build-all.mjs",
+    "build:workbuddy": "node scripts/build-workbuddy-release.mjs",
+    "audit:release": "node scripts/audit-release.mjs"
   },
   "engines": {
     "node": ">=22.18"

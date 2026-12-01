@@ -12,7 +12,7 @@
  *   node scripts/sync-handraw-layouts.mjs --fetch          # 本地没有时尝试从 raw.githubusercontent 拉
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -133,7 +133,7 @@ for (const e of unique) {
 const out = {
   version: "1.0",
   source: SOURCE_URL,
-  sourceFile: srcPath,
+  sourceFile: relative(repoRoot, srcPath).split(sep).join("/"),
   parsedAt: new Date().toISOString(),
   count: unique.length,
   missingFromManifest: missing,
