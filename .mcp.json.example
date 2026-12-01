@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mediaforge": {
+      "command": "node",
+      "args": ["<仓库根绝对路径>/packages/adapter-mcp/bin/mediaforge-mcp.mjs"],
+      "env": {
+        "MEDIAFORGE_STUDIO_DIR": "<仓库根绝对路径>/studio"
+      }
+    }
+  }
+}

@@ -291,7 +291,7 @@ async function main(argv: string[]): Promise<void> {
     }
 
     default:
-      print(`命令：domains | validate | list | build | run | search | export`);
+      print(`命令：domains | validate | list | build | run | search | studio | gallery | plan | export`);
       print('示例：run "VB-02 | 镜头慢慢推近" --first ./frame.png --out out');
       process.exitCode = command ? 1 : 0;
   }
