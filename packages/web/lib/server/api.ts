@@ -156,8 +156,8 @@ function catalogOf(domain: Domain) {
   };
 }
 
-/** 模板库：按分类分桶，用标题二元字重叠挑最贴近的案例缩略图 */
-async function buildTemplates(): Promise<Response> {
+/** 模板库：按分类分桶，用标题二元字重叠挑最贴近的案例缩略图；支持 q / category / limit / offset */
+async function buildTemplates(url: URL): Promise<Response> {
   try {
     const dir = join(REFS_DIR, "templates");
     const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
@@ -218,11 +218,31 @@ async function buildTemplates(): Promise<Response> {
     (items as Array<{ code: string; category: string }>).sort(
       (a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.code.localeCompare(b.code, "en"),
     );
+
+    type TItem = { code: string; category: string; title?: string; desc?: string; template?: string; keywords?: string[] };
+    const qs = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+    const category = url.searchParams.get("category") ?? "";
+    const limit = Number(url.searchParams.get("limit") ?? 0);
+    const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
+
+    let list = items as TItem[];
+    if (category && category !== "all") list = list.filter((x) => x.category === category);
+    if (qs) {
+      list = list.filter((x) =>
+        `${x.code} ${x.title ?? ""} ${x.desc ?? ""} ${x.template ?? ""} ${(x.keywords ?? []).join(" ")}`.toLowerCase().includes(qs),
+      );
+    }
+    const total = list.length;
+    const page = limit > 0 ? list.slice(offset, offset + limit) : list;
+
     return json(200, {
       version: "0.5.0",
       note: "提示词模板改编自公开的 prompt 合集，品牌与工作室名已替换为风格描述；使用前请自行核对与调整。",
       categories,
-      items,
+      items: page,
+      total,
+      offset,
+      limit: limit > 0 ? limit : total,
     });
   } catch {
     return json(404, { error: "模板库缺失：references/templates/*.json" });
@@ -430,16 +450,34 @@ export async function handleApi(request: Request): Promise<Response> {
     if (method === "GET" && pathname === "/cases") {
       try {
         const raw = await readFile(join(REFS_DIR, "cases", "index.json"), "utf8");
-        return new Response(raw, {
-          status: 200,
-          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", ...CORS },
-        });
+        const qs = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+        const category = url.searchParams.get("category") ?? "";
+        const limit = Number(url.searchParams.get("limit") ?? 0);
+        const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
+        if (!qs && (!category || category === "all") && !(limit > 0)) {
+          return new Response(raw, {
+            status: 200,
+            headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", ...CORS },
+          });
+        }
+        const idx = JSON.parse(raw) as { items?: Array<Record<string, unknown>>; [k: string]: unknown };
+        type CItem = { id?: string; title?: string; prompt?: string; category?: string; source?: string; author?: string; file?: string };
+        let items = (idx.items ?? []) as CItem[];
+        if (category && category !== "all") items = items.filter((x) => x.category === category);
+        if (qs) {
+          items = items.filter((x) =>
+            `${x.id ?? ""} ${x.title ?? ""} ${x.prompt ?? ""} ${x.category ?? ""} ${x.source ?? ""} ${x.author ?? ""}`.toLowerCase().includes(qs),
+          );
+        }
+        const total = items.length;
+        const page = limit > 0 ? items.slice(offset, offset + limit) : items;
+        return json(200, { ...idx, items: page, count: total, total, offset, limit: limit > 0 ? limit : total });
       } catch {
         return json(404, { error: "案例图库缺失：references/cases/index.json" });
       }
     }
 
-    if (method === "GET" && pathname === "/templates") return buildTemplates();
+    if (method === "GET" && pathname === "/templates") return buildTemplates(url);
 
     if (method === "GET" && pathname === "/references") {
       try {

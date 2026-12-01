@@ -87,6 +87,10 @@ export interface TplsDoc {
   note: string;
   categories: TplCategory[];
   items: TplItem[];
+  /** 过滤后的总数（服务端分页时使用） */
+  total?: number;
+  offset?: number;
+  limit?: number;
 }
 
 export interface CaseSource {
@@ -115,6 +119,10 @@ export interface CasesDoc {
   byCategory: Record<string, number>;
   sources: CaseSource[];
   items: CaseItem[];
+  /** 过滤后的总数（服务端分页时使用） */
+  total?: number;
+  offset?: number;
+  limit?: number;
 }
 
 export interface Provider {

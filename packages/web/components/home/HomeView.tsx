@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, assetUrl, codeOf, fmtBytes, refUrl } from "@/lib/api";
-import type { CasesDoc, GalleryDoc, GalleryEntry, LightboxItem, RefsDoc, TplItem, TplsDoc } from "@/lib/types";
+import type { CaseItem, CasesDoc, GalleryDoc, GalleryEntry, LightboxItem, RefsDoc, TplItem, TplsDoc } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
 import { useToast } from "@/components/Toast";
 
@@ -53,38 +53,36 @@ const ratioOf = (aspect: string) => {
 };
 
 const PAGE_STEP = 48;
+const MAX_STEP = 480;
+const LATEST_FETCH = 200;
 
 export function HomeView() {
   const router = useRouter();
   const { toast, toastView } = useToast();
-  const [tpls, setTpls] = useState<TplsDoc | null>(null);
-  const [cases, setCases] = useState<CasesDoc | null>(null);
+
+  // 服务端分页：只保留当前窗口的数据，不再一次性拉 2040 条
+  const [tpls, setTpls] = useState<{ items: TplItem[]; total: number }>({ items: [], total: 0 });
+  const [cases, setCases] = useState<{ items: CaseItem[]; total: number }>({ items: [], total: 0 });
   const [refs, setRefs] = useState<RefsDoc | null>(null);
   const [assets, setAssets] = useState<GalleryEntry[]>([]);
+
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("reco");
   const [cat, setCat] = useState("all");
   const [limit, setLimit] = useState(PAGE_STEP);
+  const [loading, setLoading] = useState(true);
   const [lb, setLb] = useState<{ items: LightboxItem[]; index: number } | null>(null);
 
+  // 版式清单只有 170 条，单独拉一次即可
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [t, c, r, g] = await Promise.all([
-          api<TplsDoc>("/templates"),
-          api<CasesDoc>("/cases"),
-          api<RefsDoc>("/references"),
-          api<GalleryDoc>("/gallery?limit=40"),
-        ]);
-        if (!alive) return;
-        setTpls(t);
-        setCases(c);
-        setRefs(r);
-        setAssets((g.entries || []).filter((e) => e.media === "image" && String(e.mime || "").startsWith("image/")));
+        const r = await api<RefsDoc>("/references");
+        if (alive) setRefs(r);
       } catch (e) {
-        if (alive) toast(`灵感库加载失败：${(e as Error).message}`, true);
+        if (alive) toast(`版式清单加载失败：${(e as Error).message}`, true);
       }
     })();
     return () => {
@@ -92,34 +90,71 @@ export function HomeView() {
     };
   }, [toast]);
 
-  const tplCards = useMemo<Card[]>(() => {
-    if (!tpls) return [];
-    return tpls.items.map((t) => ({
-      kind: "tpl",
-      key: `tpl-${t.code}`,
-      code: t.code,
-      title: t.title,
-      desc: t.desc,
-      img: (t.thumbs && t.thumbs[0]) || (t.image ? refUrl(t.image) : ""),
-      aspect: t.aspect,
-      meta: `${t.category === "case" ? "案例模板" : t.category} · ${t.aspect} · ${t.actionId}`,
-      tpl: t,
-    }));
-  }, [tpls]);
+  // 模板 / 案例按 q + category + limit 走服务端；版式与我的作品在本地分页
+  useEffect(() => {
+    if (kind === "ref" && !refs) return;
+    let alive = true;
+    setLoading(true);
+    (async () => {
+      const params = new URLSearchParams();
+      const q = query.trim();
+      if (q) params.set("q", q);
+      if (cat !== "all") params.set("category", cat);
+      params.set("limit", String(Math.min(limit, MAX_STEP)));
+      try {
+        if (kind === "tpl" || kind === "reco") {
+          const d = await api<TplsDoc>(`/templates?${params.toString()}`);
+          if (alive) setTpls({ items: d.items, total: d.total ?? d.items.length });
+        }
+        if (kind === "case" || kind === "reco") {
+          const d = await api<CasesDoc>(`/cases?${params.toString()}`);
+          if (alive) setCases({ items: d.items, total: d.total ?? d.count });
+        }
+        if (kind === "latest") {
+          const g = await api<GalleryDoc>(`/gallery?limit=${LATEST_FETCH}`);
+          if (alive) setAssets((g.entries || []).filter((e) => e.media === "image" && String(e.mime || "").startsWith("image/")));
+        }
+      } catch (e) {
+        if (alive) toast(`灵感库加载失败：${(e as Error).message}`, true);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [kind, cat, query, limit, refs, toast]);
 
-  const caseCards = useMemo<Card[]>(() => {
-    if (!cases) return [];
-    return cases.items.map((c) => ({
-      kind: "case",
-      key: `case-${c.id}-${c.source}`,
-      code: c.id,
-      title: c.title || c.id,
-      desc: c.prompt || "",
-      img: refUrl(c.file),
-      aspect: c.w && c.h ? `${c.w}:${c.h}` : "1:1",
-      meta: `${CASE_CAT[c.category] || c.category} · ${c.source}`,
-    }));
-  }, [cases]);
+  const tplCards = useMemo<Card[]>(
+    () =>
+      tpls.items.map((t) => ({
+        kind: "tpl",
+        key: `tpl-${t.code}`,
+        code: t.code,
+        title: t.title,
+        desc: t.desc,
+        img: (t.thumbs && t.thumbs[0]) || (t.image ? refUrl(t.image) : ""),
+        aspect: t.aspect,
+        meta: `${t.category === "case" ? "案例模板" : t.category} · ${t.aspect} · ${t.actionId}`,
+        tpl: t,
+      })),
+    [tpls.items],
+  );
+
+  const caseCards = useMemo<Card[]>(
+    () =>
+      cases.items.map((c) => ({
+        kind: "case",
+        key: `case-${c.id}-${c.source}`,
+        code: c.id,
+        title: c.title || c.id,
+        desc: c.prompt || "",
+        img: refUrl(c.file),
+        aspect: c.w && c.h ? `${c.w}:${c.h}` : "1:1",
+        meta: `${CASE_CAT[c.category] || c.category} · ${c.source}`,
+      })),
+    [cases.items],
+  );
 
   const refCards = useMemo<Card[]>(() => {
     if (!refs) return [];
@@ -151,38 +186,42 @@ export function HomeView() {
     [assets],
   );
 
-  const all = useMemo<Card[]>(() => {
+  const q = query.trim().toLowerCase();
+
+  /** 当前 tab 的完整列表（模板/案例已由服务端按 q+cat 过滤） */
+  const rows = useMemo<Card[]>(() => {
     if (kind === "tpl") return tplCards;
     if (kind === "case") return caseCards;
-    if (kind === "ref") return refCards;
-    if (kind === "latest") return assetCards;
+    if (kind === "ref") return q ? refCards.filter((c) => `${c.code} ${c.title} ${c.desc}`.toLowerCase().includes(q)) : refCards;
+    if (kind === "latest") {
+      const list = q ? assetCards.filter((c) => `${c.code} ${c.title} ${c.meta}`.toLowerCase().includes(q)) : assetCards;
+      return list.slice(0, limit);
+    }
     // 推荐：模板 + 案例交错，兼顾「能直接用的」和「好看的样张」
     const mix: Card[] = [];
-    for (let i = 0; i < 24; i++) {
+    const n = Math.max(tplCards.length, caseCards.length);
+    for (let i = 0; i < n; i++) {
       if (tplCards[i]) mix.push(tplCards[i]);
-      if (caseCards[i * 3]) mix.push(caseCards[i * 3]);
+      if (caseCards[i]) mix.push(caseCards[i]);
     }
-    return mix;
-  }, [kind, tplCards, caseCards, refCards, assetCards]);
+    return mix.slice(0, limit);
+  }, [kind, tplCards, caseCards, refCards, assetCards, limit, q]);
 
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = all;
-    if (cat !== "all") {
-      if (kind === "tpl") list = tplCards.filter((c) => (c.kind === "tpl" ? c.tpl.category : "") === cat);
-      else if (kind === "case") list = caseCards.filter((c) => (cases?.items.find((x) => `case-${x.id}-${x.source}` === c.key)?.category || "") === cat);
-    }
-    if (!q) return list;
-    return list.filter((c) => {
-      if (c.kind === "tpl") {
-        const t = c.tpl;
-        return `${t.code} ${t.title} ${t.desc} ${t.template} ${(t.keywords || []).join(" ")}`.toLowerCase().includes(q);
-      }
-      return `${c.code} ${c.title} ${c.desc} ${c.meta}`.toLowerCase().includes(q);
-    });
-  }, [all, cat, kind, query, tplCards, caseCards, cases]);
+  const visible = rows;
 
-  const visible = rows.slice(0, limit);
+  const total =
+    kind === "tpl"
+      ? tpls.total
+      : kind === "case"
+        ? cases.total
+        : kind === "ref"
+          ? rows.length
+          : kind === "reco"
+            ? tpls.total + cases.total
+            : assets.length;
+
+  const count = kind === "ref" || kind === "latest" ? rows.length : total;
+  const hasMore = visible.length < Math.min(total, MAX_STEP) && visible.length < total;
 
   const lbItems = useMemo<LightboxItem[]>(
     () => visible.filter((c) => c.img).map((c) => ({ src: c.img, caption: `${c.code} · ${c.title}` })),
@@ -212,8 +251,6 @@ export function HomeView() {
     const idx = lbItems.findIndex((x) => x.src === c.img);
     setLb({ items: lbItems, index: Math.max(0, idx) });
   }
-
-  const count = rows.length;
 
   return (
     <section className="home">
@@ -304,13 +341,14 @@ export function HomeView() {
             </div>
           </article>
         ))}
-        {!visible.length && <div className="empty">没有匹配的内容，换个关键词试试。</div>}
+        {loading && !visible.length && <div className="empty">加载中…</div>}
+        {!loading && !visible.length && <div className="empty">没有匹配的内容，换个关键词试试。</div>}
       </div>
 
-      {visible.length < count && (
+      {hasMore && (
         <div className="morewrap">
-          <button className="ghost" onClick={() => setLimit((n) => n + PAGE_STEP)}>
-            加载更多（还有 {count - visible.length} 条）
+          <button className="ghost" onClick={() => setLimit((n) => Math.min(n + PAGE_STEP, MAX_STEP))} disabled={loading}>
+            {loading ? "加载中…" : `加载更多（还有 ${Math.max(0, Math.min(total, MAX_STEP) - visible.length)} 条）`}
           </button>
         </div>
       )}
