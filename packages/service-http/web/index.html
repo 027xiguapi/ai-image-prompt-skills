@@ -129,6 +129,12 @@
   .refgrid.big { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
   .refgrid .shot { aspect-ratio: 4 / 5; background: #fbf8f3; }
   .refgrid .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .libsearch { display: flex; gap: 8px; margin: 14px 0 10px; align-items: center; }
+  .libsearch input { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13.5px; background: #fff; color: var(--ink); }
+  .libsearch input:focus { outline: none; border-color: var(--accent); }
+  .libkind-ref { color: #7d6a58 !important; }
+  .libkind-tpl { color: var(--accent) !important; }
+  .libkind-case { color: #2e6b57 !important; }
   .btnlike { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13px; background: #fff; }
   .btnlike:hover { border-color: var(--accent); color: var(--accent); }
   .refgrid .tile .code { color: var(--accent); }
@@ -212,9 +218,7 @@
   <div class="brand"><span class="mark">MF</span>MediaForge</div>
   <nav class="nav">
     <button class="navpill on" data-page="gallery">画廊<span class="num" id="nGallery">0</span></button>
-    <button class="navpill" data-page="refs">参考图<span class="num" id="nRefs">0</span></button>
-    <button class="navpill" data-page="templates">模板<span class="num" id="nTpl">0</span></button>
-    <button class="navpill" data-page="cases">案例<span class="num" id="nCase">0</span></button>
+    <button class="navpill" data-page="library">图库<span class="num" id="nLib">0</span></button>
     <button class="navpill" data-page="tools">工具</button>
     <button class="navpill" data-page="canvas">画布</button>
     <button class="navpill" data-page="timeline">时间轴</button>
@@ -252,68 +256,31 @@
   <div class="grid" id="grid"></div>
 </section>
 
-<!-- 参考图 -->
-<section class="page" id="page-refs" hidden>
+<!-- 图库：版式参考图 + 提示词模板 + 上游案例样张，合成一个页面 -->
+<section class="page" id="page-library" hidden>
   <div class="page-head">
     <div>
-      <h1>类型参考图</h1>
-      <p class="desc">
-        做图前先看版式：按社媒卡 / 信息图 / 漫画分镜 / IP 设计 / 电商分组，每个类型都标了建议的动作与规格编号。
-        图型定义与预览图来自 <a href="https://github.com/yang0/handraw-style" target="_blank" rel="noreferrer">handraw-style</a>（作者 yang0，按其许可保留署名）。
+      <h1>图库</h1>
+      <p class="desc" id="libDesc">
+        版式参考图（看结构）· 提示词模板（看写法）· 案例样张（看真实成品），三类混在一个网格里筛。
       </p>
     </div>
     <span class="spacer"></span>
-    <div class="seg" id="refSeg">
-      <button data-refz="1" class="on">1x</button>
-      <button data-refz="2">2x</button>
+    <div class="seg" id="libSeg">
+      <button data-libz="1" class="on">1x</button>
+      <button data-libz="2">2x</button>
     </div>
   </div>
-  <div class="filters" id="refCatRow"></div>
-  <div class="grid refgrid" id="refGrid"></div>
-  <div class="panel refdetail" id="refDetail" hidden></div>
-</section>
-
-<!-- 提示词模板库 -->
-<section class="page" id="page-templates" hidden>
-  <div class="page-head">
-    <div>
-      <h1>提示词模板库</h1>
-      <p class="desc">
-        191 条按九个方向拆开的结构化模板：照片改造 / 手绘 / 杂志海报 / 知识图解 / 3D 手办 / 表情动图 / 插画 / 产品图 / 漫画。
-        改编自公开的 prompt 合集，品牌与工作室名已换成风格描述，用之前按自己的主体与场景改写。
-      </p>
-    </div>
-    <span class="spacer"></span>
-    <div class="seg" id="tplSeg">
-      <button data-tplz="1" class="on">1x</button>
-      <button data-tplz="2">2x</button>
-    </div>
+  <div class="libsearch">
+    <input id="libQuery" type="search" placeholder="搜编号、标题、关键词、提示词片段…" autocomplete="off">
+    <button class="ghost" id="libClear">清空</button>
   </div>
-  <div class="filters" id="tplCatRow"></div>
-  <div class="grid refgrid tplgrid" id="tplGrid"></div>
-  <div class="panel refdetail" id="tplDetail" hidden></div>
-</section>
-
-<!-- 案例图库 -->
-<section class="page" id="page-cases" hidden>
-  <div class="page-head">
-    <div>
-      <h1>案例图库</h1>
-      <p class="desc" id="caseDesc">
-        来自 8 个公开 prompt 合集的上游样张，压到长边 480 的缩略图，按九个方向归类，用来挑风格、找参考。
-      </p>
-    </div>
-    <span class="spacer"></span>
-    <div class="seg" id="caseSeg">
-      <button data-casez="1" class="on">1x</button>
-      <button data-casez="2">2x</button>
-    </div>
-  </div>
-  <div class="filters" id="caseCatRow"></div>
-  <div class="filters" id="caseSrcRow"></div>
-  <div class="grid refgrid" id="caseGrid"></div>
-  <div class="row" style="margin-top:14px"><button class="ghost" id="caseMore">加载更多</button></div>
-  <div class="panel refdetail" id="caseDetail" hidden></div>
+  <div class="filters" id="libKindRow"></div>
+  <div class="filters" id="libCatRow"></div>
+  <div class="filters" id="libSrcRow" hidden></div>
+  <div class="grid refgrid" id="libGrid"></div>
+  <div class="row" style="margin-top:14px"><button class="ghost" id="libMore" hidden>加载更多</button></div>
+  <div class="panel refdetail" id="libDetail" hidden></div>
 </section>
 
 <!-- 工具 -->
@@ -522,7 +489,7 @@ const state = {
   tplSel: null,
 };
 let toastTimer = 0;
-const PAGES = ["gallery", "refs", "templates", "cases", "tools", "canvas", "timeline", "snapshots", "providers"];
+const PAGES = ["gallery", "library", "tools", "canvas", "timeline", "snapshots", "providers"];
 
 function toast(msg, isErr) {
   const el = $("toast");
@@ -554,9 +521,7 @@ function switchPage(name) {
   document.querySelectorAll(".navpill").forEach((b) => b.classList.toggle("on", b.dataset.page === name));
   for (const p of PAGES) $("page-" + p).hidden = p !== name;
   if (name === "gallery") renderGallery();
-  if (name === "refs") loadReferences().then(renderRefs).catch((e) => toast(e.message, true));
-  if (name === "templates") loadTemplates().then(renderTpls).catch((e) => toast(e.message, true));
-  if (name === "cases") loadCases().then(renderCases).catch((e) => toast(e.message, true));
+  if (name === "library") loadLibrary().then(renderLibrary).catch((e) => toast(e.message, true));
   if (name === "canvas") drawStage();
   if (name === "timeline") renderShots();
   if (name === "snapshots") loadSnapshots();
@@ -701,52 +666,15 @@ async function loadReferences() {
   if (state.refs) return state.refs;
   const data = await api("/references");
   state.refs = data;
-  $("nRefs").textContent = data.types.length;
+  const elRefs = $("nRefs"); if (elRefs) elRefs.textContent = data.types.length;
   return data;
-}
-
-function renderRefCats() {
-  const types = state.refs.types;
-  const counts = { all: types.length };
-  for (const t of types) counts[t.category] = (counts[t.category] || 0) + 1;
-  const defs = [["all", "全部"], ...state.refs.categories.map((c) => [c.id, c.title])];
-  $("refCatRow").innerHTML = defs
-    .map(([k, label]) => `<button class="chipbtn${state.refFilter === k ? " on" : ""}" data-rc="${k}">${label}<span class="c">${counts[k] || 0}</span></button>`)
-    .join("");
-  document.querySelectorAll("#refCatRow .chipbtn").forEach((b) => {
-    b.onclick = () => {
-      state.refFilter = b.dataset.rc;
-      renderRefs();
-    };
-  });
-}
-
-function renderRefs() {
-  if (!state.refs) return;
-  renderRefCats();
-  const grid = $("refGrid");
-  grid.className = "grid refgrid" + (state.refZoom === 2 ? " big" : "");
-  grid.innerHTML = "";
-  const rows = state.refs.types.filter((t) => state.refFilter === "all" || t.category === state.refFilter);
-  if (!rows.length) {
-    grid.innerHTML = '<div class="empty">这个分类还没有参考图。</div>';
-    return;
-  }
-  for (const t of rows) {
-    const tile = document.createElement("div");
-    tile.className = "tile" + (state.refZoom === 2 ? " big" : "") + (state.refSel && state.refSel.code === t.code ? " on" : "");
-    tile.innerHTML = `<div class="shot"><img src="/refs/handraw/types/${t.file}" alt="${esc(t.code)}" loading="lazy" /></div>
-      <div class="cap"><span class="code">${esc(t.code)}</span><span class="name" title="${esc(t.title)}">${esc(t.title)}</span><span class="sz">${esc(t.aspect)}</span></div>`;
-    tile.onclick = () => showRefDetail(t);
-    grid.appendChild(tile);
-  }
 }
 
 function showRefDetail(t) {
   state.refSel = t;
-  renderRefs();
+  renderLibrary();
   const cmd = `node packages/gateway/src/cli.ts build "${t.actionId} ${t.specId} | 主题：${t.title}" --domain image`;
-  const box = $("refDetail");
+  const box = $("libDetail");
   box.hidden = false;
   box.innerHTML = `
     <div class="bigshot"><img src="/refs/handraw/types/${t.file}" alt="${esc(t.code)}" /></div>
@@ -779,7 +707,7 @@ function showRefDetail(t) {
   $("closeRefDetail").onclick = () => {
     state.refSel = null;
     box.hidden = true;
-    renderRefs();
+    renderLibrary();
   };
 }
 
@@ -789,7 +717,7 @@ async function loadTemplates() {
   if (state.tpls) return state.tpls;
   const data = await api("/templates");
   state.tpls = data;
-  $("nTpl").textContent = data.items.length;
+  const elTpl = $("nTpl"); if (elTpl) elTpl.textContent = data.items.length;
   return data;
 }
 
@@ -797,57 +725,13 @@ function tplCat(id) {
   return (state.tpls && state.tpls.categories.find((c) => c.id === id)) || null;
 }
 
-function renderTplCats() {
-  const items = state.tpls.items;
-  const counts = { all: items.length };
-  for (const t of items) counts[t.category] = (counts[t.category] || 0) + 1;
-  const defs = [["all", "全部"], ...state.tpls.categories.map((c) => [c.id, c.title])];
-  $("tplCatRow").innerHTML = defs
-    .map(([k, label]) => `<button class="chipbtn${state.tplFilter === k ? " on" : ""}" data-tc="${k}">${label}<span class="c">${counts[k] || 0}</span></button>`)
-    .join("");
-  document.querySelectorAll("#tplCatRow .chipbtn").forEach((b) => {
-    b.onclick = () => {
-      state.tplFilter = b.dataset.tc;
-      renderTpls();
-    };
-  });
-}
-
-function renderTpls() {
-  if (!state.tpls) return;
-  renderTplCats();
-  const grid = $("tplGrid");
-  grid.className = "grid refgrid tplgrid" + (state.tplZoom === 2 ? " big" : "");
-  grid.innerHTML = "";
-  const rows = state.tpls.items.filter((t) => state.tplFilter === "all" || t.category === state.tplFilter);
-  if (!rows.length) {
-    grid.innerHTML = '<div class="empty">这一类还没有模板。</div>';
-    return;
-  }
-  for (const t of rows) {
-    const cat = tplCat(t.category);
-    const accent = (cat && cat.accent) || "#4a3f35";
-    const tile = document.createElement("div");
-    tile.className = "tile" + (state.tplZoom === 2 ? " big" : "") + (state.tplSel && state.tplSel.code === t.code ? " on" : "");
-    tile.innerHTML = `<div class="shot" style="background:linear-gradient(140deg, ${accent} 0%, ${accent}c9 55%, #2b2320 150%)">
-        ${t.thumbs && t.thumbs.length ? `<img class="tt-bg" src="${esc(t.thumbs[0])}" loading="lazy" alt="">` : ""}
-        <div class="tt-top"><span class="tt-code">${esc(t.code)}</span><span class="tt-cat">${esc(cat ? cat.title : "")}</span></div>
-        <div class="tt-title">${esc(t.title)}</div>
-        <div class="tt-desc">${esc(t.desc)}</div>
-      </div>
-      <div class="cap"><span class="code">${esc(t.code)}</span><span class="name">${esc(t.aspect)} · ${esc(t.specId)} · ${esc(t.actionId)}</span></div>`;
-    tile.onclick = () => showTplDetail(t);
-    grid.appendChild(tile);
-  }
-}
-
 function showTplDetail(t) {
   state.tplSel = t;
-  renderTpls();
+  renderLibrary();
   const cat = tplCat(t.category);
   const accent = (cat && cat.accent) || "#4a3f35";
   const cmd = `node packages/gateway/src/cli.ts build "${t.actionId} ${t.specId} | 主题：${t.title}" --domain image`;
-  const box = $("tplDetail");
+  const box = $("libDetail");
   box.hidden = false;
   box.innerHTML = `
     <div class="tplbody" style="border-left:4px solid ${accent}">
@@ -899,7 +783,7 @@ function showTplDetail(t) {
   $("closeTplDetail").onclick = () => {
     state.tplSel = null;
     box.hidden = true;
-    renderTpls();
+    renderLibrary();
   };
   box.querySelectorAll(".tplthumbs img").forEach((img) => {
     img.onclick = () => window.open(img.dataset.big, "_blank");
@@ -918,73 +802,14 @@ async function loadCases() {
   state.caseCat = state.caseCat || "all";
   state.caseSrc = state.caseSrc || "all";
   state.caseLimit = state.caseLimit || 240;
-  $("nCase").textContent = data.count;
+  const elCase = $("nCase"); if (elCase) elCase.textContent = data.count;
   return data;
-}
-
-function renderCaseFilters() {
-  const items = state.cases.items;
-  const catCount = { all: items.length };
-  const srcCount = { all: items.length };
-  for (const c of items) {
-    catCount[c.category] = (catCount[c.category] || 0) + 1;
-    srcCount[c.source] = (srcCount[c.source] || 0) + 1;
-  }
-  const catDefs = [["all", "全部"], ...Object.entries(CASE_CAT_LABEL)];
-  $("caseCatRow").innerHTML = catDefs
-    .map(([k, label]) => `<button class="chipbtn${state.caseCat === k ? " on" : ""}" data-cc="${k}">${label}<span class="c">${catCount[k] || 0}</span></button>`)
-    .join("");
-  const srcNames = {};
-  for (const s of state.cases.sources) srcNames[s.id] = s.name;
-  const srcDefs = [["all", "全部来源"], ...Object.keys(srcCount).filter((k) => k !== "all").sort((a, b) => srcCount[b] - srcCount[a]).map((k) => [k, srcNames[k] || k])];
-  $("caseSrcRow").innerHTML = srcDefs
-    .map(([k, label]) => `<button class="chipbtn${state.caseSrc === k ? " on" : ""}" data-cs="${k}">${label}<span class="c">${srcCount[k] || 0}</span></button>`)
-    .join("");
-  document.querySelectorAll("#caseCatRow .chipbtn").forEach((b) => {
-    b.onclick = () => { state.caseCat = b.dataset.cc; state.caseLimit = 240; renderCases(); };
-  });
-  document.querySelectorAll("#caseSrcRow .chipbtn").forEach((b) => {
-    b.onclick = () => { state.caseSrc = b.dataset.cs; state.caseLimit = 240; renderCases(); };
-  });
-}
-
-function caseRows() {
-  if (!state.cases) return [];
-  return state.cases.items.filter((c) => (state.caseCat === "all" || c.category === state.caseCat) && (state.caseSrc === "all" || c.source === state.caseSrc));
-}
-
-function renderCases() {
-  if (!state.cases) return;
-  renderCaseFilters();
-  const grid = $("caseGrid");
-  grid.className = "grid refgrid" + (state.caseZoom === 2 ? " big" : "");
-  const rows = caseRows();
-  grid.innerHTML = "";
-  if (!rows.length) {
-    grid.innerHTML = '<div class="empty">没有匹配的案例。</div>';
-    $("caseMore").hidden = true;
-    return;
-  }
-  const slice = rows.slice(0, state.caseLimit);
-  for (const c of slice) {
-    const tile = document.createElement("div");
-    const on = state.caseSel && state.caseSel.id === c.id && state.caseSel.source === c.source;
-    tile.className = "tile" + (on ? " on" : "");
-    tile.innerHTML = `<div class="shot"><img src="/refs/${esc(c.file)}" loading="lazy" alt=""></div>
-      <div class="cap"><span class="code">${esc(CASE_SRC_SHORT[c.source] || c.source)}</span><span class="name">${esc(c.title || c.id)}</span></div>`;
-    tile.onclick = () => showCaseDetail(c);
-    grid.appendChild(tile);
-  }
-  $("caseMore").hidden = rows.length <= slice.length;
-  $("caseMore").textContent = `加载更多（已显示 ${slice.length} / ${rows.length}）`;
-  const totalMB = Math.round(state.cases.items.reduce((n, c) => n + (c.kb || 0), 0) / 1024);
-  $("caseDesc").textContent = `8 个公开 prompt 合集的上游样张，共 ${state.cases.count} 张缩略图（长边 480，约 ${totalMB}MB），按九个方向归类，用来挑风格、找参考。`;
 }
 
 function showCaseDetail(c) {
   state.caseSel = c;
-  renderCases();
-  const box = $("caseDetail");
+  renderLibrary();
+  const box = $("libDetail");
   const src = (state.cases.sources || []).find((s) => s.id === c.source) || {};
   box.hidden = false;
   box.innerHTML = `
@@ -1017,9 +842,149 @@ function showCaseDetail(c) {
   $("closeCaseDetail").onclick = () => {
     state.caseSel = null;
     box.hidden = true;
-    renderCases();
+    renderLibrary();
   };
   box.scrollIntoView({ block: "start" });
+}
+
+/* ---------------- 图库：版式 + 模板 + 案例融合 ---------------- */
+
+const REF_CAT_LABEL = { social: "社媒卡", infographic: "信息图", comic: "漫画分镜", ip: "IP 设计", ecommerce: "电商" };
+const LIB_KIND = [["all", "全部"], ["ref", "版式参考"], ["tpl", "提示词模板"], ["case", "案例样张"]];
+const LIB_KIND_SHORT = { ref: "版式", tpl: "模板", case: "样张" };
+
+async function loadLibrary() {
+  await Promise.all([loadReferences(), loadTemplates(), loadCases()]);
+  state.libKind = state.libKind || "all";
+  state.libCat = state.libCat || "all";
+  state.libZoom = state.libZoom || 1;
+  state.libLimit = state.libLimit || 240;
+  state.libQuery = state.libQuery || "";
+  if (state.libItems) return state.libItems;
+  const items = [];
+  for (const t of state.refs.types) {
+    items.push({
+      kind: "ref",
+      code: t.code,
+      cat: t.category,
+      catKey: `ref:${t.category}`,
+      catTitle: REF_CAT_LABEL[t.category] || t.category,
+      title: t.title,
+      img: `/refs/handraw/types/${t.file}`,
+      aspect: t.aspect,
+      raw: t,
+      hay: `${t.code} ${t.title} ${t.desc || ""} ${(t.keywords || []).join(" ")}`.toLowerCase(),
+    });
+  }
+  for (const t of state.tpls.items) {
+    items.push({
+      kind: "tpl",
+      code: t.code,
+      cat: t.category,
+      catKey: t.category,
+      catTitle: (tplCat(t.category) || {}).title || t.category,
+      title: t.title,
+      img: (t.thumbs && t.thumbs[0]) || "",
+      aspect: t.aspect,
+      raw: t,
+      hay: `${t.code} ${t.title} ${t.desc || ""} ${(t.keywords || []).join(" ")} ${t.template || ""}`.toLowerCase(),
+    });
+  }
+  for (const c of state.cases.items) {
+    items.push({
+      kind: "case",
+      code: c.id,
+      cat: c.category,
+      catKey: c.category,
+      catTitle: CASE_CAT_LABEL[c.category] || c.category,
+      title: c.title || c.id,
+      img: `/refs/${c.file}`,
+      aspect: "",
+      raw: c,
+      hay: `${c.id} ${c.title || ""} ${c.prompt || ""} ${c.source}`.toLowerCase(),
+    });
+  }
+  state.libItems = items;
+  return items;
+}
+
+function libFiltered() {
+  const q = (state.libQuery || "").trim().toLowerCase();
+  return state.libItems.filter((x) => {
+    if (state.libKind !== "all" && x.kind !== state.libKind) return false;
+    if (state.libCat !== "all" && x.catKey !== state.libCat) return false;
+    if (q && !x.hay.includes(q)) return false;
+    return true;
+  });
+}
+
+function renderLibFilters() {
+  const items = state.libItems;
+  const kindCount = { all: items.length };
+  for (const x of items) kindCount[x.kind] = (kindCount[x.kind] || 0) + 1;
+  // 分类计数按当前类型过滤后再统计，避免「全部 2190」与实际可见条数不符
+  const pool = state.libKind === "all" ? items : items.filter((x) => x.kind === state.libKind);
+  const catCount = { all: pool.length };
+  for (const x of pool) catCount[x.catKey] = (catCount[x.catKey] || 0) + 1;
+  $("libKindRow").innerHTML = LIB_KIND
+    .map(([k, label]) => `<button class="chipbtn${state.libKind === k ? " on" : ""}" data-lk="${k}">${label}<span class="c">${kindCount[k] || 0}</span></button>`)
+    .join("");
+  // 分类条：版式五类排前面，再跟模板/案例共用的九类；选版式时只显示版式类目
+  const refDefs = Object.keys(REF_CAT_LABEL).map((k) => [`ref:${k}`, REF_CAT_LABEL[k]]);
+  const tplDefs = Object.keys(CASE_CAT_LABEL).map((k) => [k, CASE_CAT_LABEL[k]]);
+  const showRef = state.libKind === "all" || state.libKind === "ref";
+  const showTpl = state.libKind === "all" || state.libKind === "tpl" || state.libKind === "case";
+  const defs = [["all", "全部"]];
+  if (showRef) for (const d of refDefs) if (catCount[d[0]]) defs.push(d);
+  if (showTpl) for (const d of tplDefs) if (catCount[d[0]]) defs.push(d);
+  $("libCatRow").innerHTML = defs
+    .map(([k, label]) => `<button class="chipbtn${state.libCat === k ? " on" : ""}" data-lc="${k}">${label}<span class="c">${catCount[k] || 0}</span></button>`)
+    .join("");
+  document.querySelectorAll("#libKindRow .chipbtn").forEach((b) => {
+    b.onclick = () => { state.libKind = b.dataset.lk; state.libCat = "all"; state.libLimit = 240; renderLibrary(); };
+  });
+  document.querySelectorAll("#libCatRow .chipbtn").forEach((b) => {
+    b.onclick = () => { state.libCat = b.dataset.lc; state.libLimit = 240; renderLibrary(); };
+  });
+}
+
+function renderLibrary() {
+  if (!state.libItems) return;
+  renderLibFilters();
+  const grid = $("libGrid");
+  grid.className = "grid refgrid" + (state.libZoom === 2 ? " big" : "");
+  grid.innerHTML = "";
+  const rows = libFiltered();
+  if (!rows.length) {
+    grid.innerHTML = '<div class="empty">没有匹配的条目。</div>';
+    $("libMore").hidden = true;
+    return;
+  }
+  const slice = rows.slice(0, state.libLimit || 240);
+  for (const x of slice) {
+    const on =
+      (x.kind === "ref" && state.refSel && state.refSel.code === x.code) ||
+      (x.kind === "tpl" && state.tplSel && state.tplSel.code === x.code) ||
+      (x.kind === "case" && state.caseSel && state.caseSel.id === x.code);
+    const tile = document.createElement("div");
+    tile.className = "tile" + (on ? " on" : "");
+    tile.innerHTML = `<div class="shot">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}</div>
+      <div class="cap"><span class="code libkind-${x.kind}">${LIB_KIND_SHORT[x.kind]}</span><span class="name" title="${esc(x.title)}">${esc(x.title)}</span><span class="sz">${esc(x.code)}</span></div>`;
+    tile.onclick = () => {
+      if (x.kind === "ref") showRefDetail(x.raw);
+      else if (x.kind === "tpl") showTplDetail(x.raw);
+      else showCaseDetail(x.raw);
+    };
+    grid.appendChild(tile);
+  }
+  $("libMore").hidden = rows.length <= slice.length;
+  $("libMore").textContent = `加载更多（已显示 ${slice.length} / ${rows.length}）`;
+  const byKind = { ref: 0, tpl: 0, case: 0 };
+  for (const x of state.libItems) byKind[x.kind]++;
+  $("libDesc").textContent =
+    rows.length === state.libItems.length
+      ? `版式参考 ${byKind.ref} 张（看结构）· 提示词模板 ${byKind.tpl} 条（看写法）· 案例样张 ${byKind.case} 张（看真实成品），混在一个网格里筛。`
+      : `筛出 ${rows.length} / ${state.libItems.length} 条（版式 ${byKind.ref} · 模板 ${byKind.tpl} · 样张 ${byKind.case}），点条目看详情。`;
 }
 
 /* ---------------- 上传 ---------------- */
@@ -1530,42 +1495,41 @@ async function loadProviders() {
   }
 }
 
-document.querySelectorAll("#caseSeg button").forEach((b) => {
+document.querySelectorAll("#libSeg button").forEach((b) => {
   b.onclick = () => {
-    state.caseZoom = Number(b.dataset.casez);
-    document.querySelectorAll("#caseSeg button").forEach((x) => x.classList.toggle("on", x === b));
-    renderCases();
+    state.libZoom = Number(b.dataset.libz);
+    document.querySelectorAll("#libSeg button").forEach((x) => x.classList.toggle("on", x === b));
+    renderLibrary();
   };
 });
 
-$("caseMore").onclick = () => {
-  state.caseLimit = (state.caseLimit || 240) + 240;
-  renderCases();
+$("libMore").onclick = () => {
+  state.libLimit = (state.libLimit || 240) + 240;
+  renderLibrary();
+};
+
+$("libQuery").oninput = () => {
+  state.libQuery = $("libQuery").value;
+  state.libLimit = 240;
+  renderLibrary();
+};
+
+$("libClear").onclick = () => {
+  $("libQuery").value = "";
+  state.libQuery = "";
+  state.libKind = "all";
+  state.libCat = "all";
+  state.libLimit = 240;
+  renderLibrary();
 };
 
 /* ---------------- 绑定 ---------------- */
 
-document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg):not(#caseSeg) button").forEach((b) => {
+document.querySelectorAll(".seg:not(#libSeg) button").forEach((b) => {
   b.onclick = () => {
     state.zoom = Number(b.dataset.z);
-    document.querySelectorAll(".seg:not(#refSeg):not(#tplSeg):not(#caseSeg) button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".seg:not(#libSeg) button").forEach((x) => x.classList.toggle("on", x === b));
     renderGallery();
-  };
-});
-
-document.querySelectorAll("#refSeg button").forEach((b) => {
-  b.onclick = () => {
-    state.refZoom = Number(b.dataset.refz);
-    document.querySelectorAll("#refSeg button").forEach((x) => x.classList.toggle("on", x === b));
-    renderRefs();
-  };
-});
-
-document.querySelectorAll("#tplSeg button").forEach((b) => {
-  b.onclick = () => {
-    state.tplZoom = Number(b.dataset.tplz);
-    document.querySelectorAll("#tplSeg button").forEach((x) => x.classList.toggle("on", x === b));
-    renderTpls();
   };
 });
 
@@ -1611,10 +1575,11 @@ bindStage();
 renderOpQueue();
 drawStage();
 refreshGallery().catch((e) => toast(e.message, true));
-// 预取两个参考库，让导航计数一进页面就准（渲染留到切页时）
-loadReferences().then(() => { $("nRefs").textContent = state.refs.types.length; }).catch(() => {});
-loadTemplates().catch(() => {});
-loadCases().catch(() => {});
+// 预取三库，让导航计数一进页面就准（渲染留到切页时）
+Promise.all([loadReferences(), loadTemplates(), loadCases()]).then(() => {
+  const n = (state.refs?.types.length || 0) + (state.tpls?.items.length || 0) + (state.cases?.count || 0);
+  $("nLib").textContent = n;
+}).catch(() => {});
 </script>
 </body>
 </html>

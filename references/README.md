@@ -6,7 +6,7 @@
 
 `references/handraw/types/*.webp` 与 `references/handraw/layout-*.webp` 的**图片与版式类型定义来自 [handraw-style](https://github.com/yang0/handraw-style)（作者 yang0）**，通过 jsDelivr 拉取仓库 `master` 分支的 `images/layouts/**`。
 
-按该项目的许可说明：欢迎自由使用、修改和商业化，**保留作者 yang0 与原仓库地址**即可。本目录保留署名，UI 的「参考图」页也标注了来源；如果你要二次分发，请一并保留这两处署名。
+按该项目的许可说明：欢迎自由使用、修改和商业化，**保留作者 yang0 与原仓库地址**即可。本目录保留署名，UI 的「图库」页（版式参考部分）也标注了来源；如果你要二次分发，请一并保留这两处署名。
 
 - 上游仓库：https://github.com/yang0/handraw-style
 - 上游图鉴：`LAYOUTS.md`（170 种图型：社媒卡 24 / 信息图 38 / 漫画分镜 71 / IP 设计 13 / 电商 24）
@@ -56,7 +56,7 @@ references/
 - 来源：PicoTrex/Awesome-Nano-Banana-images（169）、Anil-matcha/awesome-gpt-image-2（546）、jamez-bondos/awesome-gpt4o-images（100）、EvoLinkAI/awesome-gpt-image-2-API-and-Prompts（1008）、以及 4 个小的 pro/截图仓库；
 - 每张都带 `source`、`title`、`prompt` 摘要与 `sourceUrl`，LICENSE 要求署名的在 `index.json.sources` 与详情页保留作者和仓库地址；
 - 生成方式：`node .\scripts\scan-case-images.mjs` → `node .\scripts\import-case-images.mjs`（幂等，可反复补漏）；
-- UI 的「案例」页按分类 / 来源筛选，模板详情页用 `thumbs` 展示同类样张。细节见 `docs/09-案例图库.md`。
+- 三库在 UI 里合成一个「图库」页：按「类型 → 分类」两级 chip 筛选，模板详情页用 `thumbs` 展示同类样张。细节见 `docs/09-案例图库.md`。
 
 ## 模板库（templates/）
 
@@ -78,7 +78,7 @@ node .\scripts\build-references.mjs           # 解析图鉴 → 重写 manifest
 - 图默认存成 `<category>-<CODE>.webp`，已存在且 >10KB 时跳过（`-Force` 强制重拉）；
 - 下载器必须用 `Invoke-WebRequest`：本机 `curl` 连 jsDelivr 会被 reset，.NET 栈稳定；
 - 想调某个类型的比例或动作，改 `scripts/build-references.mjs` 顶部的 `OVERRIDES` 再重跑，不要手改 manifest；
-- 前端「参考图」页无需改代码，按 `category` 分组、按分类顺序 + `code` 排序。
+- 前端「图库」页无需改代码，版式按 `category` 分组、按分类顺序 + `code` 排序。
 
 ## 后续
 

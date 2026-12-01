@@ -31,7 +31,7 @@ Design notes: [`docs/06-v0.4-三项目融合.md`](docs/06-v0.4-三项目融合.m
 node packages/service-http/src/server.ts
 ```
 
-The UI follows the numbered-gallery look of handraw-style: warm off-white canvas, brick-red accent, each asset gets a stable code (`MF-001`, `MF-002`, ... newest first), with category filters (all / image / text / canvas / snapshot), a 1x / 2x thumbnail switch, and a click-through into the tool bench. Six pages: **Gallery**, **Tools** (preview, local compress / resize / format / upscale / cutout / OCR, atomic edit queue with undo & redo), **Canvas** (layer list, drag, save, to-timeline), **Timeline** (edit shots, compile frame plan with issues), **Snapshots**, **Providers**.
+The UI follows the numbered-gallery look of handraw-style: warm off-white canvas, brick-red accent, each asset gets a stable code (`MF-001`, `MF-002`, ... newest first), with category filters (all / image / text / canvas / snapshot), a 1x / 2x thumbnail switch, and a click-through into the tool bench. Seven pages: **Gallery**, **Library** (reference layouts + prompt templates + upstream case thumbnails merged into one filterable grid), **Tools** (preview, local compress / resize / format / upscale / cutout / OCR, atomic edit queue with undo & redo), **Canvas** (layer list, drag, save, to-timeline), **Timeline** (edit shots, compile frame plan with issues), **Snapshots**, **Providers**.
 
 It relies on `GET /` , `GET /asset?id=` , `GET /gallery?id=` and `POST /tools` (the server resolves the assetId to a real file and hands it to the local executor), plus the existing `/gallery` `/ops` `/timeline` `/snapshots` `/capabilities` `/canvas` endpoints.
 
