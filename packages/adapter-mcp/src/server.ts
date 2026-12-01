@@ -23,7 +23,8 @@ import { Studio } from "@mediaforge/studio";
 const SERVER_INFO = { name: "MediaForge", version: "0.4.0" };
 /** 支持的协议版本，从新到旧；initialize 时按客户端请求协商 */
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+/** 源码入口按文件位置推算；自包含 bundle 由启动器显式注入 MEDIAFORGE_REPO_ROOT */
+const REPO_ROOT = process.env.MEDIAFORGE_REPO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const STUDIO_DIR = process.env.MEDIAFORGE_STUDIO_DIR ?? join(REPO_ROOT, "studio");
 
 /**

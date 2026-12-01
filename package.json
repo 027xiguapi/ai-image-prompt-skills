@@ -13,7 +13,14 @@
     "build:payload": "node packages/gateway/src/cli.ts build",
     "run": "node packages/gateway/src/cli.ts run",
     "search": "node packages/gateway/src/cli.ts search",
-    "export:skill": "node packages/gateway/src/cli.ts export",
+    "export:skill": "node scripts/build-skill-bundle.mjs && node packages/gateway/src/cli.ts export",
+    "build:skill": "node scripts/build-skill-bundle.mjs",
+    "build:mcp": "node scripts/build-mcp-bundle.mjs",
+    "build:library": "node scripts/build-library-skill.mjs",
+    "convert:cases": "node scripts/convert-cases-to-templates.mjs",
+    "convert:samples": "node scripts/convert-samples-to-templates.mjs",
+    "build:workflows": "node scripts/build-workflow-skills.mjs",
+    "sync:layouts": "node scripts/sync-handraw-layouts.mjs",
     "test": "node --test packages/gateway/test/compose.test.ts packages/gateway/test/run.test.ts packages/gateway/test/v04.test.ts packages/executor-local/test/local.test.ts packages/studio/test/studio.test.ts packages/adapter-mcp/test/mcp.test.ts packages/adapter-mcp/test/launcher.test.ts",
     "mcp": "node packages/adapter-mcp/bin/mediaforge-mcp.mjs",
     "fixtures": "node scripts/make-fixtures.mjs",
@@ -28,9 +35,13 @@
     "node": ">=22.18"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "sharp": "^0.35.6"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["sharp", "tesseract.js"]
+    "onlyBuiltDependencies": [
+      "sharp",
+      "tesseract.js"
+    ]
   }
 }

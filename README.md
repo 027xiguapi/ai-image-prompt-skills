@@ -127,8 +127,14 @@ node packages/gateway/src/cli.ts studio --dir studio                # 全量清�
 node packages/gateway/src/cli.ts plan ./timeline.json               # 编译帧计划 + 能力校验
 node packages/gateway/src/cli.ts build "VA-008 VP-05 | 产品三段分镜" --first ./frame.png   # 序列动作 → comfyui
 
-# 导出三份 SKILL 包 + 画廊
-node packages/gateway/src/cli.ts export --out dist
+# 导出三份 SKILL 包 + 画廊（打包内只读入口 bin/compose.mjs）
+pnpm export:skill                          # = build:skill + export，产物 dist/skill-{image,video,audio}
+node scripts/verify-skill.mjs              # 验收：包自包含（脱离仓库可跑）+ 与仓库行为一致
+
+# 图库 SKILL：2040 条视觉资产（170 版式 + 191 模板 + 1679 案例）打成可安装包
+pnpm sync:layouts                           # 解析上游 LAYOUTS.md → 170 条版式官方原文（references/layouts/）
+pnpm build:library                         # 产物 dist/skill-library（含画廊与缩略图，约 60 MB）
+node scripts/verify-library-skill.mjs      # 14 项自检：计数 / 编号唯一 / 资产齐全 / 官方原文 / 入口联调
 
 pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
 
@@ -198,6 +204,8 @@ docs/
   08-提示词模板库.md    九类 191 条模板：数据结构、改编原则、许可与接口
   09-案例图库.md        上游案例样张：来源、分类与接口
   10-Next工作台.md      前后端同进程：结构、路由、迁移映射、打包要点
+  11-图库Skill.md       2040 条资产打成 SKILL 包：编号分层、索引分家、与上游差异
+scripts/                build-skill-bundle.mjs（打只读 bundle）/ verify-skill.mjs（包验收）/ 图库与样本构建脚本
 vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 ```
 
@@ -241,7 +249,7 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 | 运行时 | 推荐形态 | 说明 |
 |---|---|---|
 | DSH | Cordis 桥接 + dsh-images | 复用其 Provider、凭据、附件与画廊；桥接只负责选号校验与 payload |
-| Codex / WorkBuddy | SKILL 包（三份） | 放进 skills 目录；`MediaForge-image` / `-video` / `-audio` 各管一域，避免一次加载三套编号 |
+| Codex / WorkBuddy | SKILL 包（三份，各带 bin/compose.mjs） | 放进 skills 目录即用：SKILL.md 管选号，包内只读入口管校验与渲染，不依赖仓库 |
 | Claude Code / Codex / Cursor | MCP（stdio） | `.mcp.json` 或 `~/.codex/config.toml` 指向 `packages/adapter-mcp/bin/mediaforge-mcp.mjs` |
 | 千文 | MCP + 知识库 | 无 SKILL 契约加载器，走 MCP 或 RAG 降级 |
 | 豆包（豆包工作客户端） | 自定义连接器 + MCP（STDIO） | 客户端左侧「插件·技能·伙伴」→ 插件 → + 添加 → 新建自定义连接器，传输类型选 STDIO，命令 `node`、参数填 `packages/adapter-mcp/src/server.ts` 绝对路径；只在本地电脑任务可用 |

@@ -2,9 +2,9 @@
   "mcpServers": {
     "mediaforge": {
       "command": "node",
-      "args": ["<仓库根绝对路径>/packages/adapter-mcp/bin/mediaforge-mcp.mjs"],
+      "args": ["<解压目录绝对路径>/dist/mediaforge-mcp/bin/mediaforge-mcp.mjs"],
       "env": {
-        "MEDIAFORGE_STUDIO_DIR": "<仓库根绝对路径>/studio"
+        "MEDIAFORGE_STUDIO_DIR": "<解压目录绝对路径>/dist/mediaforge-mcp/studio"
       }
     }
   }

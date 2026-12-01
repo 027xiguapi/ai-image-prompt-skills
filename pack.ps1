@@ -1,6 +1,9 @@
-# 打包 MediaForge 为可分发的 zip（排除 node_modules / 构建产物 / 实测输出）
-# 用法：  pwsh -File .\pack.ps1            # 生成 dist\mediaforge-<version>.zip
-#         pwsh -File .\pack.ps1 -KeepStage  # 保留临时暂存目录便于检查
+# Package MediaForge into a distributable zip (includes built skill / MCP bundles).
+# Usage:  powershell -File .\pack.ps1
+#         powershell -File .\pack.ps1 -KeepStage
+#
+# dist/skill-* and dist/mediaforge-mcp are release artifacts and MUST be included.
+# Only stale *.zip files and the intermediate .skill-bundle dir are excluded.
 param(
   [switch]$KeepStage
 )
@@ -18,12 +21,12 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $root 'dist') -Force | Out-Null
 
-# robocopy 的退出码 0-7 都代表成功（1=有复制，3=有复制+有额外文件）
+# robocopy exit codes 0-7 mean success (1=copied, 3=copied+extra)
 $null = robocopy $root (Join-Path $stage $name) /E `
-  /XD node_modules .git out dist .tmp-out _stage* `
-  /XF *.log .DS_Store `
+  /XD node_modules .git out .tmp-out _stage* dist\.skill-bundle `
+  /XF *.log .DS_Store *.zip `
   /NFL /NDL /NJH /NJS /NP
-if ($LASTEXITCODE -ge 8) { throw "robocopy 失败，退出码 $LASTEXITCODE" }
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed, exit code $LASTEXITCODE" }
 
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage $name) -DestinationPath $zip -CompressionLevel Optimal
@@ -31,6 +34,6 @@ Compress-Archive -Path (Join-Path $stage $name) -DestinationPath $zip -Compressi
 $entries = ([System.IO.Compression.ZipFile]::OpenRead($zip)).Entries.Count
 $sizeMb = [Math]::Round((Get-Item $zip).Length / 1MB, 2)
 Write-Host "OK  $zip"
-Write-Host "    $entries 个条目 / $sizeMb MB"
+Write-Host "    $entries entries / $sizeMb MB"
 
 if (-not $KeepStage) { Remove-Item $stage -Recurse -Force }
