@@ -156,76 +156,112 @@ function catalogOf(domain: Domain) {
   };
 }
 
-/** 模板库：按分类分桶，用标题二元字重叠挑最贴近的案例缩略图；支持 q / category / limit / offset */
+type TplEntry = {
+  code: string;
+  category: string;
+  title?: string;
+  desc?: string;
+  template?: string;
+  keywords?: string[];
+  thumbs?: string[];
+  image?: string;
+  aspect?: string;
+  specId?: string;
+  actionId?: string;
+  structure?: string;
+  light?: string;
+  palette?: string;
+  [k: string]: unknown;
+};
+type TplPack = {
+  categories: Array<{ id: string; title: string; prefix?: string; accent?: string; note?: string; source?: string[]; count: number }>;
+  items: TplEntry[];
+};
+
+/** 模板库只构建一次：1870 条 + 案例缩略图打分，重复请求直接复用 */
+let tplCache: TplPack | null = null;
+
+async function loadTemplateData(): Promise<TplPack> {
+  if (tplCache) return tplCache;
+  const dir = join(REFS_DIR, "templates");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+  const categories: TplPack["categories"] = [];
+  const items: TplEntry[] = [];
+  type CaseThumb = { url: string; grams: Set<string>; seed: number };
+  const caseBuckets: Record<string, CaseThumb[]> = {};
+  const bigrams = (s: string): Set<string> => {
+    const t = String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+    const set = new Set<string>();
+    for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+    return set;
+  };
+  try {
+    const casesIdx = JSON.parse(await readFile(join(REFS_DIR, "cases", "index.json"), "utf8"));
+    for (const c of casesIdx.items ?? []) {
+      const bucket = (caseBuckets[c.category] ??= []);
+      if (bucket.length < 80) bucket.push({ url: `/refs/${c.file}`, grams: bigrams(c.title), seed: bucket.length });
+    }
+  } catch {
+    /* 图库缺失时模板照常返回 */
+  }
+  const pickThumbs = (category: string, text: string, seed: number): string[] => {
+    const arr = caseBuckets[category] ?? [];
+    if (!arr.length) return [];
+    const want = bigrams(text);
+    const scored = arr.map((c) => {
+      let hit = 0;
+      for (const g of want) if (c.grams.has(g)) hit++;
+      return { url: c.url, score: hit };
+    });
+    scored.sort((a, b) => b.score - a.score || ((a.url.length + seed) % 97) - ((b.url.length + seed) % 97));
+    const out: string[] = [];
+    for (const s of scored) {
+      if (out.length >= 2) break;
+      if (!out.includes(s.url)) out.push(s.url);
+    }
+    return out;
+  };
+  for (const file of files) {
+    const pack = JSON.parse(await readFile(join(dir, file), "utf8")) as {
+      category: string;
+      title: string;
+      prefix?: string;
+      accent?: string;
+      note?: string;
+      source?: string[];
+      items: TplEntry[];
+    };
+    categories.push({
+      id: pack.category,
+      title: pack.title,
+      prefix: pack.prefix,
+      accent: pack.accent,
+      note: pack.note,
+      source: pack.source ?? [],
+      count: pack.items.length,
+    });
+    for (const item of pack.items) {
+      const seed = Number(item.code.replace(/\D/g, "")) || 0;
+      items.push({ ...item, category: pack.category, thumbs: pickThumbs(pack.category, `${item.title} ${item.keywords?.join(" ") ?? ""}`, seed) });
+    }
+  }
+  const order = ["photo", "handdrawn", "magazine", "knowledge", "figurine", "sticker", "illustration", "product", "comic"];
+  categories.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  items.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.code.localeCompare(b.code, "en"));
+  tplCache = { categories, items };
+  return tplCache;
+}
+
+/** 模板库：支持 q / category / limit / offset */
 async function buildTemplates(url: URL): Promise<Response> {
   try {
-    const dir = join(REFS_DIR, "templates");
-    const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
-    const categories: unknown[] = [];
-    const items: unknown[] = [];
-    type CaseThumb = { url: string; grams: Set<string>; seed: number };
-    const caseBuckets: Record<string, CaseThumb[]> = {};
-    const bigrams = (s: string): Set<string> => {
-      const t = String(s || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
-      const set = new Set<string>();
-      for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
-      return set;
-    };
-    try {
-      const casesIdx = JSON.parse(await readFile(join(REFS_DIR, "cases", "index.json"), "utf8"));
-      for (const c of casesIdx.items ?? []) {
-        const bucket = (caseBuckets[c.category] ??= []);
-        if (bucket.length < 80) bucket.push({ url: `/refs/${c.file}`, grams: bigrams(c.title), seed: bucket.length });
-      }
-    } catch {
-      /* 图库缺失时模板照常返回 */
-    }
-    const pickThumbs = (category: string, text: string, seed: number): string[] => {
-      const arr = caseBuckets[category] ?? [];
-      if (!arr.length) return [];
-      const want = bigrams(text);
-      const scored = arr.map((c) => {
-        let hit = 0;
-        for (const g of want) if (c.grams.has(g)) hit++;
-        return { url: c.url, score: hit };
-      });
-      scored.sort((a, b) => b.score - a.score || ((a.url.length + seed) % 97) - ((b.url.length + seed) % 97));
-      const out: string[] = [];
-      for (const s of scored) {
-        if (out.length >= 2) break;
-        if (!out.includes(s.url)) out.push(s.url);
-      }
-      return out;
-    };
-    for (const file of files) {
-      const pack = JSON.parse(await readFile(join(dir, file), "utf8"));
-      categories.push({
-        id: pack.category,
-        title: pack.title,
-        prefix: pack.prefix,
-        accent: pack.accent,
-        note: pack.note,
-        source: pack.source ?? [],
-        count: pack.items.length,
-      });
-      for (const item of pack.items) {
-        const seed = Number(item.code.replace(/\D/g, "")) || 0;
-        items.push({ ...item, category: pack.category, thumbs: pickThumbs(pack.category, `${item.title} ${item.keywords?.join(" ") ?? ""}`, seed) });
-      }
-    }
-    const order = ["photo", "handdrawn", "magazine", "knowledge", "figurine", "sticker", "illustration", "product", "comic"];
-    (categories as Array<{ id: string }>).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-    (items as Array<{ code: string; category: string }>).sort(
-      (a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.code.localeCompare(b.code, "en"),
-    );
-
-    type TItem = { code: string; category: string; title?: string; desc?: string; template?: string; keywords?: string[] };
+    const { categories, items } = await loadTemplateData();
     const qs = (url.searchParams.get("q") ?? "").trim().toLowerCase();
     const category = url.searchParams.get("category") ?? "";
     const limit = Number(url.searchParams.get("limit") ?? 0);
     const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
 
-    let list = items as TItem[];
+    let list = items;
     if (category && category !== "all") list = list.filter((x) => x.category === category);
     if (qs) {
       list = list.filter((x) =>
@@ -246,6 +282,136 @@ async function buildTemplates(url: URL): Promise<Response> {
     });
   } catch {
     return json(404, { error: "模板库缺失：references/templates/*.json" });
+  }
+}
+
+/** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */
+async function buildLibrary(url: URL): Promise<Response> {
+  const REF_TITLE: Record<string, string> = {
+    social: "社媒卡",
+    infographic: "信息图",
+    comic: "漫画分镜",
+    ip: "IP 设计",
+    ecommerce: "电商",
+  };
+  const CASE_TITLE: Record<string, string> = {
+    photo: "照片",
+    handdrawn: "手绘",
+    magazine: "杂志海报",
+    knowledge: "知识图解",
+    figurine: "3D手办",
+    sticker: "表情",
+    illustration: "插画",
+    product: "产品",
+    comic: "漫画",
+  };
+  type LibEntry = {
+    kind: "ref" | "tpl" | "case";
+    code: string;
+    cat: string;
+    catKey: string;
+    catTitle: string;
+    title: string;
+    img: string;
+    aspect: string;
+    hay: string;
+    ref?: unknown;
+    tpl?: unknown;
+    kase?: unknown;
+  };
+  try {
+    const [tpls, refsRaw, casesRaw] = await Promise.all([
+      loadTemplateData(),
+      readFile(join(REFS_DIR, "manifest.json"), "utf8").catch(() => ""),
+      readFile(join(REFS_DIR, "cases", "index.json"), "utf8").catch(() => ""),
+    ]);
+    const refs = refsRaw ? (JSON.parse(refsRaw) as { types?: Array<Record<string, unknown>> }) : {};
+    const cases = casesRaw ? (JSON.parse(casesRaw) as { items?: Array<Record<string, unknown>>; sources?: unknown[] }) : {};
+
+    const entries: LibEntry[] = [];
+    for (const t of refs.types ?? []) {
+      const cat = String(t.category ?? "");
+      const file = String(t.file ?? "");
+      entries.push({
+        kind: "ref",
+        code: String(t.code),
+        cat,
+        catKey: `ref:${cat}`,
+        catTitle: REF_TITLE[cat] || cat,
+        title: String(t.title ?? t.code),
+        img: file ? `/api/refs/cases/handraw/types/${file}` : "",
+        aspect: String(t.aspect ?? ""),
+        hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(Array.isArray(t.keywords) ? t.keywords.join(" ") : "")}`.toLowerCase(),
+        ref: t,
+      });
+    }
+    for (const t of tpls.items) {
+      entries.push({
+        kind: "tpl",
+        code: t.code,
+        cat: t.category,
+        catKey: t.category,
+        catTitle: tpls.categories.find((c) => c.id === t.category)?.title ?? t.category,
+        title: t.title ?? t.code,
+        img: (t.thumbs && t.thumbs[0]) || (t.image ? `/api/refs/${t.image}` : ""),
+        aspect: t.aspect ?? "",
+        hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(t.keywords ?? []).join(" ")} ${t.template ?? ""}`.toLowerCase(),
+        tpl: t,
+      });
+    }
+    for (const c of cases.items ?? []) {
+      const cat = String(c.category ?? "");
+      const file = String(c.file ?? "");
+      entries.push({
+        kind: "case",
+        code: String(c.id),
+        cat,
+        catKey: cat,
+        catTitle: CASE_TITLE[cat] || cat,
+        title: String(c.title ?? c.id),
+        img: file ? `/api/refs/${file}` : "",
+        aspect: c.w && c.h ? `${c.w}:${c.h}` : "",
+        hay: `${c.id} ${c.title ?? ""} ${c.prompt ?? ""} ${c.source ?? ""}`.toLowerCase(),
+        kase: c,
+      });
+    }
+
+    const catTitles: Record<string, string> = {};
+    for (const c of tpls.categories) catTitles[c.id] = c.title;
+    for (const [k, v] of Object.entries(CASE_TITLE)) if (!catTitles[k]) catTitles[k] = v;
+
+    const qs = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+    const kind = url.searchParams.get("kind") ?? "all";
+    const cat = url.searchParams.get("cat") ?? "all";
+    const limit = Math.max(0, Number(url.searchParams.get("limit") ?? 60));
+    const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
+
+    const facets: Record<string, number> = { all: entries.length };
+    for (const e of entries) facets[e.kind] = (facets[e.kind] || 0) + 1;
+
+    const pool = kind === "all" ? entries : entries.filter((e) => e.kind === kind);
+    const catCounts: Record<string, number> = { all: pool.length };
+    for (const e of pool) catCounts[e.catKey] = (catCounts[e.catKey] || 0) + 1;
+
+    let list = pool;
+    if (cat !== "all") list = list.filter((e) => e.catKey === cat);
+    if (qs) list = list.filter((e) => e.hay.includes(qs));
+
+    const total = list.length;
+    const items = limit > 0 ? list.slice(offset, offset + limit) : list;
+    return json(200, {
+      version: "0.5.0",
+      items,
+      total,
+      offset,
+      limit: limit > 0 ? limit : total,
+      facets,
+      catCounts,
+      catTitles,
+      sources: cases.sources ?? [],
+    });
+  } catch {
+    return json(404, { error: "图库数据缺失：references/manifest.json 或 references/templates/*.json" });
   }
 }
 
@@ -478,6 +644,8 @@ export async function handleApi(request: Request): Promise<Response> {
     }
 
     if (method === "GET" && pathname === "/templates") return buildTemplates(url);
+
+    if (method === "GET" && pathname === "/library") return buildLibrary(url);
 
     if (method === "GET" && pathname === "/references") {
       try {

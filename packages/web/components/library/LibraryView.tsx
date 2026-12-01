@@ -2,16 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, refUrl } from "@/lib/api";
-import type {
-  CaseItem,
-  CasesDoc,
-  LightboxItem,
-  RefType,
-  RefsDoc,
-  TplCategory,
-  TplItem,
-  TplsDoc,
-} from "@/lib/types";
+import type { CaseItem, CaseSource, LightboxItem, RefType, TplItem } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
 import { useToast } from "@/components/Toast";
 
@@ -52,11 +43,23 @@ type LibItem = {
   title: string;
   img: string;
   aspect: string;
-  hay: string;
   ref?: RefType;
   tpl?: TplItem;
   kase?: CaseItem;
 };
+
+type LibDoc = {
+  items: LibItem[];
+  total: number;
+  offset: number;
+  limit: number;
+  facets: Record<string, number>;
+  catCounts: Record<string, number>;
+  catTitles?: Record<string, string>;
+  sources: CaseSource[];
+};
+
+const PAGE = 120;
 
 type Selection =
   | { kind: "ref"; data: RefType }
@@ -66,127 +69,61 @@ type Selection =
 
 export function LibraryView() {
   const { toast, toastView } = useToast();
-  const [refs, setRefs] = useState<RefsDoc | null>(null);
-  const [tpls, setTpls] = useState<TplsDoc | null>(null);
-  const [cases, setCases] = useState<CasesDoc | null>(null);
+  const [doc, setDoc] = useState<LibDoc | null>(null);
   const [kind, setKind] = useState("all");
   const [cat, setCat] = useState("all");
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
-  const [limit, setLimit] = useState(240);
+  const [limit, setLimit] = useState(PAGE);
+  const [loading, setLoading] = useState(true);
   const [sel, setSel] = useState<Selection>(null);
   const [lb, setLb] = useState<{ items: LightboxItem[]; index: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      const params = new URLSearchParams({ kind, cat: cat === "all" ? "all" : cat, limit: String(limit) });
+      const q = query.trim();
+      if (q) params.set("q", q);
       try {
-        const [r, t, c] = await Promise.all([
-          api<RefsDoc>("/references"),
-          api<TplsDoc>("/templates"),
-          api<CasesDoc>("/cases"),
-        ]);
-        if (!alive) return;
-        setRefs(r);
-        setTpls(t);
-        setCases(c);
+        const d = await api<LibDoc>(`/library?${params.toString()}`);
+        if (alive) setDoc(d);
       } catch (e) {
-        toast(`图库加载失败：${(e as Error).message}`, true);
+        if (alive) toast(`图库加载失败：${(e as Error).message}`, true);
+      } finally {
+        if (alive) setLoading(false);
       }
-    })();
+    }, query.trim() ? 300 : 0);
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
-  }, [toast]);
+  }, [kind, cat, query, limit, toast]);
 
-  const items = useMemo<LibItem[]>(() => {
-    const out: LibItem[] = [];
-    if (refs) {
-      for (const t of refs.types) {
-        out.push({
-          kind: "ref",
-          code: t.code,
-          cat: t.category,
-          catKey: `ref:${t.category}`,
-          catTitle: REF_CAT_LABEL[t.category] || t.category,
-          title: t.title,
-          img: refUrl(`cases/handraw/types/${t.file}`),
-          aspect: t.aspect,
-          ref: t,
-          hay: `${t.code} ${t.title} ${t.desc || ""} ${(t.keywords || []).join(" ")}`.toLowerCase(),
-        });
-      }
-    }
-    if (tpls) {
-      for (const t of tpls.items) {
-        out.push({
-          kind: "tpl",
-          code: t.code,
-          cat: t.category,
-          catKey: t.category,
-          catTitle: (tpls.categories.find((c) => c.id === t.category) || ({} as TplCategory)).title || t.category,
-          title: t.title,
-          img: (t.thumbs && t.thumbs[0]) || "",
-          aspect: t.aspect,
-          tpl: t,
-          hay: `${t.code} ${t.title} ${t.desc || ""} ${(t.keywords || []).join(" ")} ${t.template || ""}`.toLowerCase(),
-        });
-      }
-    }
-    if (cases) {
-      for (const c of cases.items) {
-        out.push({
-          kind: "case",
-          code: c.id,
-          cat: c.category,
-          catKey: c.category,
-          catTitle: CASE_CAT_LABEL[c.category] || c.category,
-          title: c.title || c.id,
-          img: refUrl(c.file),
-          aspect: "",
-          kase: c,
-          hay: `${c.id} ${c.title || ""} ${c.prompt || ""} ${c.source}`.toLowerCase(),
-        });
-      }
-    }
-    return out;
-  }, [refs, tpls, cases]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((x) => {
-      if (kind !== "all" && x.kind !== kind) return false;
-      if (cat !== "all" && x.catKey !== cat) return false;
-      if (q && !x.hay.includes(q)) return false;
-      return true;
-    });
-  }, [items, kind, cat, query]);
-
-  const slice = filtered.slice(0, limit);
-  const kindCount = useMemo(() => {
-    const c: Record<string, number> = { all: items.length };
-    for (const x of items) c[x.kind] = (c[x.kind] || 0) + 1;
-    return c;
-  }, [items]);
+  const items = doc?.items ?? [];
+  const total = doc?.total ?? 0;
+  const slice = items;
+  const kindCount = doc?.facets ?? {};
+  const sources = doc?.sources ?? [];
 
   const catDefs = useMemo(() => {
-    const pool = kind === "all" ? items : items.filter((x) => x.kind === kind);
-    const counts: Record<string, number> = { all: pool.length };
-    for (const x of pool) counts[x.catKey] = (counts[x.catKey] || 0) + 1;
+    const counts = doc?.catCounts ?? {};
     const defs: [string, string][] = [["all", "全部"]];
-    const showRef = kind === "all" || kind === "ref";
-    const showTpl = kind === "all" || kind === "tpl" || kind === "case";
-    if (showRef) for (const k of Object.keys(REF_CAT_LABEL)) if (counts[`ref:${k}`]) defs.push([`ref:${k}`, REF_CAT_LABEL[k]]);
-    if (showTpl) for (const k of Object.keys(CASE_CAT_LABEL)) if (counts[k]) defs.push([k, CASE_CAT_LABEL[k]]);
+    for (const [key, n] of Object.entries(counts)) {
+      if (key === "all" || !n) continue;
+      const label = doc?.catTitles?.[key] || (key.startsWith("ref:") ? REF_CAT_LABEL[key.slice(4)] || key.slice(4) : key);
+      defs.push([key, label]);
+    }
     return { defs, counts };
-  }, [items, kind]);
+  }, [doc?.catCounts, doc?.catTitles]);
 
   const zoomList = useMemo<LightboxItem[]>(
     () =>
-      slice
+      items
         .filter((x) => x.img)
         .map((x) => ({ src: x.img, caption: `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}` })),
-    [slice],
+    [items],
   );
 
   const openLb = useCallback(
@@ -206,17 +143,8 @@ export function LibraryView() {
     }
   };
 
-  const refList: LightboxItem[] = (refs?.types || []).map((t) => ({
-    src: refUrl(`cases/handraw/types/${t.file}`),
-    caption: `${t.code} · ${t.title}`,
-  }));
-
-  const caseList: LightboxItem[] = (cases?.items || [])
-    .filter((c) => c.file)
-    .map((c) => ({ src: refUrl(c.file), caption: `${c.title || c.id} · ${CASE_CAT_LABEL[c.category] || c.category}` }));
-
   const desc = query.trim()
-    ? `筛出 ${filtered.length} / ${items.length} 条（版式 ${kindCount.ref || 0} · 模板 ${kindCount.tpl || 0} · 样张 ${kindCount.case || 0}），点缩略图放大，点标题看详情。`
+    ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），点缩略图放大，点标题看详情。`
     : `版式参考 ${kindCount.ref || 0} 张（看结构）· 提示词模板 ${kindCount.tpl || 0} 条（看写法）· 案例样张 ${kindCount.case || 0} 张（看真实成品），混在一个网格里筛，点缩略图可放大。`;
 
   return (
@@ -244,7 +172,7 @@ export function LibraryView() {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
-            setLimit(240);
+            setLimit(PAGE);
           }}
         />
         <button
@@ -253,7 +181,7 @@ export function LibraryView() {
             setQuery("");
             setKind("all");
             setCat("all");
-            setLimit(240);
+            setLimit(PAGE);
           }}
         >
           清空
@@ -268,7 +196,7 @@ export function LibraryView() {
             onClick={() => {
               setKind(k);
               setCat("all");
-              setLimit(240);
+              setLimit(PAGE);
             }}
           >
             {label}
@@ -284,7 +212,7 @@ export function LibraryView() {
             className={`chipbtn${cat === k ? " on" : ""}`}
             onClick={() => {
               setCat(k);
-              setLimit(240);
+              setLimit(PAGE);
             }}
           >
             {label}
@@ -294,7 +222,7 @@ export function LibraryView() {
       </div>
 
       <div className={`grid refgrid${zoom === 2 ? " big" : ""}`} style={{ marginTop: 4 }}>
-        {!slice.length && <div className="empty">没有匹配的条目。</div>}
+        {!loading && !slice.length && <div className="empty">没有匹配的条目。</div>}
         {slice.map((x) => {
           const on =
             (sel?.kind === "ref" && sel.data.code === x.code && x.kind === "ref") ||
@@ -344,17 +272,18 @@ export function LibraryView() {
         })}
       </div>
 
-      {filtered.length > slice.length && (
+      {!loading && total > slice.length && (
         <div className="row" style={{ marginTop: 14 }}>
-          <button className="ghost" onClick={() => setLimit((n) => n + 240)}>
-            加载更多（已显示 {slice.length} / {filtered.length}）
+          <button className="ghost" onClick={() => setLimit((n) => n + PAGE)}>
+            加载更多（已显示 {slice.length} / {total}）
           </button>
         </div>
       )}
+      {loading && <div className="hint" style={{ marginTop: 10 }}>加载中…</div>}
 
       {sel?.kind === "ref" && (
         <div className="panel refdetail">
-          <div className="bigshot" onClick={() => openLb(refUrl(`cases/handraw/types/${sel.data.file}`), refList, `${sel.data.code} · ${sel.data.title}`)}>
+          <div className="bigshot" onClick={() => openLb(refUrl(`cases/handraw/types/${sel.data.file}`), zoomList, `${sel.data.code} · ${sel.data.title}`)}>
             <img src={refUrl(`cases/handraw/types/${sel.data.file}`)} alt={sel.data.code} />
           </div>
           <div>
@@ -469,14 +398,14 @@ export function LibraryView() {
 
       {sel?.kind === "case" && (
         <div className="panel refdetail">
-          <div className="bigshot" onClick={() => openLb(refUrl(sel.data.file), caseList, `${sel.data.title || sel.data.id} · ${CASE_CAT_LABEL[sel.data.category] || sel.data.category}`)}>
+          <div className="bigshot" onClick={() => openLb(refUrl(sel.data.file), zoomList, `${sel.data.title || sel.data.id} · ${CASE_CAT_LABEL[sel.data.category] || sel.data.category}`)}>
             <img src={refUrl(sel.data.file)} alt="" />
           </div>
           <div>
             <h2>{sel.data.title || sel.data.id}</h2>
             <div className="tagrow">
               <span className="chip">{CASE_CAT_LABEL[sel.data.category] || sel.data.category}</span>
-              <span className="chip">{(cases?.sources.find((s) => s.id === sel.data.source) || {}).name || sel.data.source}</span>
+              <span className="chip">{(sources.find((s) => s.id === sel.data.source) || {}).name || sel.data.source}</span>
               {sel.data.author && <span className="chip">{sel.data.author}</span>}
               {sel.data.w && <span className="chip">{sel.data.w}×{sel.data.h}</span>}
             </div>
@@ -499,7 +428,7 @@ export function LibraryView() {
               </button>
             </div>
             <div className="hint" style={{ marginTop: 8 }}>
-              许可：{(cases?.sources.find((s) => s.id === sel.data.source) || {}).licence || ""}　署名与原始作品请回来源仓库核对。
+              许可：{(sources.find((s) => s.id === sel.data.source) || {}).licence || ""}　署名与原始作品请回来源仓库核对。
             </div>
           </div>
         </div>
