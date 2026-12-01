@@ -220,6 +220,7 @@
   .lb-bar .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lb-bar button { background: transparent; border-color: rgba(255, 255, 255, .32); color: #fff; padding: 5px 11px; font-size: 12.5px; }
   .lb-bar button:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .1); }
+  .lb-bar .lb-count { font-family: var(--mono); font-size: 12px; color: #cfc4b8; padding: 0 4px; }
   .lb-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 18px 18px; overflow: auto; }
   .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 22px 60px rgba(0, 0, 0, .5); cursor: zoom-in; background: #fff; }
   .lb-stage img.natural { max-width: none; max-height: none; width: auto; height: auto; cursor: zoom-out; }
@@ -490,6 +491,9 @@
 <div class="lightbox" id="lightbox" hidden>
   <div class="lb-bar">
     <span class="grow" id="lbCap"></span>
+    <span class="lb-count" id="lbCount" hidden></span>
+    <button id="lbPrev" hidden>‹ 上一张</button>
+    <button id="lbNext" hidden>下一张 ›</button>
     <button id="lbNew">新窗口打开</button>
     <button id="lbClose">关闭</button>
   </div>
@@ -564,18 +568,48 @@ $("btnBackGal").onclick = () => switchPage("gallery");
 
 /* ---------------- 图片放大（灯箱） ---------------- */
 
-function openLightbox(src, caption) {
-  if (!src) return;
-  const lb = $("lightbox");
+let lbList = [];
+let lbIndex = 0;
+
+function lbShow() {
+  const item = lbList[lbIndex] || { src: "", caption: "" };
   const img = $("lbImg");
   img.classList.remove("natural");
-  img.src = src;
-  $("lbCap").textContent = caption || "";
-  lb.dataset.src = src;
-  lb.hidden = false;
-  document.body.style.overflow = "hidden";
+  img.src = item.src || "";
+  $("lbCap").textContent = item.caption || "";
+  $("lightbox").dataset.src = item.src || "";
+  const multi = lbList.length > 1;
+  $("lbCount").hidden = !multi;
+  $("lbPrev").hidden = !multi;
+  $("lbNext").hidden = !multi;
+  $("lbCount").textContent = multi ? `${lbIndex + 1} / ${lbList.length}` : "";
+  $("lbPrev").disabled = lbIndex <= 0;
+  $("lbNext").disabled = lbIndex >= lbList.length - 1;
   $("lbStage").scrollTop = 0;
   $("lbStage").scrollLeft = 0;
+}
+
+function lbStep(delta) {
+  const next = lbIndex + delta;
+  if (next < 0 || next >= lbList.length) return;
+  lbIndex = next;
+  lbShow();
+}
+
+// list 可选：[{ src, caption }]，传入即可用「上一张 / 下一张」在同组图里翻
+function openLightbox(src, caption, list) {
+  if (!src && !(Array.isArray(list) && list.length)) return;
+  if (Array.isArray(list) && list.length) {
+    lbList = list;
+    const found = list.findIndex((x) => x.src === src);
+    lbIndex = found >= 0 ? found : 0;
+  } else {
+    lbList = [{ src, caption }];
+    lbIndex = 0;
+  }
+  $("lightbox").hidden = false;
+  document.body.style.overflow = "hidden";
+  lbShow();
 }
 
 function closeLightbox() {
@@ -584,19 +618,26 @@ function closeLightbox() {
   lb.hidden = true;
   lb.removeAttribute("data-src");
   $("lbImg").removeAttribute("src");
+  lbList = [];
+  lbIndex = 0;
   document.body.style.overflow = "";
 }
 
 $("lbClose").onclick = closeLightbox;
+$("lbPrev").onclick = () => lbStep(-1);
+$("lbNext").onclick = () => lbStep(1);
 $("lbNew").onclick = () => {
   const src = $("lightbox").dataset.src;
   if (src) window.open(src, "_blank", "noopener");
 };
-// 点图在原尺寸 / 适应屏幕之间切换，点空白处或按 Esc 关闭
+// 点图在原尺寸 / 适应屏幕之间切换，点空白处或按 Esc 关闭，左右方向键翻页
 $("lbImg").onclick = () => $("lbImg").classList.toggle("natural");
 $("lbStage").onclick = (e) => { if (e.target === $("lbStage")) closeLightbox(); };
 document.addEventListener("keydown", (e) => {
-  if (!$("lightbox").hidden && e.key === "Escape") closeLightbox();
+  if ($("lightbox").hidden) return;
+  if (e.key === "Escape") closeLightbox();
+  else if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); lbStep(1); }
 });
 
 /* ---------------- 画廊 ---------------- */
@@ -651,6 +692,11 @@ function renderGallery() {
     grid.innerHTML = '<div class="empty">还没有这类产物 —— 把图片拖到页面上，或去「工具」页上传一张。</div>';
     return;
   }
+  const zoomList = rows.filter(({ e }) => isImageEntry(e)).map(({ e, i }) => {
+    const label = e.note || e.actionId || groupOf(e);
+    const size = e.width && e.height ? `${e.width}×${e.height}` : e.mime;
+    return { src: `/asset?id=${e.id}`, caption: `${codeOf(i)} · ${label} · ${size}` };
+  });
   for (const { e, i } of rows) {
     const tile = document.createElement("div");
     tile.className = "tile" + (state.zoom === 2 ? " big" : "") + (state.sel && state.sel.id === e.id ? " on" : "");
@@ -671,7 +717,8 @@ function renderGallery() {
     if (zoom) {
       zoom.onclick = (ev) => {
         ev.stopPropagation();
-        openLightbox(`/asset?id=${e.id}`, `${codeOf(i)} · ${label} · ${e.width && e.height ? e.width + "×" + e.height : e.mime}`);
+        const src = `/asset?id=${e.id}`;
+        openLightbox(src, zoomList.find((x) => x.src === src)?.caption || "", zoomList);
       };
     }
     grid.appendChild(tile);
@@ -703,7 +750,15 @@ function selectEntry(entry, quiet) {
   if (isImageEntry(entry)) {
     preview.innerHTML = `<img src="/asset?id=${entry.id}" alt="${esc(entry.id)}" />`;
     const pv = preview.querySelector("img");
-    if (pv) pv.onclick = () => openLightbox(pv.getAttribute("src"), `${codeOf(idx)} · ${entry.note || entry.actionId || groupOf(entry)}`);
+    if (pv) {
+      const src = `/asset?id=${entry.id}`;
+      const list = state.entries.filter(isImageEntry).map((x) => {
+        const li = state.entries.findIndex((y) => y.id === x.id);
+        const sz = x.width && x.height ? `${x.width}×${x.height}` : x.mime;
+        return { src: `/asset?id=${x.id}`, caption: `${codeOf(li)} · ${x.note || x.actionId || groupOf(x)} · ${sz}` };
+      });
+      pv.onclick = () => openLightbox(src, list.find((x) => x.src === src)?.caption || "", list);
+    }
   } else if (entry.text) {
     preview.innerHTML = `<pre class="meta" style="max-height:360px;overflow:auto;white-space:pre-wrap;color:#2a2320">${esc(entry.text)}</pre>`;
   } else {
@@ -775,7 +830,10 @@ function showRefDetail(t) {
       <div class="hint" style="margin-top:8px">图型与预览图：handraw-style（yang0）· 按其许可保留署名</div>
     </div>`;
   const refBig = box.querySelector(".bigshot img");
-  if (refBig) refBig.onclick = () => openLightbox(refBig.getAttribute("src"), `${t.code} · ${t.title}`);
+  if (refBig) {
+    const refList = (state.refs?.types || []).map((x) => ({ src: `/refs/handraw/types/${x.file}`, caption: `${x.code} · ${x.title}` }));
+    refBig.onclick = () => openLightbox(refBig.getAttribute("src"), `${t.code} · ${t.title}`, refList);
+  }
   $("copyRefCmd").onclick = async () => {
     try {
       await navigator.clipboard.writeText(cmd);
@@ -866,7 +924,8 @@ function showTplDetail(t) {
     renderLibrary();
   };
   box.querySelectorAll(".tplthumbs img").forEach((img) => {
-    img.onclick = () => openLightbox(img.dataset.big, `${t.code} · 同类案例样张`);
+    const thumbList = (t.thumbs || []).map((u) => ({ src: u, caption: `${t.code} · 同类案例样张` }));
+    img.onclick = () => openLightbox(img.dataset.big, `${t.code} · 同类案例样张`, thumbList);
   });
 }
 
@@ -914,7 +973,11 @@ function showCaseDetail(c) {
       </div>
       <div class="hint" style="margin-top:8px">许可：${esc(src.licence || "")}　署名与原始作品请回来源仓库核对。</div>
     </div>`;
-  $("caseBig").onclick = () => openLightbox(`/refs/${c.file}`, `${c.title || c.id} · ${CASE_CAT_LABEL[c.category] || c.category}`);
+  const caseList = (state.cases?.items || []).filter((x) => x.file).map((x) => ({
+    src: `/refs/${x.file}`,
+    caption: `${x.title || x.id} · ${CASE_CAT_LABEL[x.category] || x.category}`,
+  }));
+  $("caseBig").onclick = () => openLightbox(`/refs/${c.file}`, `${c.title || c.id} · ${CASE_CAT_LABEL[c.category] || c.category}`, caseList);
   const cp = $("copyCasePrompt");
   if (cp) cp.onclick = async () => {
     try { await navigator.clipboard.writeText(c.prompt); toast("提示词已复制"); } catch { toast("复制失败", true); }
@@ -1041,6 +1104,10 @@ function renderLibrary() {
     return;
   }
   const slice = rows.slice(0, state.libLimit || 240);
+  // 灯箱翻页只在「当前可见的这批」里走，避免翻到没加载的条目
+  const zoomList = slice
+    .filter((x) => x.img)
+    .map((x) => ({ src: x.img, caption: `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}` }));
   for (const x of slice) {
     const on =
       (x.kind === "ref" && state.refSel && state.refSel.code === x.code) ||
@@ -1058,7 +1125,7 @@ function renderLibrary() {
     };
     const shot = tile.querySelector(".shot");
     if (shot && x.img) {
-      shot.onclick = (ev) => { ev.stopPropagation(); openLightbox(x.img, capText); };
+      shot.onclick = (ev) => { ev.stopPropagation(); openLightbox(x.img, capText, zoomList); };
     }
     grid.appendChild(tile);
   }

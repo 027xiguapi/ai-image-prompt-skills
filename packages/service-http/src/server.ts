@@ -195,7 +195,8 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       const html = await readFile(join(WEB_DIR, "index.html"));
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-length": html.length });
+      // 页面本身每次校验一次，避免浏览器拿着旧 HTML 而接口已是新结构
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-length": html.length, "cache-control": "no-cache" });
       res.end(html);
       return;
     }
