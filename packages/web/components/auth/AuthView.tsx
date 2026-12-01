@@ -46,8 +46,8 @@ export function AuthView() {
     <main className="page authpage">
       <div className="authcard">
         <div className="authside">
-          <span className="mark">MF</span>
-          <h2>欢迎回到 MediaForge</h2>
+          <span className="mark">奶</span>
+          <h2>欢迎回到奶茶圈</h2>
           <p>登录后可管理自己的账号，管理员还能维护整个工作台的用户与权限。</p>
           <ul className="authpoints">
             <li>会话保存在服务端，密码使用 scrypt 加盐哈希</li>

@@ -22,7 +22,7 @@ export function OpsPanel({ entryId, onDone }: { entryId: string; onDone: (entry:
   const [h, setH] = useState(240);
   const [brightness, setBrightness] = useState(1.15);
   const [saturation, setSaturation] = useState(1.1);
-  const [text, setText] = useState("MediaForge");
+  const [text, setText] = useState("奶茶圈");
   const [queue, setQueue] = useState<EditOp[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -31,7 +31,7 @@ export function OpsPanel({ entryId, onDone }: { entryId: string; onDone: (entry:
     if (kind === "crop") return { op: "crop", x, y, width: w, height: h };
     if (kind === "remove") return { op: "remove", x, y, width: w, height: h };
     if (kind === "grade") return { op: "grade", brightness, saturation };
-    if (kind === "text") return { op: "text", text: text || "MediaForge", x, y, size: 32, color: "#2a2320" };
+    if (kind === "text") return { op: "text", text: text || "奶茶圈", x, y, size: 32, color: "#2a2320" };
     return null;
   }
 

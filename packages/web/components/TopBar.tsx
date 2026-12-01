@@ -42,9 +42,9 @@ export function TopBar() {
     <>
       <div className="topbar">
         <Link className="brand" href="/">
-          <span className="mark">MF</span>
+          <span className="mark">奶</span>
           <span className="brandtext">
-            <b>MediaForge</b>
+            <b>奶茶圈</b>
             <small>图像创作工作台</small>
           </span>
         </Link>

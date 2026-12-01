@@ -1,4 +1,7 @@
-# MediaForge
+# 奶茶圈
+
+> 对外品牌叫**奶茶圈**；引擎与代码标识仍是 `mediaforge`（包名 `@mediaforge/*`、`mediaforge.config.json`、MCP / SKILL 包名）。
+> 名字只换在用户看得见的地方，仓库标识不动——这样 `import "@mediaforge/kernel"` 不会被品牌改名波及。
 
 跨 Agent 的结构化媒体编排框架：**图片 / 视频 / 音频三个领域模块 + 一套共享内核**。
 融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约、[dsh-images](https://github.com/kadaliao/dsh-images) 的执行与画廊、[dsh-drawai](https://github.com/fourzkw/dsh-drawai) 的时间轴与画布。
@@ -42,6 +45,18 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 数据目录默认 `<repo>/studio`，可用 `MEDIAFORGE_STUDIO_DIR` / `MEDIAFORGE_CONFIG` 覆盖。结构、路由表与迁移映射见 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)，包内说明见 [`packages/web/README.md`](packages/web/README.md)。
 
 可选的 QQ 互联登录与积分（登录后生成类接口按次扣分，未登录匿名可用）见 [`docs/15-QQ登录与积分.md`](docs/15-QQ登录与积分.md)；凭据配置模板见 `packages/web/.env.example`。
+
+### PostgreSQL 用户管理
+
+`packages/web` 另带一套 PostgreSQL 账号体系（与 QQ 登录并存、cookie 独立），包含注册登录、服务端会话、角色（admin/user）、启停、密码修改、分页搜索与操作审计：
+
+```bash
+pnpm --filter @mediaforge/web db:init   # 建库/建表/写 .env.local/播种管理员；默认 admin@mediaforge.local
+pnpm --filter @mediaforge/web dev
+# /login 登录；管理员顶栏出现「用户管理」，或访问 /users
+```
+
+连接串只从 `DATABASE_URL` 读取，模板见 `packages/web/.env.example`；`db:init` 的管理员连接、库名、初始管理员均可用 `MF_ADMIN_DATABASE_URL` / `MF_DB_*` / `MF_ADMIN_*` 环境变量覆盖。密码用 scrypt 加盐哈希，会话 token 只以 SHA-256 摘要落库。接口：`POST /api/auth/{register,login,logout}`、`GET /api/auth/me`、`GET|POST /api/users`、`GET|PATCH|DELETE /api/users/:id`、`GET /api/audit`。未配置数据库时只有这些接口报 503，工作台其余功能不受影响。
 
 页面按 handraw-style 的编号画廊风格做：米白底 + 砖红主色，**画廊页给每条资产发一个编号**（`MF-001`、`MF-002`…，按入库倒序稳定编号），有分类筛选（全部/图片/文本/画布/快照）和 1x / 2x 缩略图档位，点卡片直接进工具台。七个页面：
 
@@ -208,6 +223,7 @@ pnpm sync:layouts                           # 解析上游 LAYOUTS.md → 170 �
 pnpm build:library                         # 产物 dist/skill-library（含画廊与缩略图，约 60 MB）
 node scripts/verify-library-skill.mjs      # 14 项自检：计数 / 编号唯一 / 资产齐全 / 官方原文 / 入口联调
 
+pnpm --filter @mediaforge/web db:init        # 可选：初始化 PostgreSQL 用户系统（见上文）
 pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
 
 ## 从 GitHub 构建可安装包

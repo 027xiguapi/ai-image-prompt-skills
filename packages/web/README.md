@@ -1,6 +1,6 @@
 # @mediaforge/web · Studio 工作台（Next.js 全栈）
 
-MediaForge 唯一的前端，也是唯一的后端入口。页面和接口都在这个 Next 应用里，**没有独立后端进程、没有反向代理、没有第二套页面**。
+奶茶圈（引擎 `mediaforge`）唯一的前端，也是唯一的后端入口。页面和接口都在这个 Next 应用里，**没有独立后端进程、没有反向代理、没有第二套页面**。
 
 - 页面：`app/` 下七个路由（画廊 / 图库 / 工具 / 画布 / 时间轴 / 快照 / 能力表）；
 - 接口：`app/api/[...path]/route.ts` 一条通配 Route Handler，交给 `lib/server/api.ts` 的 `handleApi(request)`；

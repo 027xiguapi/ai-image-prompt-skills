@@ -123,7 +123,7 @@
     @apply mr-1.5 flex items-center gap-2.5 no-underline;
   }
   .brand .mark {
-    @apply grid size-[34px] place-items-center rounded-[9px] bg-accent text-[15px] font-extrabold tracking-[-.5px] text-white shadow-[0_3px_8px_rgba(176,57,42,.28)];
+    @apply grid size-[34px] place-items-center rounded-[9px] bg-accent text-[17px] font-extrabold text-white shadow-[0_3px_8px_rgba(176,57,42,.28)];
   }
   .brandtext {
     @apply flex flex-col leading-[1.15];
@@ -969,7 +969,7 @@
     @apply flex flex-col gap-3 bg-[#1d1a17] px-[30px] py-[38px] text-white;
   }
   .authside .mark {
-    @apply mb-1 grid size-[38px] place-items-center rounded-[9px] bg-accent text-[16px] font-extrabold text-white;
+    @apply mb-1 grid size-[38px] place-items-center rounded-[9px] bg-accent text-[19px] font-extrabold text-white;
   }
   .authside h2 {
     @apply m-0 text-[21px] leading-[1.3];
