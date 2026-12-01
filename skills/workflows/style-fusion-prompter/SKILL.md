@@ -5,7 +5,7 @@ description: 跨媒介「角色视觉语言 × 场景视觉语言」双风格融
 
 # 跨媒介风格融合提示词生成器
 
-生成「角色视觉语言 × 场景视觉语言」共存的高张力融合画面。工作流采集融合维度并编排编号；共存控制段逐字保留在 `references/fusion-clauses.md`，由内核入口拼装。
+生成「角色视觉语言 × 场景视觉语言」共存的高张力融合画面。工作流采集融合维度并编排编号；共存控制段逐字保留在 `references/fusion-clauses.md`，由内核入口拼装（见 `../_shared/orchestration-contract.md`）。
 
 ## 1. 激活方式
 
