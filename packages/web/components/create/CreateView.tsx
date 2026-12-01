@@ -42,12 +42,16 @@ type AgentResult = {
   error?: string;
 };
 
-type RemixKind = "ref" | "tpl" | "case";
+type RemixKind = "ref" | "tpl" | "case" | "asset";
 type RemixSource = {
   kind: RemixKind;
   code: string;
   title: string;
   img: string;
+  /** 选中案例图在 references/ 下的相对路径，作为二次创作的视觉参考 */
+  sourceFile?: string;
+  /** 首页「最新」里的已有作品作为参考图时，用画廊 id 从服务端取原图 */
+  sourceAssetId?: string;
   prompt: string;
   actionId: string;
   specId: string;
@@ -76,7 +80,7 @@ const AGENT_SAMPLES = [
   "像素风独立游戏封面，夜景霓虹",
 ];
 
-const KIND_LABEL: Record<RemixKind, string> = { ref: "版式", tpl: "模板", case: "样张" };
+const KIND_LABEL: Record<RemixKind, string> = { ref: "版式", tpl: "模板", case: "样张", asset: "我的作品" };
 const DEFAULT_COLORS = ["C-26", "C-34"];
 
 const TOKEN_RE = /\{([^{}]+)\}/g;
@@ -230,10 +234,28 @@ export function CreateView() {
             code: itemCode,
             title: hit.title || hit.id,
             img: refUrl(hit.file),
+            sourceFile: hit.file,
             prompt: hit.prompt || "",
             actionId: "A-002",
             specId: "SP-01",
             aspect: hit.w && hit.h ? `${hit.w}:${hit.h}` : "",
+          });
+        } else if (kind === "asset") {
+          // 首页「最新」里的已有作品：从画廊读回条目，把这张图当视觉参考
+          const d = await api<{ entry: GalleryEntry }>(`/gallery?id=${encodeURIComponent(itemCode)}`);
+          if (!d.entry) throw new Error(`作品不存在：${itemCode}`);
+          if (!alive) return;
+          const e = d.entry;
+          setRemix({
+            kind: "asset",
+            code: itemCode,
+            title: e.note || e.actionId || "我的作品",
+            img: assetUrl(itemCode),
+            sourceAssetId: itemCode,
+            prompt: "",
+            actionId: e.actionId || "A-002",
+            specId: "SP-01",
+            aspect: e.width && e.height ? `${e.width}:${e.height}` : "",
           });
         } else {
           throw new Error(`不认识的二次创作来源：${kind}`);
@@ -421,7 +443,14 @@ export function CreateView() {
       const res = await api<RemixResult>("/remix", {
         method: "POST",
         body: JSON.stringify({
+          remixKind: remix.kind,
           refCode: remix.kind === "ref" ? remix.code : "",
+          // 选中案例图：服务端据此读取原图做视觉参考（本机合成时会铺成底图）
+          sourceFile: remix.sourceFile || "",
+          // 首页「最新」已有作品作为参考图时的画廊 id
+          sourceAssetId: remix.sourceAssetId || "",
+          // 源图自带的提示词：case 没有 layout，用它当 basePrompt，避免退化成通用文案
+          sourcePrompt: remix.prompt || "",
           productAssetId: product.id,
           actionId: remix.actionId,
           specId: remixSpec || remix.specId,
@@ -653,7 +682,9 @@ export function CreateView() {
                   }
                 >
                   <div className="hint" style={{ margin: "10px 0 8px" }}>
-                    这些都来自你选中的那张图，改完再点一次生成即可。
+                    {remix.kind === "case"
+                      ? "提示词已带入选中案例的原文；画幅、画风、配色按通用版式默认，可按需调整。"
+                      : "这些都来自你选中的那张图，改完再点一次生成即可。"}
                   </div>
                   <div className="fieldgrid">
                     <label className="f">画幅{specOptions}</label>
@@ -665,7 +696,7 @@ export function CreateView() {
                     <div style={{ marginTop: 6 }}>{colorPicker}</div>
                   </div>
                   <label className="f" style={{ maxWidth: "none", marginTop: 10 }}>
-                    提示词（版式原文，可继续改）
+                    提示词（已带入选中{KIND_LABEL[remix.kind]}的原文，可继续改）
                     <textarea value={remixPrompt} onChange={(e) => setRemixPrompt(e.target.value)} rows={6} />
                   </label>
                 </Fold>

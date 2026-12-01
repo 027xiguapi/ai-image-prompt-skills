@@ -778,9 +778,27 @@ export async function handleApi(request: Request): Promise<Response> {
       const productPath = join(st.store.dir, product.path);
       const productBuffer = await st.store.get(product);
 
+      // 选中案例图（case 二次创作）：从 references/ 安全读出，作为视觉参考铺进本机合成
+      const sourceFile = String(body.sourceFile ?? "").replace(/^\/+/, "");
+      let sourceImage: Buffer | undefined;
+      if (sourceFile) {
+        const root = resolve(REFS_DIR);
+        const target = resolve(root, sourceFile);
+        if (target === root || target.startsWith(root + sep)) {
+          sourceImage = await readFile(target).catch(() => undefined);
+        }
+      }
+      // 首页「最新」的已有作品作为参考图：从画廊按 id 取回原图
+      const sourceAssetId = String(body.sourceAssetId ?? "");
+      if (!sourceImage && sourceAssetId) {
+        const refEntry = await st.store.find(sourceAssetId);
+        if (refEntry) sourceImage = await st.store.get(refEntry).catch(() => undefined);
+      }
+
       const layouts = await loadLayouts();
       const refCode = String(body.refCode ?? "");
       const layout = layouts.get(refCode);
+      const remixSource = refCode || (sourceFile ? `参考 ${sourceFile.split("/").pop()}` : sourceAssetId ? `作品 ${sourceAssetId.slice(0, 8)}` : "自定义");
       const actionId = String(body.actionId ?? layout?.actionId ?? "A-002");
       const specId = String(body.specId ?? layout?.specId ?? "SP-01");
       const styleIds = Array.isArray(body.styleIds) ? (body.styleIds as string[]).filter(Boolean) : [];
@@ -788,7 +806,10 @@ export async function handleApi(request: Request): Promise<Response> {
       const title = String(body.title ?? "").trim() || layout?.title || "我的产品";
       const subtitle = String(body.subtitle ?? "").trim();
       const points = (Array.isArray(body.points) ? body.points : []).map((p) => String(p).trim()).filter(Boolean).slice(0, 5);
-      const basePrompt = layout?.prompt ?? "参考选中图片的版式与画风，把主体换成我的产品重新排版。";
+      // 版式库有 layout 提示词；case/模板则用选中图自带的提示词，避免退化成通用文案
+      const sourcePrompt = String(body.sourcePrompt ?? "").trim();
+      const basePrompt =
+        layout?.prompt || sourcePrompt || "参考选中图片的版式与画风，把主体换成我的产品重新排版。";
       const prompt =
         String(body.customPrompt ?? "").trim() ||
         [
@@ -829,8 +850,8 @@ export async function handleApi(request: Request): Promise<Response> {
           provider: modelResult.executorId,
           parentId: product.id,
           tags: ["remix"],
-          params: { refCode, styleIds, colorIds },
-          note: `二次创作 · ${refCode || "自定义"}`,
+          params: { refCode, sourceFile, sourceAssetId, styleIds, colorIds },
+          note: `二次创作 · ${remixSource}`,
         });
         return json(200, { ok: true, mode: "model", executorId: modelResult.executorId, galleryId: entry.id, prompt, layout: layout ?? null });
       }
@@ -842,9 +863,10 @@ export async function handleApi(request: Request): Promise<Response> {
       const spec = gw.entries.get("image")?.catalog.specs.get(specId) as { width?: number; height?: number } | undefined;
       const poster = await composeLayoutPoster({
         product: productBuffer,
+        sourceImage,
         width: spec?.width ?? 1024,
         height: spec?.height ?? 1024,
-        label: layout ? `${layout.code} · ${layout.title}` : "版式合成",
+        label: layout ? `${layout.code} · ${layout.title}` : sourceImage ? "参考案例 · 换我的产品" : "版式合成",
         title,
         subtitle,
         points,
@@ -860,10 +882,10 @@ export async function handleApi(request: Request): Promise<Response> {
         provider: "local-poster",
         parentId: product.id,
         tags: ["remix"],
-        params: { refCode, styleIds, colorIds, width: poster.width, height: poster.height },
+        params: { refCode, sourceFile, sourceAssetId, styleIds, colorIds, width: poster.width, height: poster.height },
         width: poster.width,
         height: poster.height,
-        note: `二次创作 · ${refCode || "自定义"}`,
+        note: `二次创作 · ${remixSource}`,
       });
       return json(200, { ok: true, mode: "local", executorId: "local-poster", galleryId: entry.id, prompt, layout: layout ?? null });
     }

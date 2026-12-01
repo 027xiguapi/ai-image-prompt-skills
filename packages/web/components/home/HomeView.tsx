@@ -52,6 +52,15 @@ const ratioOf = (aspect: string) => {
   return a > 0 && b > 0 ? a / b : 1;
 };
 
+/** 这张图能不能二次创作，以及带去创作台的 remix 参数（与图库一致） */
+function remixArg(c: Card): string | null {
+  if (c.kind === "tpl") return `tpl:${encodeURIComponent(c.code)}`;
+  if (c.kind === "case") return `case:${encodeURIComponent(c.code)}`;
+  if (c.kind === "ref") return `ref:${encodeURIComponent(c.code)}`;
+  if (c.kind === "asset") return `asset:${encodeURIComponent(c.entry.id)}`;
+  return null;
+}
+
 const PAGE_STEP = 48;
 const MAX_STEP = 480;
 const LATEST_FETCH = 200;
@@ -326,6 +335,18 @@ export function HomeView() {
             <div className="fshot" style={{ aspectRatio: String(ratioOf(c.aspect)) }}>
               {c.img ? <img src={c.img} alt={c.title} loading="lazy" /> : <span className="fph">无预览</span>}
               {c.kind === "tpl" && <span className="flaunch">用这个模板 →</span>}
+              {c.img && remixArg(c) && (
+                <button
+                  className="fremix"
+                  title="用这张图的参数做二次创作"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    router.push(`/create?remix=${remixArg(c)}`);
+                  }}
+                >
+                  二次创作
+                </button>
+              )}
             </div>
             <div className="fcap">
               <div className="ftitle">

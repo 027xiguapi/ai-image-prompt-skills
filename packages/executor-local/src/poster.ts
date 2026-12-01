@@ -9,6 +9,8 @@ import sharp from "sharp";
 export interface PosterOptions {
   /** 产品图（任意格式，sharp 能解的都可以） */
   product: Buffer;
+  /** 选中的案例图 / 参考图：虚化淡化后垫在文案背后，让成品带案例图的调性 */
+  sourceImage?: Buffer;
   width?: number;
   height?: number;
   /** 左上角小字，例：EC-005 · 卖点标注图 */
@@ -202,8 +204,8 @@ export async function composeLayoutPoster(opts: PosterOptions): Promise<PosterRe
     );
   }
 
-  // ---- 背景与底部色带 ----
-  const bg = `
+  // ---- 背景分两层：纸纹底 +（可选）案例图氛围 + 前景卡片/文案/色带 ----
+  const defs = `
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0.4" y2="1">
       <stop offset="0" stop-color="${paper}"/>
@@ -213,9 +215,20 @@ export async function composeLayoutPoster(opts: PosterOptions): Promise<PosterRe
       <stop offset="0" stop-color="${primary}"/>
       <stop offset="1" stop-color="${shift(primary, -0.18)}"/>
     </linearGradient>
-  </defs>
+  </defs>`;
+
+  // 纸纹底：案例图会垫在它上面、前景之下
+  const underlay = `${defs}
   <rect width="${W}" height="${H}" fill="url(#paper)"/>
-  <circle cx="${Math.round(W * 0.12)}" cy="${Math.round(H * 0.02)}" r="${Math.round(W * 0.22)}" fill="${shift(accent, 0.5)}" opacity="0.55"/>
+  <circle cx="${Math.round(W * 0.12)}" cy="${Math.round(H * 0.02)}" r="${Math.round(W * 0.22)}" fill="${shift(accent, 0.5)}" opacity="0.55"/>`;
+
+  // 前景：卡片、文案、底部色带，压在案例图之上保证清晰可读
+  const overlay = `<defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${primary}"/>
+      <stop offset="1" stop-color="${shift(primary, -0.18)}"/>
+    </linearGradient>
+  </defs>
   <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="${Math.round(26 * k)}" fill="#ffffff" stroke="${shift(accent, -0.16)}" stroke-width="${Math.max(1, Math.round(1.5 * k))}"/>
   <rect x="${padX}" y="${labelY - Math.round(26 * k)}" width="${Math.round(10 * k)}" height="${Math.round(26 * k)}" rx="${Math.round(3 * k)}" fill="${primary}"/>
   <text x="${padX + Math.round(20 * k)}" y="${labelY}" font-family='${FONT}' font-size="${labelSize}" fill="${muted}" letter-spacing="${(1.2 * k).toFixed(1)}">${esc(opts.label ?? "版式合成")}</text>
@@ -225,12 +238,27 @@ export async function composeLayoutPoster(opts: PosterOptions): Promise<PosterRe
   ${pointBlocks.join("")}
   <rect x="0" y="${footY}" width="${W}" height="${H - footY}" fill="url(#band)"/>
   <text x="${padX}" y="${footY + Math.round((H - footY) * 0.58)}" font-family='${FONT}' font-size="${Math.round(30 * k)}" font-weight="700" fill="#ffffff">${esc(opts.footer ?? "MediaForge · 本机版式合成")}</text>
-  <text x="${W - padX}" y="${footY + Math.round((H - footY) * 0.58)}" text-anchor="end" font-family='${FONT}' font-size="${Math.round(20 * k)}" fill="#ffffff" opacity="0.78">${esc(opts.note ?? "")}</text>
-  `;
+  <text x="${W - padX}" y="${footY + Math.round((H - footY) * 0.58)}" text-anchor="end" font-family='${FONT}' font-size="${Math.round(20 * k)}" fill="#ffffff" opacity="0.78">${esc(opts.note ?? "")}</text>`;
 
-  const base = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}</svg>`))
-    .png()
-    .toBuffer();
+  const svgWrap = (inner: string) =>
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}</svg>`);
+
+  let base = await sharp(svgWrap(underlay)).png().toBuffer();
+
+  // 案例图氛围：等比裁满画布、强虚化 + 低透明度，只留色调与构图感，不干扰文字
+  if (opts.sourceImage) {
+    const mood = await sharp(opts.sourceImage)
+      .rotate()
+      .resize(W, H, { fit: "cover" })
+      .blur(Math.max(18, Math.round(34 * k)))
+      .modulate({ brightness: 1.12, saturation: 0.85 })
+      .ensureAlpha(0.16)
+      .png()
+      .toBuffer();
+    base = await sharp(base).composite([{ input: mood, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  base = await sharp(base).composite([{ input: svgWrap(overlay), left: 0, top: 0 }]).png().toBuffer();
 
   // ---- 产品图：等比缩进卡片里，居中贴上去 ----
   const innerPad = Math.round(30 * k);

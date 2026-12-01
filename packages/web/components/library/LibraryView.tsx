@@ -150,8 +150,8 @@ export function LibraryView() {
     router.push(`/create?remix=${kind}:${encodeURIComponent(code)}`);
 
   const desc = query.trim()
-    ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），点缩略图放大，点标题看详情。`
-    : `版式参考 ${kindCount.ref || 0} 张（看结构）· 提示词模板 ${kindCount.tpl || 0} 条（看写法）· 案例样张 ${kindCount.case || 0} 张（看真实成品），混在一个网格里筛，点缩略图可放大。`;
+    ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），悬停缩略图可二次创作，点图放大，点标题看详情。`
+    : `版式参考 ${kindCount.ref || 0} 张（看结构）· 提示词模板 ${kindCount.tpl || 0} 条（看写法）· 案例样张 ${kindCount.case || 0} 张（看真实成品），混在一个网格里筛；悬停缩略图点「二次创作」即可沿用选中图的参数换自己的产品。`;
 
   return (
     <section className="page">
@@ -253,6 +253,18 @@ export function LibraryView() {
                 }}
               >
                 {x.img && <img src={x.img} alt="" loading="lazy" />}
+                {x.img && (
+                  <button
+                    className="remixbtn"
+                    title="用这张图的参数做二次创作"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      remix(x.kind, x.code);
+                    }}
+                  >
+                    二次创作
+                  </button>
+                )}
                 {x.img && (
                   <button
                     className="zoombtn"

@@ -54,32 +54,27 @@
   *,
   ::before,
   ::after {
-    box-sizing: border-box;
+    @apply box-border;
   }
 
   html,
   body {
-    margin: 0;
-    padding: 0;
+    @apply m-0 p-0;
   }
 
   body {
-    background: var(--color-bg);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.55;
+    @apply bg-bg font-sans text-[14px] leading-[1.55] text-ink;
   }
 
   a {
-    color: inherit;
+    @apply text-inherit;
   }
 
   button,
   input,
   select,
   textarea {
-    font: inherit;
+    @apply [font:inherit];
   }
 
   button {
@@ -121,17 +116,14 @@
 @layer components {
   /* ---------- 顶栏 ---------- */
   .topbar {
-    @apply sticky top-0 z-20 flex items-center gap-[22px] border-b border-line px-[30px] py-3;
-    background: rgba(247, 242, 234, 0.94);
-    backdrop-filter: blur(10px);
+    @apply sticky top-0 z-20 flex items-center gap-[22px] border-b border-line bg-[rgba(247,242,234,.94)] px-[30px] py-3 backdrop-blur-[10px];
   }
 
   .brand {
     @apply mr-1.5 flex items-center gap-2.5 no-underline;
   }
   .brand .mark {
-    @apply grid size-[34px] place-items-center rounded-[9px] bg-accent text-[15px] font-extrabold tracking-[-.5px] text-white;
-    box-shadow: 0 3px 8px rgba(176, 57, 42, 0.28);
+    @apply grid size-[34px] place-items-center rounded-[9px] bg-accent text-[15px] font-extrabold tracking-[-.5px] text-white shadow-[0_3px_8px_rgba(176,57,42,.28)];
   }
   .brandtext {
     @apply flex flex-col leading-[1.15];
@@ -144,11 +136,7 @@
   }
 
   .nav {
-    @apply flex flex-nowrap gap-1 overflow-x-auto;
-    scrollbar-width: none;
-  }
-  .nav::-webkit-scrollbar {
-    height: 0;
+    @apply flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:h-0;
   }
   .navlink {
     @apply rounded-[7px] px-[11px] py-1.5 text-sm whitespace-nowrap text-[#4b423b] no-underline transition-all duration-150;
@@ -176,8 +164,7 @@
   }
 
   .topcta {
-    @apply rounded-[22px] bg-accent px-4 py-2 text-[13.5px] whitespace-nowrap text-white no-underline transition-all duration-150;
-    box-shadow: 0 4px 12px rgba(176, 57, 42, 0.22);
+    @apply rounded-[22px] bg-accent px-4 py-2 text-[13.5px] whitespace-nowrap text-white no-underline shadow-[0_4px_12px_rgba(176,57,42,.22)] transition-all duration-150;
   }
   .topcta:hover {
     @apply bg-accent-dark;
@@ -257,12 +244,10 @@
     @apply flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-line bg-card transition-all duration-150;
   }
   .tile:hover {
-    @apply -translate-y-0.5 border-line-strong;
-    box-shadow: 0 10px 24px rgba(72, 52, 40, 0.1);
+    @apply -translate-y-0.5 border-line-strong shadow-[0_10px_24px_rgba(72,52,40,.1)];
   }
   .tile.on {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft), 0 12px 26px rgba(161, 58, 43, 0.16);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft),0_12px_26px_rgba(161,58,43,.16)];
   }
   .tile .shot {
     @apply relative flex aspect-square flex-none items-center justify-center overflow-hidden border-b border-line bg-white;
@@ -306,13 +291,13 @@
     @apply size-full object-cover;
   }
   .libkind-ref {
-    color: #7d6a58 !important;
+    @apply !text-[#7d6a58];
   }
   .libkind-tpl {
-    color: var(--color-accent) !important;
+    @apply !text-accent;
   }
   .libkind-case {
-    color: #2e6b57 !important;
+    @apply !text-[#2e6b57];
   }
 
   .shot.hasimg {
@@ -326,6 +311,12 @@
     @apply translate-y-0 opacity-100;
   }
   .zoombtn:hover {
+    @apply border-accent bg-accent text-white;
+  }
+  .remixbtn {
+    @apply absolute bottom-[7px] left-[7px] z-2 rounded-[7px] border border-[rgba(255,255,255,.28)] bg-[rgba(42,35,32,.78)] px-[9px] py-[5px] text-[11px] leading-none text-white transition-all duration-150;
+  }
+  .remixbtn:hover {
     @apply border-accent bg-accent text-white;
   }
 
@@ -355,8 +346,7 @@
   }
 
   .preview {
-    @apply grid min-h-[280px] place-items-center rounded-lg border border-line p-3.5;
-    background: repeating-conic-gradient(#f1ebe2 0 25%, #faf7f2 0 50%) 0 0 / 18px 18px;
+    @apply grid min-h-[280px] place-items-center rounded-lg border border-line bg-[repeating-conic-gradient(#f1ebe2_0_25%,#faf7f2_0_50%)] bg-[length:18px_18px] p-3.5;
   }
   .preview img {
     @apply block max-h-[420px] max-w-full cursor-zoom-in rounded;
@@ -459,8 +449,7 @@
     @apply grid min-h-0 flex-1 place-items-center overflow-auto px-[18px] pb-[18px];
   }
   .lb-stage img {
-    @apply max-h-full max-w-full cursor-zoom-in rounded-md bg-white object-contain;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+    @apply max-h-full max-w-full cursor-zoom-in rounded-md bg-white object-contain shadow-[0_22px_60px_rgba(0,0,0,.5)];
   }
   .lb-stage img.natural {
     @apply h-auto w-auto max-h-none max-w-none cursor-zoom-out;
@@ -468,8 +457,7 @@
 
   /* ---------- 其它 ---------- */
   .toast {
-    @apply fixed bottom-6 left-1/2 z-200 max-w-[70vw] -translate-x-1/2 rounded-[9px] bg-accent-dark px-[18px] py-[9px] text-[13px] text-white;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    @apply fixed bottom-6 left-1/2 z-200 max-w-[70vw] -translate-x-1/2 rounded-[9px] bg-accent-dark px-[18px] py-[9px] text-[13px] text-white shadow-[0_8px_22px_rgba(0,0,0,.18)];
   }
   .toast.err {
     @apply bg-[#8c1d16];
@@ -486,8 +474,7 @@
     @apply flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-[7px] text-[12.5px];
   }
   .item.on {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .item .grow {
     @apply min-w-0 flex-1 overflow-hidden;
@@ -525,8 +512,7 @@
     @apply aspect-square overflow-hidden rounded-md border border-line bg-paper p-0;
   }
   .pickgrid button.on {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .pickgrid img {
     @apply block size-full object-cover;
@@ -559,16 +545,13 @@
     @apply font-mono text-[11px] tracking-[.16em] text-accent uppercase;
   }
   .hero h1 {
-    @apply mt-2.5 mb-2 font-serif font-extrabold tracking-[-.5px];
-    font-size: clamp(30px, 3.6vw, 46px);
-    line-height: 1.15;
+    @apply mt-2.5 mb-2 font-serif font-extrabold tracking-[-.5px] text-[clamp(30px,3.6vw,46px)] leading-[1.15];
   }
   .hero-sub {
     @apply m-0 text-sm text-muted;
   }
   .hero-cta {
-    @apply inline-flex flex-none items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm text-white no-underline;
-    box-shadow: 0 6px 18px rgba(176, 57, 42, 0.22);
+    @apply inline-flex flex-none items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm text-white no-underline shadow-[0_6px_18px_rgba(176,57,42,.22)];
   }
   .hero-cta:hover {
     @apply bg-accent-dark;
@@ -581,8 +564,7 @@
     @apply flex min-w-[300px] flex-1 items-center gap-2 rounded-[9px] border border-line-strong bg-white py-[5px] pr-1.5 pl-3;
   }
   .searchbox:focus-within {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .searchbox .sicon {
     @apply text-[15px] text-muted;
@@ -646,8 +628,7 @@
     @apply mb-4 block cursor-pointer break-inside-avoid overflow-hidden rounded-[10px] border border-line bg-card transition-all duration-150;
   }
   .fcard:hover {
-    @apply -translate-y-0.5 border-line-strong;
-    box-shadow: 0 12px 26px rgba(72, 52, 40, 0.12);
+    @apply -translate-y-0.5 border-line-strong shadow-[0_12px_26px_rgba(72,52,40,.12)];
   }
   .fshot {
     @apply relative grid place-items-center overflow-hidden bg-[#efe7da];
@@ -663,6 +644,16 @@
   }
   .fcard:hover .flaunch {
     @apply translate-y-0 opacity-100;
+  }
+  .fremix {
+    @apply absolute top-[7px] left-[7px] z-2 -translate-y-1 rounded-[7px] border border-[rgba(255,255,255,.28)] bg-[rgba(42,35,32,.78)] px-[9px] py-[5px] text-[11px] leading-none text-white opacity-0 transition-all duration-150;
+  }
+  .fcard:hover .fremix,
+  .fcard:focus-within .fremix {
+    @apply translate-y-0 opacity-100;
+  }
+  .fremix:hover {
+    @apply border-accent bg-accent text-white;
   }
   .fcap {
     @apply bg-white px-[11px] pt-[9px] pb-2.5;
@@ -719,8 +710,7 @@
     @apply border-accent;
   }
   .tplitem.on {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .tplitem img {
     @apply size-[42px] flex-none rounded-[5px] bg-cream object-cover;
@@ -749,8 +739,7 @@
   }
 
   .genout {
-    @apply grid min-h-[240px] place-items-center rounded-lg border border-line p-3;
-    background: repeating-conic-gradient(#f1ebe2 0 25%, #faf7f2 0 50%) 0 0 / 18px 18px;
+    @apply grid min-h-[240px] place-items-center rounded-lg border border-line bg-[repeating-conic-gradient(#f1ebe2_0_25%,#faf7f2_0_50%)] bg-[length:18px_18px] p-3;
   }
   .genout img {
     @apply max-h-[460px] max-w-full cursor-zoom-in rounded-[5px];
@@ -843,8 +832,7 @@
     @apply border-accent bg-accent text-white;
   }
   .agent-prompt pre {
-    @apply mt-2 max-h-[320px] overflow-auto rounded-[10px] border border-line bg-white px-3 py-2.5 text-[13px] leading-[1.7] break-words whitespace-pre-wrap text-ink;
-    font-family: inherit;
+    @apply mt-2 max-h-[320px] overflow-auto rounded-[10px] border border-line bg-white px-3 py-2.5 font-[inherit] text-[13px] leading-[1.7] break-words whitespace-pre-wrap text-ink;
   }
 
   /* ---------- 折叠块：设置默认收起 ---------- */
@@ -900,8 +888,7 @@
     @apply border-accent;
   }
   .uploader.on {
-    @apply border-solid border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-solid border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .uploader img {
     @apply size-[78px] flex-none rounded-lg border border-line bg-bg object-contain;
@@ -926,8 +913,7 @@
     @apply border-accent;
   }
   .swatch.on {
-    @apply border-accent;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft)];
   }
   .swatch i {
     @apply block size-[15px] rounded-full border border-[rgba(0,0,0,.1)];
