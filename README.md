@@ -152,9 +152,91 @@ pnpm build:workbuddy    # 打 WorkBuddy 轻量包：dist/mediaforge-workbuddy-v0
 
 `build:workbuddy` 产出的 zip 含 12 个 SKILL.md、自包含 MCP bundle、配置模板与安装说明，**不含源码与 node_modules**。把 zip 发给 WorkBuddy 说「帮我把这个 skill 包装到 WorkBuddy」即可自动安装；手动步骤见包内 README 与 [`docs/01-接入指南.md`](docs/01-接入指南.md) §3.5。
 
-也可以让 Agent 直接读仓库安装：把本仓库地址发给它，让它跑 `pnpm build:all` 后把 `dist/skill-*` 复制到 `~/.workbuddy/skills/`、把 `.mcp.json.example` 写到 `~/.workbuddy/mcp.json`。
+也可以让 Agent 直接读仓库安装：把本仓库地址发给它，让它跑 `pnpm build:all` 后把 `dist/skill-*` 复制到 `~/.workbuddy-ai/skills/`、把 `.mcp.json.example` 写到 `~/.workbuddy-ai/mcp.json`（旧版客户端读的是 `~/.workbuddy/`，两个目录并存时以会话实际读取的为准，规则见下节）。
 
 > 前提：Node ≥ 22.18。MCP 的本地图像动作（压缩 / 放大 / OCR）另需 `npm i sharp tesseract.js`；其余工具与编排不依赖。
+
+## Skill 运行规则
+
+上一节讲**怎么产出**，这一节讲**装好之后怎么跑、坏了怎么查**。
+
+### 落地位置
+
+| 层级 | 路径 | 生效范围 | 何时用 |
+|---|---|---|---|
+| 用户级 | `~/.workbuddy-ai/skills/<包名>/` | 所有工作区、所有会话 | 日常使用 |
+| 项目级 | `<工作区>/.workbuddy-ai/skills/<包名>/` | 仅该工作区 | 改 skill 时边改边验 |
+
+- 旧版客户端读 `~/.workbuddy/skills/`，当前版本读 `~/.workbuddy-ai/skills/`。两个目录可能同时存在，**以会话实际扫描的那个为准**；装完在 skill 列表里看不到，先查这一条。
+- 包的形态：目录下必须有带 `name` / `description` frontmatter 的 `SKILL.md`；`bin/compose.mjs` 是只读入口；`references/` 是按需查表。没有 `SKILL.md` 的目录（如 `_shared`）不会被当成 skill，但 workflow 包靠它的相对路径解析契约，不能省。
+
+### 触发方式
+
+skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**：
+
+| 用户说 | 命中 |
+|---|---|
+| 「把这张照片做成治愈绘本风头像」 | `mediaforge-image` |
+| 「帮我做个秋季新品海报方案」 | `poster-prompt-generator` |
+| 「图库里有哪些竖版海报版式」 | `mediaforge-library` |
+| 「B-02 是什么组合」 | `mediaforge-image`（编号直调） |
+
+不提 mediaforge、也不出现海报 / 封面 / 表情包这类关键词时，模型很可能自己写提示词，绕开整个框架。
+
+### 两层编号，不要混
+
+| 层 | 例子 | 认它的地方 |
+|---|---|---|
+| 图库编号 | `CS-0716` `MG-004` `SC-001` | 只用来查 `entries/<CODE>.md` |
+| 编排编号 | `A-002` `S-012` `SP-01` `C-01` `B-03` | `bin/compose.mjs build` |
+
+图库编号必须先换成 `actionId + specId` 再进 `build`；把 `CS-0716` 直接塞进去会被拒。
+
+### 编排与执行是两件事
+
+```
+用户话语 → SKILL.md（选号）→ bin/compose.mjs（校验 + 渲染 payload）→ 执行器（出图 / 出片 / 出声）
+```
+
+- `bin/compose.mjs` **只编排**：不联网、不写盘、不发请求，产物是 `positive` / `negative` / `params`。
+- 执行交给宿主：接 MCP 用 `mediaforge_run`，或回仓库跑 `cli.ts run`。
+- 宿主的 `mediaforge_run` 没连上时，payload 里的 `negative_prompt` / `strength` / `target` 不会被消费 —— 图可能照样出得来，但不是按框架语义出的。**这是判断「有没有真跑通」的关键**，也是排查「装了却不执行」的第一嫌疑。
+
+### 入口命令
+
+```bash
+S=~/.workbuddy-ai/skills/mediaforge-image
+node "$S/bin/compose.mjs" --version                      # 版本 + 构建指纹
+node "$S/bin/compose.mjs" validate                       # catalog 结构与引用
+node "$S/bin/compose.mjs" list --domain image            # 动作与预设包
+node "$S/bin/compose.mjs" build "B-02 | 秋季新品" --ref ./photo.jpg
+node "$S/bin/compose.mjs" search "把照片做成小红书封面"     # 自然语言检索候选组合
+```
+
+### 四条硬规矩
+
+1. payload 一律取入口输出，不手拼 `positive` / `params`。
+2. 入口返回 `ok:false` 时把 `errors` 原样交给用户，不改编号重试后当作成功。
+3. 不编造编号；表里没有就查 `references/`，或退回自然语言检索让用户选。
+4. 动作不允许风格时（`A-004` 抠图、`A-010` 转码）不要硬塞 `S-xx`。
+
+### 生效与更新
+
+| 变更 | 生效条件 |
+|---|---|
+| 新增 / 替换 skill 目录 | 重启会话（启动时扫描） |
+| 新增 MCP server | 重启客户端 + 在连接器页点「信任」 |
+| 改了仓库源码 | `pnpm build:all` 后重新复制 `dist/skill-*` 到 skills 目录，再重启会话 |
+
+### 排障对照
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| skill 列表里没有 | 装到了旧路径 | 挪到 `~/.workbuddy-ai/skills/` |
+| 只出编号不出图 | 没有执行器 | 接 MCP 或跑 `cli.ts run` |
+| `REFERENCE_REQUIRED` | `B-01` / `B-03` 是图生图 | 补 `--ref` |
+| `A-011` OCR 失败 | 缺 `tesseract.js` | `pnpm add -w tesseract.js` |
+| 图出来了但参数没生效 | MCP 未信任，宿主直出 | 点信任后重跑 |
 
 # MCP（stdio）：所有支持 MCP 的客户端都用这一个入口
 node packages/adapter-mcp/bin/mediaforge-mcp.mjs --help    # 打印可复制的 command / args / env
