@@ -112,9 +112,19 @@
   .tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(72, 52, 40, .10); border-color: var(--line-strong); }
   .tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 12px 26px rgba(161, 58, 43, .16); }
   .tile .shot {
-    flex: none;
+    flex: none; position: relative;
     aspect-ratio: 1 / 1; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid var(--line);
   }
+  .tile .shot.hasimg { cursor: zoom-in; }
+  .tile .shot .zoombtn {
+    position: absolute; right: 7px; bottom: 7px; z-index: 2;
+    width: 26px; height: 26px; padding: 0; border-radius: 7px;
+    display: grid; place-items: center; font-size: 12px; line-height: 1;
+    background: rgba(42, 35, 32, .72); border: 1px solid rgba(255, 255, 255, .28); color: #fff;
+    opacity: 0; transform: translateY(3px); transition: .15s;
+  }
+  .tile:hover .shot .zoombtn, .tile:focus-within .shot .zoombtn { opacity: 1; transform: none; }
+  .tile .shot .zoombtn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tile.big .shot { aspect-ratio: 4 / 3; }
   .tile .shot img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
   .tile .shot .ph { font-family: var(--mono); font-size: 11px; color: #b7a99a; letter-spacing: .08em; text-transform: uppercase; }
@@ -181,7 +191,7 @@
     border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center;
     min-height: 280px; padding: 14px;
   }
-  .preview img { max-width: 100%; max-height: 420px; display: block; border-radius: 4px; }
+  .preview img { max-width: 100%; max-height: 420px; display: block; border-radius: 4px; cursor: zoom-in; }
   .kv { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 10px; font-size: 12px; }
   .kv b { color: var(--muted); font-weight: 500; }
   .kv span { word-break: break-all; }
@@ -202,6 +212,18 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--accent-dark); color: #fff; padding: 9px 18px; border-radius: 9px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 70vw; z-index: 60; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
   .crumb { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; padding: 4px 0; }
   .crumb:hover { color: var(--accent); }
+
+  /* ---------- 图片放大灯箱 ---------- */
+  .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(24, 18, 15, .88); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+  .lightbox[hidden] { display: none; }
+  .lb-bar { display: flex; align-items: center; gap: 10px; padding: 12px 18px; color: #f2ece4; font-size: 13px; }
+  .lb-bar .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-bar button { background: transparent; border-color: rgba(255, 255, 255, .32); color: #fff; padding: 5px 11px; font-size: 12.5px; }
+  .lb-bar button:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .1); }
+  .lb-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 18px 18px; overflow: auto; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 22px 60px rgba(0, 0, 0, .5); cursor: zoom-in; background: #fff; }
+  .lb-stage img.natural { max-width: none; max-height: none; width: auto; height: auto; cursor: zoom-out; }
+  .lb-stage .lb-empty { color: #d9cfc4; font-size: 13px; }
   @media (max-width: 1280px) {
     .nav { gap: 5px; }
     .navpill { padding: 5px 9px; font-size: 12.5px; gap: 4px; }
@@ -262,8 +284,7 @@
     <div>
       <h1>图库</h1>
       <p class="desc" id="libDesc">
-        版式参考图（看结构）· 提示词模板（看写法）· 案例样张（看真实成品），三类混在一个网格里筛。
-      </p>
+        版式参考图（看结构）· 提示词模板（看写法）· 案例样张（看真实成品），三类混在一个网格里筛；点缩略图可放大看。 </p>
     </div>
     <span class="spacer"></span>
     <div class="seg" id="libSeg">
@@ -465,6 +486,16 @@
   <div class="panel" style="margin-top:16px"><div id="providers"></div></div>
 </section>
 
+<!-- 图片放大灯箱 -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-bar">
+    <span class="grow" id="lbCap"></span>
+    <button id="lbNew">新窗口打开</button>
+    <button id="lbClose">关闭</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" /></div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -531,6 +562,43 @@ function switchPage(name) {
 document.querySelectorAll(".navpill").forEach((b) => (b.onclick = () => switchPage(b.dataset.page)));
 $("btnBackGal").onclick = () => switchPage("gallery");
 
+/* ---------------- 图片放大（灯箱） ---------------- */
+
+function openLightbox(src, caption) {
+  if (!src) return;
+  const lb = $("lightbox");
+  const img = $("lbImg");
+  img.classList.remove("natural");
+  img.src = src;
+  $("lbCap").textContent = caption || "";
+  lb.dataset.src = src;
+  lb.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("lbStage").scrollTop = 0;
+  $("lbStage").scrollLeft = 0;
+}
+
+function closeLightbox() {
+  const lb = $("lightbox");
+  if (lb.hidden) return;
+  lb.hidden = true;
+  lb.removeAttribute("data-src");
+  $("lbImg").removeAttribute("src");
+  document.body.style.overflow = "";
+}
+
+$("lbClose").onclick = closeLightbox;
+$("lbNew").onclick = () => {
+  const src = $("lightbox").dataset.src;
+  if (src) window.open(src, "_blank", "noopener");
+};
+// 点图在原尺寸 / 适应屏幕之间切换，点空白处或按 Esc 关闭
+$("lbImg").onclick = () => $("lbImg").classList.toggle("natural");
+$("lbStage").onclick = (e) => { if (e.target === $("lbStage")) closeLightbox(); };
+document.addEventListener("keydown", (e) => {
+  if (!$("lightbox").hidden && e.key === "Escape") closeLightbox();
+});
+
 /* ---------------- 画廊 ---------------- */
 
 async function refreshGallery() {
@@ -587,17 +655,25 @@ function renderGallery() {
     const tile = document.createElement("div");
     tile.className = "tile" + (state.zoom === 2 ? " big" : "") + (state.sel && state.sel.id === e.id ? " on" : "");
     const kind = groupOf(e);
-    const shot = isImageEntry(e)
+    const img = isImageEntry(e);
+    const shot = img
       ? `<img src="/asset?id=${e.id}" alt="${esc(e.id)}" loading="lazy" />`
       : `<span class="ph">${kind}</span>`;
     const label = e.note || e.actionId || kind;
-    tile.innerHTML = `<div class="shot">${shot}</div>
+    tile.innerHTML = `<div class="shot${img ? " hasimg" : ""}">${shot}${img ? '<button class="zoombtn" title="放大查看">⤢</button>' : ""}</div>
       <div class="cap"><span class="code">${codeOf(i)}</span><span class="name" title="${esc(e.id)}">${esc(label)}</span><span class="sz">${fmtBytes(e.bytes)}</span></div>`;
     tile.onclick = () => {
       state.filter = state.filter;
       selectEntry(e);
       switchPage("tools");
     };
+    const zoom = tile.querySelector(".zoombtn");
+    if (zoom) {
+      zoom.onclick = (ev) => {
+        ev.stopPropagation();
+        openLightbox(`/asset?id=${e.id}`, `${codeOf(i)} · ${label} · ${e.width && e.height ? e.width + "×" + e.height : e.mime}`);
+      };
+    }
     grid.appendChild(tile);
   }
 }
@@ -626,6 +702,8 @@ function selectEntry(entry, quiet) {
   }
   if (isImageEntry(entry)) {
     preview.innerHTML = `<img src="/asset?id=${entry.id}" alt="${esc(entry.id)}" />`;
+    const pv = preview.querySelector("img");
+    if (pv) pv.onclick = () => openLightbox(pv.getAttribute("src"), `${codeOf(idx)} · ${entry.note || entry.actionId || groupOf(entry)}`);
   } else if (entry.text) {
     preview.innerHTML = `<pre class="meta" style="max-height:360px;overflow:auto;white-space:pre-wrap;color:#2a2320">${esc(entry.text)}</pre>`;
   } else {
@@ -696,6 +774,8 @@ function showRefDetail(t) {
       </div>
       <div class="hint" style="margin-top:8px">图型与预览图：handraw-style（yang0）· 按其许可保留署名</div>
     </div>`;
+  const refBig = box.querySelector(".bigshot img");
+  if (refBig) refBig.onclick = () => openLightbox(refBig.getAttribute("src"), `${t.code} · ${t.title}`);
   $("copyRefCmd").onclick = async () => {
     try {
       await navigator.clipboard.writeText(cmd);
@@ -786,7 +866,7 @@ function showTplDetail(t) {
     renderLibrary();
   };
   box.querySelectorAll(".tplthumbs img").forEach((img) => {
-    img.onclick = () => window.open(img.dataset.big, "_blank");
+    img.onclick = () => openLightbox(img.dataset.big, `${t.code} · 同类案例样张`);
   });
 }
 
@@ -834,7 +914,7 @@ function showCaseDetail(c) {
       </div>
       <div class="hint" style="margin-top:8px">许可：${esc(src.licence || "")}　署名与原始作品请回来源仓库核对。</div>
     </div>`;
-  $("caseBig").onclick = () => window.open(c.file ? `/refs/${c.file}` : "", "_blank");
+  $("caseBig").onclick = () => openLightbox(`/refs/${c.file}`, `${c.title || c.id} · ${CASE_CAT_LABEL[c.category] || c.category}`);
   const cp = $("copyCasePrompt");
   if (cp) cp.onclick = async () => {
     try { await navigator.clipboard.writeText(c.prompt); toast("提示词已复制"); } catch { toast("复制失败", true); }
@@ -968,13 +1048,18 @@ function renderLibrary() {
       (x.kind === "case" && state.caseSel && state.caseSel.id === x.code);
     const tile = document.createElement("div");
     tile.className = "tile" + (on ? " on" : "");
-    tile.innerHTML = `<div class="shot">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}</div>
+    const capText = `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}`;
+    tile.innerHTML = `<div class="shot${x.img ? " hasimg" : ""}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}${x.img ? '<button class="zoombtn" title="放大查看">⤢</button>' : ""}</div>
       <div class="cap"><span class="code libkind-${x.kind}">${LIB_KIND_SHORT[x.kind]}</span><span class="name" title="${esc(x.title)}">${esc(x.title)}</span><span class="sz">${esc(x.code)}</span></div>`;
     tile.onclick = () => {
       if (x.kind === "ref") showRefDetail(x.raw);
       else if (x.kind === "tpl") showTplDetail(x.raw);
       else showCaseDetail(x.raw);
     };
+    const shot = tile.querySelector(".shot");
+    if (shot && x.img) {
+      shot.onclick = (ev) => { ev.stopPropagation(); openLightbox(x.img, capText); };
+    }
     grid.appendChild(tile);
   }
   $("libMore").hidden = rows.length <= slice.length;
@@ -983,8 +1068,8 @@ function renderLibrary() {
   for (const x of state.libItems) byKind[x.kind]++;
   $("libDesc").textContent =
     rows.length === state.libItems.length
-      ? `版式参考 ${byKind.ref} 张（看结构）· 提示词模板 ${byKind.tpl} 条（看写法）· 案例样张 ${byKind.case} 张（看真实成品），混在一个网格里筛。`
-      : `筛出 ${rows.length} / ${state.libItems.length} 条（版式 ${byKind.ref} · 模板 ${byKind.tpl} · 样张 ${byKind.case}），点条目看详情。`;
+      ? `版式参考 ${byKind.ref} 张（看结构）· 提示词模板 ${byKind.tpl} 条（看写法）· 案例样张 ${byKind.case} 张（看真实成品），混在一个网格里筛，点缩略图可放大。`
+      : `筛出 ${rows.length} / ${state.libItems.length} 条（版式 ${byKind.ref} · 模板 ${byKind.tpl} · 样张 ${byKind.case}），点缩略图放大，点标题看详情。`;
 }
 
 /* ---------------- 上传 ---------------- */

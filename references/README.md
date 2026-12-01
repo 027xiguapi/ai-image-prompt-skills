@@ -18,7 +18,7 @@
 references/
 ├─ manifest.json                 类型清单（code / 分类 / 比例 / 说明 / 对应动作与规格）
 ├─ templates/<category>.json     九类提示词模板（191 条，含构图/光线/配色与正文）
-├─ cases/index.json              案例图库索引（1829 张上游样张，八来源）
+├─ cases/index.json              案例图库索引（1679 张上游样张，八来源）
 ├─ cases/<source>/<id>.webp      案例缩略图（长边 480，约 42MB）
 └─ handraw/
    ├─ types/<category>-<CODE>.webp   单类型预览图（170 张，上游全量）
@@ -47,11 +47,11 @@ references/
 
 模板库另有一个合并端点 `GET /templates`：读 `templates/*.json`，按固定顺序拼成 `{categories, items}`，每条模板带 `thumbs`（同分类最贴近的 2 张案例缩略图链接）。
 
-案例图库有一个端点 `GET /cases`：直接返回 `cases/index.json`（1829 张样张的元数据）。
+案例图库有一个端点 `GET /cases`：直接返回 `cases/index.json`（1679 张样张的元数据）。
 
 ## 案例图库（cases/）
 
-从本机 `github/` 下解压的 8 个公开 prompt 合集抽取的**上游真实样张**，压到长边 480 的 webp，共 1829 张 / 约 42MB，按九个方向归类：
+从本机 `github/` 下解压的 8 个公开 prompt 合集抽取的**上游真实样张**，压到长边 480 的 webp，共 1679 张 / 约 42MB，按九个方向归类：
 
 - 来源：PicoTrex/Awesome-Nano-Banana-images（169）、Anil-matcha/awesome-gpt-image-2（546）、jamez-bondos/awesome-gpt4o-images（100）、EvoLinkAI/awesome-gpt-image-2-API-and-Prompts（1008）、以及 4 个小的 pro/截图仓库；
 - 每张都带 `source`、`title`、`prompt` 摘要与 `sourceUrl`，LICENSE 要求署名的在 `index.json.sources` 与详情页保留作者和仓库地址；
