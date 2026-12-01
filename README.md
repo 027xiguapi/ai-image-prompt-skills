@@ -197,6 +197,7 @@ docs/
   00-架构设计.md       完整方案与取舍（v0.1 起）
   01-接入指南.md       各 Agent 的接入步骤
   02-数据规约.md       字段表、编号规范、新增流程
+  03-术语与编号表.md    一页速查：A/B/C 三层、各前缀条数、入口分工
   04-三域架构.md        三域拆分：结构、路由、扩展步骤、与 v0.1 差异
   05-本地图像工具.md     压缩 / 尺寸 / 格式 / 放大 / 抠图 / OCR 的实现与取舍
   06-v0.4-三项目融合.md  画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据的融合设计
@@ -205,7 +206,10 @@ docs/
   09-案例图库.md        上游案例样张：来源、分类与接口
   10-Next工作台.md      前后端同进程：结构、路由、迁移映射、打包要点
   11-图库Skill.md       2040 条资产打成 SKILL 包：编号分层、索引分家、与上游差异
-scripts/                build-skill-bundle.mjs（打只读 bundle）/ verify-skill.mjs（包验收）/ 图库与样本构建脚本
+  12-A层-schema扩列方案.md  A 层缺口：风格库 / 主题色 / 激活矩阵的扩展设计
+  13-2040图库全量可操作方案.md  2040 条按编号进内核的条目模型与分期
+  14-B层工作流复刻映射.md  handraw-style 15 个 skill 到 A/B/C 三层的映射与留桩
+scripts/                build-skill-bundle.mjs（打只读 bundle）/ verify-skill.mjs（包验收）/ verify-workflows.mjs（工作流包验收）/ 图库与样本构建脚本
 vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 ```
 
