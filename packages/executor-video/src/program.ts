@@ -226,7 +226,8 @@ function programFrame(input: FrameInput): string {
 </g>`;
       });
       if (scene.note) {
-        board.push(0.5, (t) => `<g opacity="${(easeOutCubic(t) * 0.9).toFixed(2)}">${plainText({ text: scene.note, x: geo.width / 2, y: cy + size * 1.55, size: Math.round(40 * s), color: pal.sub, maxWidth: geo.contentW * 0.8, anchor: "middle", font: board.font }).svg}</g>`);
+        const note = scene.note;
+        board.push(0.5, (t) => `<g opacity="${(easeOutCubic(t) * 0.9).toFixed(2)}">${plainText({ text: note, x: geo.width / 2, y: cy + size * 1.55, size: Math.round(40 * s), color: pal.sub, maxWidth: geo.contentW * 0.8, anchor: "middle", font: board.font }).svg}</g>`);
       }
       break;
     }
