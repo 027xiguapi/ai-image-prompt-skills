@@ -159,7 +159,7 @@ export function OpsPanel({ entryId, onDone }: { entryId: string; onDone: (entry:
           queue.map((op, i) => (
             <div className="item" key={i}>
               <span className="chip">{i + 1}</span>
-              <div className="grow hint" style={{ fontFamily: "var(--mono)", fontSize: 11.5 }}>
+              <div className="grow hint font-mono text-[11.5px]">
                 {JSON.stringify(op)}
               </div>
               <button

@@ -43,6 +43,8 @@ export interface RefType {
   specId: string;
   actionId: string;
   keywords?: string[];
+  /** references/layouts/<code>.md 里的完整排版提示词 */
+  prompt?: string;
 }
 
 export interface RefsDoc {

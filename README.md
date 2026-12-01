@@ -46,12 +46,15 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 | 页面 | 做什么 |
 |---|---|
 | 画廊 | 编号网格、分类计数、体积占比条；支持整页拖拽上传 |
-| 图库 | 参考图 / 模板 / 案例样张三库合成一个网格（2040 条），按「类型 → 分类」两级 chip 加关键词搜索筛，点卡片按类型进各自的详情面板 |
+| 图库 | 参考图 / 模板 / 案例样张三库合成一个网格（2040 条），按「类型 → 分类」两级 chip 加关键词搜索筛，点卡片按类型进各自的详情面板 |；详情里的「二次创作」带着这张图的参数去创作台 |
+| 创作台 | 一句话让智能体配版式 / 画风 / 主题色，或直接选模板填主体；**参数设置默认收起**，只留一行摘要（版式 · 画幅 · 画风 · 主色 / 点缀），要改再展开 |
 | 工具 | 单条资产的大图预览 + 全字段信息；压缩、改尺寸、转格式、放大、去背景、OCR 一键跑；原子编辑队列（缩放/裁切/调色/文字/擦除）与撤销、重做 |
 | 画布 | 新建画布、从画廊图片资产加图层（等比居中）、鼠标拖动改位置、保存画布、一键转成时间轴 |
 | 时间轴 | 编辑镜头（起始秒 / 时长 / 动作 / 目标），可从已保存的画布载入，编译成帧计划，出问题会列 error / warn |
 | 快照 | 保存与浏览会话快照 |
 | 能力表 | 11 个 Provider 的媒体、蒙版、序列、本地执行、凭据要求 |
+
+前端样式已统一到 **Tailwind CSS v4**：`packages/web/app/globals.css` 里 `@theme` 定义设计令牌（纸感米白 + 砖红），`@layer base/components` 用 `@apply` 组装工具类；页面继续用 `panel` / `tile` / `chip` 这类语义类，新代码可直接写工具类。细节见 [`packages/web/README.md`](packages/web/README.md)。
 
 页面用到的接口都在同一个 Next 进程里：`GET /api/asset?id=`（原图二进制）、`GET /api/gallery?id=`、`POST /api/tools`（本机工具，服务端把 assetId 解析成真实文件再交给 local 执行器），加上 `/api/gallery` `/api/ops` `/api/timeline` `/api/snapshots` `/api/capabilities` `/api/canvas`。
 
@@ -74,6 +77,18 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 署名保留在 `references/README.md`、各详情面板与 `index.json.sources` 三处。
 
 接口：`GET /references`（清单）、`GET /templates`（九类 + 191 条，每条带 `thumbs`）、`GET /cases`（1679 条 + 来源/分类分布）、`GET /refs/<file>`（图片本体，限制在 `references/` 目录内）。新增类型只要放图 + 往 `references/manifest.json` 里补一条，前端不用改代码。
+
+## 二次创作（复用一张图的参数，换自己的产品）
+
+图库 → 选一张喜欢的图 → 详情里点「二次创作（换我的产品）」，跳到 `/create?remix=ref:EC-005`：
+
+1. 左边是选中的那张图，**版式 / 画幅 / 画风 / 主色 / 点缀色都从它继承**，在「参数设置」里（默认收起，标题行就是一行摘要）；
+2. 右边上传自己的产品图（进图库、可复用），填商品名、一句话卖点、3～5 条核心卖点；
+3. 点「用这套版式生成」→ `POST /api/remix`。
+
+`/api/remix` 两条路：配了图生图执行器就走模型（`A-002` + `referenceImage`，模型拿到的是产品图 + 版式原文拼出来的提示词）；只有 mock 时自动回落到 **本机版式合成** `composeLayoutPoster()`（`packages/executor-local/src/poster.ts`，sharp 排左文案 / 右产品 / 底部色带），所以没接模型也一定出图。产物照常入库、带 `tags: ["remix"]`，可继续去工具台精修。
+
+配色只在 `catalog/colors` 里有中文名，落地色值由 `paletteHex()` 兜底（`#rrggbb` / 中文色名 / family 三级）。
 
 ## 三个域
 

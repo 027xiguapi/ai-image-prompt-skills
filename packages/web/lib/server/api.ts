@@ -13,7 +13,7 @@ import { createGateway } from "@mediaforge/gateway";
 import type { Domain, Selection } from "@mediaforge/kernel";
 import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "@mediaforge/kernel";
 import type { CanvasDoc, Timeline } from "@mediaforge/kernel";
-import { LocalImageExecutor } from "@mediaforge/executor-local";
+import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@mediaforge/executor-local";
 import { Studio } from "@mediaforge/studio";
 
 /** 从当前目录向上找带 references/ 与 packages/ 的仓库根，避免依赖 import.meta 在打包后的形态 */
@@ -128,6 +128,7 @@ function toSelection(body: Record<string, unknown>): Selection {
     actionId: body.actionId as string | undefined,
     bundleId: body.bundleId as string | undefined,
     styleIds: (body.styleIds ?? body.styles) as string[] | undefined,
+    colorIds: (body.colorIds ?? body.colors) as string[] | undefined,
     specId: body.specId as string | undefined,
     paramId: body.paramId as string | undefined,
     constraintIds: (body.constraintIds ?? body.constraints) as string[] | undefined,
@@ -285,6 +286,65 @@ async function buildTemplates(url: URL): Promise<Response> {
   }
 }
 
+/** 版式参考：清单里的元信息 + references/layouts/<code>.md 的完整排版提示词 */
+type LayoutInfo = {
+  code: string;
+  title: string;
+  category: string;
+  aspect: string;
+  specId: string;
+  actionId: string;
+  file: string;
+  prompt: string;
+  keywords: string[];
+};
+
+let layoutCache: Map<string, LayoutInfo> | null = null;
+
+async function loadLayouts(): Promise<Map<string, LayoutInfo>> {
+  if (layoutCache) return layoutCache;
+  const map = new Map<string, LayoutInfo>();
+  try {
+    const manifest = JSON.parse(await readFile(join(REFS_DIR, "manifest.json"), "utf8")) as { types?: Array<Record<string, unknown>> };
+    for (const t of manifest.types ?? []) {
+      const code = String(t.code ?? "");
+      if (!code) continue;
+      let prompt = String(t.desc ?? "");
+      try {
+        const md = await readFile(join(REFS_DIR, "layouts", `${code}.md`), "utf8");
+        const at = md.indexOf("排版提示词");
+        if (at >= 0) {
+          const body = md
+            .slice(at)
+            .split("\n")
+            .slice(1)
+            .join("\n")
+            .split(/\n#{1,6}\s/)[0]
+            .trim();
+          if (body) prompt = body;
+        }
+      } catch {
+        /* 没有 md 就用清单里的摘要 */
+      }
+      map.set(code, {
+        code,
+        title: String(t.title ?? code),
+        category: String(t.category ?? ""),
+        aspect: String(t.aspect ?? ""),
+        specId: String(t.specId ?? "SP-01"),
+        actionId: String(t.actionId ?? "A-002"),
+        file: String(t.file ?? ""),
+        prompt,
+        keywords: Array.isArray(t.keywords) ? (t.keywords as string[]) : [],
+      });
+    }
+  } catch {
+    /* 清单缺失时返回空表 */
+  }
+  layoutCache = map;
+  return map;
+}
+
 /** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */
 async function buildLibrary(url: URL): Promise<Response> {
   const REF_TITLE: Record<string, string> = {
@@ -329,12 +389,15 @@ async function buildLibrary(url: URL): Promise<Response> {
     const cases = casesRaw ? (JSON.parse(casesRaw) as { items?: Array<Record<string, unknown>>; sources?: unknown[] }) : {};
 
     const entries: LibEntry[] = [];
+    const layouts = await loadLayouts();
     for (const t of refs.types ?? []) {
       const cat = String(t.category ?? "");
       const file = String(t.file ?? "");
+      const code = String(t.code);
+      const full = layouts.get(code);
       entries.push({
         kind: "ref",
-        code: String(t.code),
+        code,
         cat,
         catKey: `ref:${cat}`,
         catTitle: REF_TITLE[cat] || cat,
@@ -342,7 +405,7 @@ async function buildLibrary(url: URL): Promise<Response> {
         img: file ? `/api/refs/cases/handraw/types/${file}` : "",
         aspect: String(t.aspect ?? ""),
         hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(Array.isArray(t.keywords) ? t.keywords.join(" ") : "")}`.toLowerCase(),
-        ref: t,
+        ref: { ...t, prompt: full?.prompt ?? String(t.desc ?? "") },
       });
     }
     for (const t of tpls.items) {
@@ -659,7 +722,16 @@ export async function handleApi(request: Request): Promise<Response> {
     }
 
     if (method === "POST" && (pathname === "/generate" || pathname === "/run")) {
-      const result = await gw.run(toSelection(await readJson(request)), { executors: built.executors });
+      const body = await readJson(request);
+      const selection = toSelection(body);
+      // 前端只能给资产编号，路径由服务端解析，避免把本地路径暴露到浏览器
+      const refAssetId = body.referenceAssetId as string | undefined;
+      if (refAssetId) {
+        const st = await studio();
+        const ref = await st.store.find(refAssetId);
+        if (ref) selection.referenceImage = join(st.store.dir, ref.path);
+      }
+      const result = await gw.run(selection, { executors: built.executors });
       const first = (result.execution as { assets?: { b64?: string; svg?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
       // mock 执行器返回 SVG 源码，真实执行器返回 base64；两种都入库，前端才能预览
       const b64 = first?.b64 ?? (first?.svg ? Buffer.from(first.svg).toString("base64") : undefined);
@@ -675,6 +747,125 @@ export async function handleApi(request: Request): Promise<Response> {
         return json(200, { ...result, galleryId: entry.id });
       }
       return json(result.ok ? 200 : 422, result);
+    }
+
+    if (method === "GET" && pathname === "/colors") {
+      const { colors } = await loadArtCatalog();
+      return json(
+        200,
+        {
+          colors: colors.map((c) => ({
+            id: c.id,
+            zh: c.zh ?? c.name ?? c.id,
+            name: c.name ?? c.zh ?? c.id,
+            family: c.family ?? "",
+            hex: paletteHex(c.zh ?? c.name, c.family),
+          })),
+        },
+      );
+    }
+
+    /**
+     * 二次创作：拿「图库里选中那张图的版式参数」+ 用户上传的产品图，重排一张新图。
+     * 有图生图模型就走模型；只有 mock 时回落到本机版式合成，保证一定有成品。
+     */
+    if (method === "POST" && pathname === "/remix") {
+      const body = await readJson(request);
+      const st = await studio();
+      const productId = String(body.productAssetId ?? "");
+      const product = productId ? await st.store.find(productId) : undefined;
+      if (!product) return json(400, { ok: false, error: "先上传一张产品图" });
+      const productPath = join(st.store.dir, product.path);
+      const productBuffer = await st.store.get(product);
+
+      const layouts = await loadLayouts();
+      const refCode = String(body.refCode ?? "");
+      const layout = layouts.get(refCode);
+      const actionId = String(body.actionId ?? layout?.actionId ?? "A-002");
+      const specId = String(body.specId ?? layout?.specId ?? "SP-01");
+      const styleIds = Array.isArray(body.styleIds) ? (body.styleIds as string[]).filter(Boolean) : [];
+      const colorIds = Array.isArray(body.colorIds) ? (body.colorIds as string[]).filter(Boolean) : [];
+      const title = String(body.title ?? "").trim() || layout?.title || "我的产品";
+      const subtitle = String(body.subtitle ?? "").trim();
+      const points = (Array.isArray(body.points) ? body.points : []).map((p) => String(p).trim()).filter(Boolean).slice(0, 5);
+      const basePrompt = layout?.prompt ?? "参考选中图片的版式与画风，把主体换成我的产品重新排版。";
+      const prompt =
+        String(body.customPrompt ?? "").trim() ||
+        [
+          basePrompt,
+          `商品主体：${title}。`,
+          subtitle ? `一句话卖点：${subtitle}。` : "",
+          points.length ? `核心卖点：${points.join("；")}。` : "",
+          "商品保持写实质感，文字清晰可读，不出现水印。",
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+      // 1) 先按标准链路跑一遍：有真实执行器时就是图生图
+      let modelResult: Awaited<ReturnType<typeof gw.run>> | undefined;
+      try {
+        modelResult = await gw.run(
+          {
+            domain: "image",
+            actionId,
+            specId,
+            styleIds: styleIds.length ? styleIds : undefined,
+            colorIds: colorIds.length ? colorIds : undefined,
+            customPrompt: prompt,
+            referenceImage: productPath,
+            target: (body.target as string | undefined) || undefined,
+          },
+          { executors: built.executors },
+        );
+      } catch {
+        modelResult = undefined;
+      }
+      const first = (modelResult?.execution as { assets?: { b64?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
+      if (modelResult?.ok && first?.b64 && modelResult.executorId && modelResult.executorId !== "mock") {
+        const entry = await st.store.put(Buffer.from(first.b64, "base64"), {
+          mime: first.mime ?? "image/png",
+          media: "image",
+          actionId,
+          provider: modelResult.executorId,
+          parentId: product.id,
+          tags: ["remix"],
+          params: { refCode, styleIds, colorIds },
+          note: `二次创作 · ${refCode || "自定义"}`,
+        });
+        return json(200, { ok: true, mode: "model", executorId: modelResult.executorId, galleryId: entry.id, prompt, layout: layout ?? null });
+      }
+
+      // 2) 没模型（或只有 mock）时，用本机排版出真图
+      const { colors } = await loadArtCatalog();
+      const primary = colors.find((c) => c.id === colorIds[0]);
+      const accent = colors.find((c) => c.id === colorIds[1]);
+      const spec = gw.entries.get("image")?.catalog.specs.get(specId) as { width?: number; height?: number } | undefined;
+      const poster = await composeLayoutPoster({
+        product: productBuffer,
+        width: spec?.width ?? 1024,
+        height: spec?.height ?? 1024,
+        label: layout ? `${layout.code} · ${layout.title}` : "版式合成",
+        title,
+        subtitle,
+        points,
+        primary: primary?.zh ?? "柿子橙",
+        accent: accent?.zh ?? "奶油白",
+        footer: `立即选购 · ${title}`,
+        note: layout ? `${layout.code} · 本机合成` : "本机合成",
+      });
+      const entry = await st.store.put(poster.buffer, {
+        mime: poster.mime,
+        media: "image",
+        actionId,
+        provider: "local-poster",
+        parentId: product.id,
+        tags: ["remix"],
+        params: { refCode, styleIds, colorIds, width: poster.width, height: poster.height },
+        width: poster.width,
+        height: poster.height,
+        note: `二次创作 · ${refCode || "自定义"}`,
+      });
+      return json(200, { ok: true, mode: "local", executorId: "local-poster", galleryId: entry.id, prompt, layout: layout ?? null });
     }
 
     if (method === "GET" && pathname === "/capabilities") return json(200, { providers: capabilities.toJSON() });

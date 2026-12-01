@@ -423,4 +423,7 @@ export class LocalImageExecutor implements MediaExecutor {
   }
 }
 
+export { composeLayoutPoster, paletteHex } from "./poster.ts";
+export type { PosterOptions, PosterResult } from "./poster.ts";
+
 export default LocalImageExecutor;

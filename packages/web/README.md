@@ -10,7 +10,9 @@ MediaForge 唯一的前端，也是唯一的后端入口。页面和接口都在
 
 ```
 app/
-  layout.tsx                顶栏 + 全局样式
+  layout.tsx                顶栏 + 全局样式（Tailwind v4 入口）
+  globals.css               Tailwind 入口：@theme 设计令牌 + @layer base/components
+  postcss.config.mjs        @tailwindcss/postcss（Next 16 + Turbopack）
   page.tsx                  画廊（/）
   library/page.tsx          图库（/library）
   tools/page.tsx            工具（/tools?id=...）
@@ -37,6 +39,12 @@ lib/
   server/api.ts             全部 API 实现（handleApi）
 ```
 
+## 样式：Tailwind CSS v4
+
+`app/globals.css` 是唯一样式入口：`@import "tailwindcss"` → `@theme` 里放纸感米白 + 砖红令牌（`--color-accent` / `--color-panel` / `--radius-card` / `--font-serif` …，自动生成 `bg-accent`、`text-muted`、`border-line` 等工具类）→ `@layer base` 放全局重置与元素默认值 → `@layer components` 用 `@apply` 把原来的语义类（`panel` / `tile` / `chip` / `fold` / `remix` …）重写了一遍，所以 9 个页面的 JSX 基本没动，改一处样式全局生效。新代码直接写工具类即可，两种可以混用；`postcss.config.mjs` 挂 `@tailwindcss/postcss`，Next 16 + Turbopack 构建会自动读取。
+
+注意 `@theme` 里的 `--text-*-line-height` 被设成 `1.55`，对齐原设计的全局行高；否则 `text-sm` / `text-xs` 会带 Tailwind 默认固定行高，整页会挪 1～2px。
+
 ## 启动
 
 ```bash
@@ -53,6 +61,13 @@ pnpm --filter @mediaforge/web build && pnpm --filter @mediaforge/web start
 | `MEDIAFORGE_CONFIG` | 配置文件路径 | `<repo>/mediaforge.config.json` |
 
 仓库根定位不依赖启动时的工作目录：`lib/server/api.ts` 会向上找到同时含 `references/` 与 `packages/` 的目录当仓库根。
+
+## 创作台与二次创作
+
+- `/create`：智能体（`POST /api/agent/recommend`）配版式 / 画风 / 主题色，或直接选模板填主体。**参数设置默认收起**（`components/Fold.tsx`），标题行只留一行摘要：版式 · 画幅 · 画风 · 主色 / 点缀；展开才出画幅、风格、执行器、模板结构与提示词全文。
+- `/create?remix=ref:EC-005`（也支持 `tpl:` / `case:`）：图库详情点「二次创作」进来，继承那张图的版式参数，上传自己的产品图后 `POST /api/remix`。
+- `/api/remix` 优先走真实图生图执行器（`A-002` + `referenceImage`）；只有 mock 时回落到 `composeLayoutPoster()`（`@mediaforge/executor-local`，sharp 合成左文案 / 右产品 / 底部色带），保证一定有成品图入库。
+- `/api/colors`：主题色表带 `hex`（`paletteHex()` 兜底），供二次创作的色块选择器用；版式完整提示词从 `references/layouts/<code>.md` 读，随 `/api/library` 的 `ref.prompt` 返回。
 
 ## 打包相关
 

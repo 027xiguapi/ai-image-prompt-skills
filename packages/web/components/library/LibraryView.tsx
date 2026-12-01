@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { api, refUrl } from "@/lib/api";
 import type { CaseItem, CaseSource, LightboxItem, RefType, TplItem } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
@@ -68,6 +69,7 @@ type Selection =
   | null;
 
 export function LibraryView() {
+  const router = useRouter();
   const { toast, toastView } = useToast();
   const [doc, setDoc] = useState<LibDoc | null>(null);
   const [kind, setKind] = useState("all");
@@ -142,6 +144,10 @@ export function LibraryView() {
       toast("复制失败，请手动选中", true);
     }
   };
+
+  /** 带着这张图的参数去创作台做二次创作：版式 / 画风 / 提示词都会跟过去 */
+  const remix = (kind: "ref" | "tpl" | "case", code: string) =>
+    router.push(`/create?remix=${kind}:${encodeURIComponent(code)}`);
 
   const desc = query.trim()
     ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），点缩略图放大，点标题看详情。`
@@ -304,8 +310,11 @@ export function LibraryView() {
             <div className="hint">拿这个版式跑一遍编排：</div>
             <div className="cmd">{`node packages/gateway/src/cli.ts build "${sel.data.actionId} ${sel.data.specId} | 主题：${sel.data.title}" --domain image`}</div>
             <div className="row" style={{ marginTop: 10 }}>
+              <button className="primary" onClick={() => remix("ref", sel.data.code)}>
+                二次创作（换我的产品）
+              </button>
               <button
-                className="primary"
+                className="ghost"
                 onClick={() => copy(`node packages/gateway/src/cli.ts build "${sel.data.actionId} ${sel.data.specId} | 主题：${sel.data.title}" --domain image`, "命令")}
               >
                 复制命令
@@ -376,7 +385,10 @@ export function LibraryView() {
             <div className="hint">拿这个模板跑一遍编排：</div>
             <div className="cmd">{`node packages/gateway/src/cli.ts build "${sel.data.actionId} ${sel.data.specId} | 主题：${sel.data.title}" --domain image`}</div>
             <div className="row" style={{ marginTop: 10 }}>
-              <button className="primary" onClick={() => copy(sel.data.template, "模板")}>
+              <button className="primary" onClick={() => remix("tpl", sel.data.code)}>
+                二次创作（换我的产品）
+              </button>
+              <button className="ghost" onClick={() => copy(sel.data.template, "模板")}>
                 复制模板
               </button>
               <button
@@ -413,8 +425,11 @@ export function LibraryView() {
               {sel.data.prompt || "这个来源没有附提示词，图只作风格参考。"}
             </div>
             <div className="row" style={{ marginTop: 10 }}>
+              <button className="primary" onClick={() => remix("case", sel.data.id)}>
+                二次创作（换我的产品）
+              </button>
               {sel.data.prompt && (
-                <button className="primary" onClick={() => copy(sel.data.prompt as string, "提示词")}>
+                <button className="ghost" onClick={() => copy(sel.data.prompt as string, "提示词")}>
                   复制提示词
                 </button>
               )}
