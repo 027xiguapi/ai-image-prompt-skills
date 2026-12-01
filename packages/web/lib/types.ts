@@ -77,6 +77,9 @@ export interface TplItem {
   light: string;
   palette: string;
   thumbs?: string[];
+  /** 案例派生的模板（10-cases.json）直接指向案例样张，相对 references/ */
+  image?: string;
+  caseCategory?: string;
 }
 
 export interface TplsDoc {

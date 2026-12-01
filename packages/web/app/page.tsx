@@ -1,5 +1,5 @@
-import { GalleryView } from "@/components/gallery/GalleryView";
+import { HomeView } from "@/components/home/HomeView";
 
 export default function Page() {
-  return <GalleryView />;
+  return <HomeView />;
 }

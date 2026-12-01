@@ -275,12 +275,14 @@ export async function handleApi(request: Request): Promise<Response> {
 
     if (method === "POST" && (pathname === "/generate" || pathname === "/run")) {
       const result = await gw.run(toSelection(await readJson(request)), { executors: built.executors });
-      const first = (result.execution as { assets?: { b64?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
-      if (result.ok && first?.b64) {
+      const first = (result.execution as { assets?: { b64?: string; svg?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
+      // mock 执行器返回 SVG 源码，真实执行器返回 base64；两种都入库，前端才能预览
+      const b64 = first?.b64 ?? (first?.svg ? Buffer.from(first.svg).toString("base64") : undefined);
+      if (result.ok && b64) {
         const st = await studio();
-        const entry = await st.store.put(Buffer.from(first.b64, "base64"), {
-          mime: first.mime ?? "application/octet-stream",
-          media: first.media ?? "image",
+        const entry = await st.store.put(Buffer.from(b64, "base64"), {
+          mime: first?.mime ?? (first?.svg ? "image/svg+xml" : "application/octet-stream"),
+          media: first?.media ?? "image",
           ...(result.payload?.meta.actionId ? { actionId: result.payload.meta.actionId } : {}),
           ...(result.executorId ? { provider: result.executorId } : {}),
           tags: ["run"],
