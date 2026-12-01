@@ -41,6 +41,8 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 
 数据目录默认 `<repo>/studio`，可用 `MEDIAFORGE_STUDIO_DIR` / `MEDIAFORGE_CONFIG` 覆盖。结构、路由表与迁移映射见 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)，包内说明见 [`packages/web/README.md`](packages/web/README.md)。
 
+可选的 QQ 互联登录与积分（登录后生成类接口按次扣分，未登录匿名可用）见 [`docs/15-QQ登录与积分.md`](docs/15-QQ登录与积分.md)；凭据配置模板见 `packages/web/.env.example`。
+
 页面按 handraw-style 的编号画廊风格做：米白底 + 砖红主色，**画廊页给每条资产发一个编号**（`MF-001`、`MF-002`…，按入库倒序稳定编号），有分类筛选（全部/图片/文本/画布/快照）和 1x / 2x 缩略图档位，点卡片直接进工具台。七个页面：
 
 | 页面 | 做什么 |

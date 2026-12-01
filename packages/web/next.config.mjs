@@ -16,7 +16,7 @@ const nextConfig = {
     "@mediaforge/domain-video",
     "@mediaforge/domain-audio",
   ],
-  serverExternalPackages: ["sharp", "tesseract.js", "@imgly/background-removal-node"],
+  serverExternalPackages: ["sharp", "tesseract.js", "@imgly/background-removal-node", "pg"],
   // 数据里存的参考图地址是根路径 /refs/...（沿用旧页面），统一转到接口路由
   async rewrites() {
     return [{ source: "/refs/:path*", destination: "/api/refs/:path*" }];

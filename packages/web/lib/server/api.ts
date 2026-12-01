@@ -15,6 +15,21 @@ import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "
 import type { CanvasDoc, Timeline } from "@mediaforge/kernel";
 import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@mediaforge/executor-local";
 import { Studio } from "@mediaforge/studio";
+import { handleUserApi } from "./user-api";
+import {
+  authStatus,
+  beginQQLogin,
+  clearSessionCookie,
+  clearStateCookie,
+  exchangeQQCode,
+  fetchQQProfile,
+  issueSession,
+  qqCallbackError,
+  qqConfig,
+  readSession,
+  verifyState,
+} from "./auth";
+import { COSTS, CreditsStore } from "./credits";
 
 /** 从当前目录向上找带 references/ 与 packages/ 的仓库根，避免依赖 import.meta 在打包后的形态 */
 function findRepoRoot(start = process.cwd()): string {
@@ -44,6 +59,8 @@ const localExecutor = new LocalImageExecutor();
 let studioPromise: Promise<Studio> | undefined;
 const studio = (): Promise<Studio> => (studioPromise ??= Studio.open({ dir: STUDIO_DIR }));
 
+const credits = new CreditsStore(STUDIO_DIR);
+
 const REF_MIME: Record<string, string> = {
   ".webp": "image/webp",
   ".png": "image/png",
@@ -68,11 +85,37 @@ const CORS = {
   "access-control-allow-methods": "GET,POST,OPTIONS",
 };
 
-function json(status: number, body: unknown): Response {
+function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body, null, 2), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", ...CORS },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", ...CORS, ...headers },
   });
+}
+
+/** 302 跳转（带 Set-Cookie），用于 OAuth 发起与回调 */
+function redirect(status: number, location: string, setCookies: string[] = []): Response {
+  const headers: Record<string, string> = { location, ...CORS };
+  if (setCookies.length) headers["set-cookie"] = setCookies.join(", ");
+  return new Response(null, { status, headers });
+}
+
+/** 生成类接口成功后扣积分；未登录不扣（保持匿名可用）。返回 null 表示可以继续。 */
+async function chargeFor(request: Request, route: string, ref?: string): Promise<Response | null> {
+  const cost = COSTS[route] ?? 0;
+  if (!cost) return null;
+  const session = await readSession(request, STUDIO_DIR);
+  if (!session) return null; // 匿名调用不扣费、不拦截
+  const ok = await credits.canCharge(session.openid, cost);
+  if (!ok) {
+    return json(402, {
+      ok: false,
+      error: `积分不足：本次需要 ${cost} 积分，请先登录账号获取积分。`,
+      code: "INSUFFICIENT_CREDITS",
+      required: cost,
+    });
+  }
+  await credits.charge(session.openid, cost, route, ref);
+  return null;
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
@@ -682,7 +725,76 @@ export async function handleApi(request: Request): Promise<Response> {
 
   if (method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
+  // 用户系统：注册 / 登录 / 会话 / 管理员增删改查（独立实现，失败不影响其余工作台接口）
+  const userRoute = await handleUserApi(request, pathname, method);
+  if (userRoute) return userRoute;
+
   try {
+    /* ---------------- QQ 登录与积分 ----------------
+     * 注意：/auth/* 由并行的用户系统（handleUserApi）接管，QQ 这套统一用 /qq/* 前缀，
+     * 会话 cookie 也用独立名字 mf_qq_session，两套登录互不干扰。
+     */
+    if (method === "GET" && pathname === "/qq/status") {
+      return json(200, authStatus());
+    }
+
+    if (method === "POST" && pathname === "/qq/begin") {
+      const cfg = qqConfig();
+      if (!cfg) return json(503, { ok: false, error: authStatus().hint, code: "QQ_NOT_CONFIGURED" });
+      const { url, setCookie } = beginQQLogin(cfg);
+      return json(200, { ok: true, url }, { "set-cookie": setCookie });
+    }
+
+    if (method === "GET" && pathname === "/qq/callback") {
+      const cfg = qqConfig();
+      if (!cfg) return json(503, { ok: false, error: authStatus().hint, code: "QQ_NOT_CONFIGURED" });
+      const err = qqCallbackError(url.searchParams);
+      if (err) return json(400, { ok: false, error: err });
+      if (!verifyState(request, url.searchParams)) {
+        return json(400, { ok: false, error: "登录状态校验失败，请重新发起登录。", code: "BAD_STATE" });
+      }
+      const code = url.searchParams.get("code");
+      if (!code) return json(400, { ok: false, error: "QQ 回调缺少授权码。" });
+      try {
+        const token = await exchangeQQCode(cfg, code);
+        const profile = await fetchQQProfile(cfg, token);
+        const account = await credits.ensure(token.openid, profile);
+        const cookie = await issueSession(
+          { openid: token.openid, nickname: account.nickname, avatar: account.avatar },
+          STUDIO_DIR,
+        );
+        return redirect(302, "/", [cookie, clearStateCookie()]);
+      } catch (e) {
+        return json(502, { ok: false, error: `QQ 登录失败：${(e as Error).message}` });
+      }
+    }
+
+    if (method === "GET" && pathname === "/qq/me") {
+      const session = await readSession(request, STUDIO_DIR);
+      if (!session) return json(200, { loggedIn: false, user: null });
+      const account = await credits.get(session.openid);
+      return json(200, {
+        loggedIn: true,
+        user: { openid: session.openid, nickname: session.nickname, avatar: session.avatar },
+        credits: account?.credits ?? 0,
+      });
+    }
+
+    if (method === "POST" && pathname === "/qq/logout") {
+      return json(200, { ok: true }, { "set-cookie": clearSessionCookie() });
+    }
+
+    if (method === "GET" && pathname === "/credits") {
+      const session = await readSession(request, STUDIO_DIR);
+      if (!session) return json(200, { loggedIn: false, credits: 0, ledger: [] });
+      const account = await credits.get(session.openid);
+      return json(200, {
+        loggedIn: true,
+        credits: account?.credits ?? 0,
+        ledger: account?.ledger ?? [],
+      });
+    }
+
     if (method === "GET" && pathname === "/health") {
       return json(200, {
         ok: true,
@@ -718,6 +830,10 @@ export async function handleApi(request: Request): Promise<Response> {
 
     if (method === "POST" && pathname === "/compose") {
       const result = gw.compose(toSelection(await readJson(request)));
+      if (result.ok) {
+        const blocked = await chargeFor(request, "/compose");
+        if (blocked) return blocked;
+      }
       return json(result.ok ? 200 : 422, result);
     }
 
@@ -744,6 +860,8 @@ export async function handleApi(request: Request): Promise<Response> {
           ...(result.executorId ? { provider: result.executorId } : {}),
           tags: ["run"],
         });
+        const blocked = await chargeFor(request, pathname, entry.id);
+        if (blocked) return blocked;
         return json(200, { ...result, galleryId: entry.id });
       }
       return json(result.ok ? 200 : 422, result);
@@ -853,6 +971,8 @@ export async function handleApi(request: Request): Promise<Response> {
           params: { refCode, sourceFile, sourceAssetId, styleIds, colorIds },
           note: `二次创作 · ${remixSource}`,
         });
+        const blocked = await chargeFor(request, "/remix", entry.id);
+        if (blocked) return blocked;
         return json(200, { ok: true, mode: "model", executorId: modelResult.executorId, galleryId: entry.id, prompt, layout: layout ?? null });
       }
 
@@ -887,6 +1007,8 @@ export async function handleApi(request: Request): Promise<Response> {
         height: poster.height,
         note: `二次创作 · ${remixSource}`,
       });
+      const blocked = await chargeFor(request, "/remix", entry.id);
+      if (blocked) return blocked;
       return json(200, { ok: true, mode: "local", executorId: "local-poster", galleryId: entry.id, prompt, layout: layout ?? null });
     }
 

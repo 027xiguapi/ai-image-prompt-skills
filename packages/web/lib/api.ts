@@ -16,6 +16,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const msg = (body as { error?: string }).error || `HTTP ${res.status}`;
     throw new Error(msg);
   }
+  // 生成类接口成功后刷新顶栏积分余额（AuthProvider 监听）
+  if ((init?.method ?? "GET").toUpperCase() === "POST" && /^\/(generate|run|compose|remix)(\?|$)/.test(path)) {
+    window.dispatchEvent(new Event("mf:credits-changed"));
+  }
   return body as T;
 }
 

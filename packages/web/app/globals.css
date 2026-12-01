@@ -170,6 +170,41 @@
     @apply bg-accent-dark;
   }
 
+  /* ---------- 登录与积分 ---------- */
+  .qqlogin {
+    @apply rounded-[22px] border border-line-strong bg-card px-3.5 py-[7px] text-[12.5px] whitespace-nowrap text-ink no-underline transition-all duration-150;
+  }
+  .qqlogin:hover:not(:disabled) {
+    @apply border-accent text-accent;
+  }
+  .qqlogin:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .creditpill {
+    @apply rounded-[20px] bg-[rgba(176,57,42,.1)] px-3 py-[6px] font-mono text-[12px] whitespace-nowrap text-accent;
+  }
+  .userchip {
+    @apply flex max-w-[160px] items-center gap-1.5 text-[12.5px] whitespace-nowrap text-muted;
+  }
+  .userchip img {
+    @apply size-[22px] rounded-full object-cover;
+  }
+  .userchip b {
+    @apply grid size-[22px] place-items-center rounded-full bg-accent text-[11px] text-white;
+  }
+  .logoutbtn {
+    @apply border-0 bg-transparent px-1 text-[12px] text-muted;
+  }
+  .logoutbtn:hover {
+    @apply text-accent;
+  }
+  .authnotice {
+    @apply fixed top-[62px] right-[20px] z-50 flex max-w-[420px] items-start gap-2 rounded-[9px] border border-accent bg-[rgba(255,247,242,.98)] px-3.5 py-2.5 text-[12.5px] text-ink shadow-[0_8px_24px_rgba(72,52,40,.16)];
+  }
+  .authnotice button {
+    @apply -mt-1 cursor-pointer border-0 bg-transparent text-[17px] leading-none text-muted;
+  }
+
   /* ---------- 页面容器 ---------- */
   .page {
     @apply mx-auto max-w-[1560px] px-[26px] pt-[22px] pb-[60px];
@@ -303,21 +338,27 @@
   .shot.hasimg {
     @apply cursor-zoom-in;
   }
-  .zoombtn {
-    @apply absolute right-[7px] bottom-[7px] z-2 grid size-[26px] translate-y-[3px] place-items-center rounded-[7px] border border-[rgba(255,255,255,.28)] bg-[rgba(42,35,32,.72)] p-0 text-xs leading-none text-white opacity-0 transition-all duration-150;
+  /* 卡片下方操作区：二次创作 / 放大等按钮统一放这里 */
+  .tile .cardacts {
+    @apply flex flex-wrap items-center gap-1.5 border-t border-line px-[11px] py-2;
   }
-  .tile:hover .zoombtn,
-  .tile:focus-within .zoombtn {
-    @apply translate-y-0 opacity-100;
+  .actbtn {
+    @apply inline-flex cursor-pointer items-center rounded-[6px] border border-line bg-panel px-2.5 py-[6px] text-[11px] leading-none text-ink transition-all duration-150;
   }
-  .zoombtn:hover {
+  .actbtn:hover {
     @apply border-accent bg-accent text-white;
   }
-  .remixbtn {
-    @apply absolute bottom-[7px] left-[7px] z-2 rounded-[7px] border border-[rgba(255,255,255,.28)] bg-[rgba(42,35,32,.78)] px-[9px] py-[5px] text-[11px] leading-none text-white transition-all duration-150;
+  .actbtn.react.liked {
+    @apply border-accent bg-accent-soft text-accent;
   }
-  .remixbtn:hover {
+  .actbtn.react.faved {
+    @apply border-[#c8952f] bg-[#faf0d8] text-[#8a6410];
+  }
+  .actbtn.react.liked:hover {
     @apply border-accent bg-accent text-white;
+  }
+  .actbtn.react.faved:hover {
+    @apply border-[#c8952f] bg-[#c8952f] text-white;
   }
 
   /* ---------- 面板 ---------- */
@@ -639,24 +680,11 @@
   .fph {
     @apply font-mono text-[11px] text-[#b4a594];
   }
-  .flaunch {
-    @apply absolute right-2.5 bottom-2.5 left-2.5 translate-y-1.5 rounded-[7px] bg-[rgba(176,57,42,.94)] px-2.5 py-[7px] text-center text-xs text-white opacity-0 transition-all duration-150;
-  }
-  .fcard:hover .flaunch {
-    @apply translate-y-0 opacity-100;
-  }
-  .fremix {
-    @apply absolute top-[7px] left-[7px] z-2 -translate-y-1 rounded-[7px] border border-[rgba(255,255,255,.28)] bg-[rgba(42,35,32,.78)] px-[9px] py-[5px] text-[11px] leading-none text-white opacity-0 transition-all duration-150;
-  }
-  .fcard:hover .fremix,
-  .fcard:focus-within .fremix {
-    @apply translate-y-0 opacity-100;
-  }
-  .fremix:hover {
-    @apply border-accent bg-accent text-white;
-  }
   .fcap {
     @apply bg-white px-[11px] pt-[9px] pb-2.5;
+  }
+  .fcard .cardacts {
+    @apply flex flex-wrap items-center gap-1.5 pt-2 pb-0;
   }
   .ftitle {
     @apply flex min-w-0 items-baseline gap-[7px];
@@ -926,6 +954,150 @@
     @apply max-w-none;
   }
 
+  /* ---------- PostgreSQL 用户系统 ---------- */
+  .muted {
+    @apply text-muted;
+  }
+
+  .authpage {
+    @apply flex min-h-[calc(100vh-70px)] items-center justify-center;
+  }
+  .authcard {
+    @apply grid w-full max-w-[860px] grid-cols-[minmax(240px,38%)_1fr] overflow-hidden rounded-[14px] border border-line bg-panel shadow-[0_18px_50px_rgba(60,40,25,.08)];
+  }
+  .authside {
+    @apply flex flex-col gap-3 bg-[#1d1a17] px-[30px] py-[38px] text-white;
+  }
+  .authside .mark {
+    @apply mb-1 grid size-[38px] place-items-center rounded-[9px] bg-accent text-[16px] font-extrabold text-white;
+  }
+  .authside h2 {
+    @apply m-0 text-[21px] leading-[1.3];
+  }
+  .authside p {
+    @apply m-0 text-[12.5px] leading-[1.7] text-[#c8bdb1];
+  }
+  .authpoints {
+    @apply mt-4 flex list-none flex-col gap-2 p-0 text-[11.5px] leading-[1.6] text-[#c8bdb1];
+  }
+  .authpoints li::before {
+    content: "· ";
+    @apply text-accent;
+  }
+  .authmain {
+    @apply px-[38px] py-[34px];
+  }
+  .authmain .tabs {
+    @apply mb-5 border-b border-line;
+  }
+  .authmain .tabs button {
+    @apply rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 py-2 text-[13.5px] text-muted;
+  }
+  .authmain .tabs button.on {
+    @apply border-accent font-bold text-accent;
+  }
+  .authmain h1 {
+    @apply m-0 text-[23px];
+  }
+  .authmain > p {
+    @apply mt-1 mb-5 text-[12.5px] text-muted;
+  }
+  .authform {
+    @apply flex flex-col gap-3.5;
+  }
+  .authform .f {
+    @apply flex max-w-none flex-col gap-1 text-[12.5px] text-muted;
+  }
+  .authform input {
+    @apply w-full max-w-none py-2;
+  }
+  .autherr {
+    @apply rounded-lg border border-[#e5b4ad] bg-[rgba(176,57,42,.07)] px-3 py-2 text-[12.5px] text-accent-dark;
+  }
+  .authsubmit {
+    @apply mt-1 rounded-[22px] border-0 bg-accent px-4 py-2.5 text-[14px] font-bold text-white;
+  }
+  .authsubmit:hover {
+    @apply bg-accent-dark text-white;
+  }
+
+  .userempty {
+    @apply mx-auto mt-16 max-w-[560px] p-8 text-center;
+  }
+  .userempty h1 {
+    @apply m-0 text-[22px];
+  }
+  .userfilter {
+    @apply mb-3 flex flex-wrap items-center gap-2 px-3 py-2.5;
+  }
+  .userfilter input {
+    @apply min-w-[240px] flex-1;
+  }
+  .usernotice {
+    @apply mb-3 rounded-lg border border-line bg-panel px-3 py-2 text-[12.5px] text-accent;
+  }
+  .usertable {
+    @apply overflow-x-auto p-1.5;
+  }
+  .usertable .cardacts {
+    @apply flex-wrap justify-start gap-1 border-0 p-0;
+  }
+  .actbtn.primary {
+    @apply border-accent bg-accent text-white;
+  }
+  .actbtn.primary:hover {
+    @apply border-accent-dark bg-accent-dark text-white;
+  }
+  .actbtn.danger {
+    @apply border-[#dfc3bd] text-accent-dark;
+  }
+  .userbadge {
+    @apply inline-flex rounded-full border border-line bg-cream px-2 py-0.5 font-mono text-[11px] text-muted;
+  }
+  .userbadge.admin {
+    @apply border-accent bg-accent-soft text-accent;
+  }
+  .userbadge.active {
+    @apply border-[#b8d6bc] bg-[#eaf6ec] text-[#2f7a3d];
+  }
+  .userbadge.disabled {
+    @apply border-[#dfc3bd] bg-accent-soft text-accent-dark;
+  }
+  .userpager {
+    @apply flex items-center justify-end gap-3 border-t border-line px-3 py-2 text-[12px];
+  }
+  .useraudit {
+    @apply mt-3 p-4;
+  }
+  .useraudit h2 {
+    @apply m-0 mb-2 text-[14px];
+  }
+  .useraudit ul {
+    @apply m-0 flex flex-wrap list-none gap-x-6 gap-y-1 p-0 text-[11.5px];
+  }
+  .useraudit li {
+    @apply flex items-center gap-2;
+  }
+  .modalback {
+    @apply fixed inset-0 z-40 grid place-items-center bg-[rgba(25,20,16,.45)] p-4;
+  }
+  .modal {
+    @apply max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-[14px] border border-line bg-panel p-5 shadow-[0_20px_60px_rgba(0,0,0,.2)];
+  }
+  .modal h2 {
+    @apply m-0 mb-4 text-[17px];
+  }
+  .userform .f {
+    @apply mb-3 flex flex-col gap-1 text-[12px] text-muted;
+  }
+  .userform .f input,
+  .userform .f select {
+    @apply w-full max-w-none py-2;
+  }
+  .userform .cardacts {
+    @apply justify-end border-0 pt-2;
+  }
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 1280px) {
     .nav {
@@ -975,6 +1147,18 @@
     }
     .tabs {
       @apply max-w-full overflow-x-auto;
+    }
+    .authcard {
+      @apply grid-cols-1;
+    }
+    .authside {
+      @apply gap-1.5 px-5 py-6;
+    }
+    .authpoints {
+      @apply mt-1;
+    }
+    .authmain {
+      @apply px-5 py-6;
     }
   }
 }

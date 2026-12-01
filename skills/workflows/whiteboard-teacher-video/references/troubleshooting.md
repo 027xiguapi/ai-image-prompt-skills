@@ -7,7 +7,7 @@
 
 | 错误码 | 含义 | 处理 |
 | --- | --- | --- |
-| `NO_FFMPEG` | 找不到 ffmpeg | 装到 PATH，或 `set MEDIAFORGE_FFMPEG=D:\ffmpeg\bin\ffmpeg.exe`；也可 `npm i ffmpeg-static` |
+| `NO_FFMPEG` | 找不到 ffmpeg | 装到 PATH，或 `set MEDIAFORGE_FFMPEG=<ffmpeg可执行文件路径>`；也可 `npm i ffmpeg-static` |
 | `BAD_CONFIG` | 分镜为空 / 参数非法 | 检查 `--script` 指向的文件是否为空、是否每页都写了 `##` |
 | `SCRIPT_REQUIRED` | 既没给 `--script` 也没在 `|` 后写口播 | 补分镜稿，或把一句话口播写在 `|` 后面 |
 | `ABORTED` | 渲染被中断 | 重跑；已渲染的帧不会复用，建议先 `VP-08` 出粗片 |
