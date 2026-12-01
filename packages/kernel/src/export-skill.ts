@@ -12,9 +12,9 @@ import type { DomainModule } from "./domain.ts";
 
 const DOMAIN_LABEL: Record<Domain, string> = { image: "图片", video: "视频", audio: "音频" };
 const DOMAIN_TASK: Record<Domain, string> = {
-  image: "图片生成、图生图二创、局部重绘、抠图、线稿、超分、裁切调色",
-  video: "文生视频、图生视频、首尾帧、风格化重绘、时长延展、局部擦除、转码",
-  audio: "文字转语音、声音克隆、音乐生成、配音、人声分离、降噪",
+  image: "图片生成、图生图二创、局部重绘、抠图、线稿、超分、裁切调色，或把照片做成头像 / 封面 / 表情包",
+  video: "文生视频、图生视频、首尾帧、风格化重绘、时长延展、局部擦除、转码，或让静态图片动起来",
+  audio: "文字转语音、声音克隆、音乐生成、配音、人声分离、降噪，或念一段文字 / 做旁白",
 };
 
 function table(headers: string[], rows: string[][]): string {
@@ -71,6 +71,10 @@ version: ${options.version}
 
 ## 编号体系（${label}）
 
+编号前缀固定：A- 动作、S- 风格（音频域为 AV- 音色）、C- 主题色、
+SP- 规格、P- 参数、K- 约束、B- 预设包。
+组合顺序由包内入口决定，不要自己排。
+
 ### 动作（必填，单值）
 
 ${table(
@@ -78,42 +82,22 @@ ${table(
   actions.map((a) => [a.id, a.name, a.zh, a.allows.style ? "是" : "否", a.allows.param ? "是" : "否"]),
 )}
 
-### ${styleHead}（可选，多值，仅动作允许时）
+### 按需查表（选号前读，不要凭记忆猜编号）
 
-${table(
-  ["编号", "名称", "家族", "描述"],
-  styles.map((s) => [s.id, s.name ?? "-", s.family ?? "-", s.zh]),
-)}
+| 你需要 | 读这个文件 | 条数 |
+|---|---|---|
+| ${styleHead}编号与家族 | \`references/catalog-styles.md\` | ${styles.length} |
+| 主题色编号与中英文提示词 | \`references/catalog-colors.md\` | ${catalog.colors.size} |
+| 画幅 / 时长 / 格式规格 | \`references/catalog-specs.md\` | ${catalog.specs.size} |
+| 参数预设 | \`references/catalog-params.md\` | ${catalog.params.size} |
+| 约束编号 | \`references/catalog-constraints.md\` | ${catalog.constraints.size} |
+| 全部预设包 | \`references/catalog-bundles.md\` | ${catalog.bundles.size} |
+| 组合规则与错误码 | \`references/rules.md\` | - |
+| 字段到 payload 的映射 | \`references/payload-mapping.md\` | - |
 
-### 主题色（可选，多值，主色 + 点缀色，仅动作允许时）
+表里没有的编号一律不要编；不确定就查表或交给入口报错。
 
-${table(
-  ["编号", "名称", "色系", "中文 slogan"],
-  [...catalog.colors.values()].map((c) => [c.id, c.en, c.family ?? "-", c.quoteZh ?? "-"]),
-)}
-
-### 规格
-
-${table(
-  ["编号", "名称", "参数", "适用"],
-  [...catalog.specs.values()].map((s) => [s.id, s.name, specLine(catalog, s), s.zh]),
-)}
-
-### 参数预设
-
-${table(
-  ["编号", "名称", "语义"],
-  [...catalog.params.values()].map((p) => [p.id, p.name, p.zh]),
-)}
-
-### 约束
-
-${table(
-  ["编号", "名称", "语义"],
-  [...catalog.constraints.values()].map((c) => [c.id, c.name, c.zh]),
-)}
-
-### 预设包
+### 常用预设包
 
 ${table(
   ["编号", "名称", "组合", "适用"],
@@ -164,10 +148,7 @@ node "<本 skill 目录>/bin/compose.mjs" search "把照片做成动漫短视频
 
 ## 执行侧
 
-| target | 交给谁 |
-|---|---|
-${module.targets.map((t) => `| ${t} | 对应 ${label}执行器 |`).join("\n")}
-
+目标执行器由宿主或配置决定，本域可用 target：${module.targets.join(" / ")}。
 宿主没有对应执行器时，**把缺执行器这件事告诉用户**，不要改编号硬凑。
 
 ## 禁止行为

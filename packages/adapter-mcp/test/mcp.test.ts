@@ -287,3 +287,46 @@ test("请求串行处理：先发的 run 一定先回，不会因为异步被执
   ]);
   assert.deepEqual(arrival.slice(0, 3), [runId, runId + 1, runId + 2], "三个响应应按请求顺序到达");
 });
+
+test("search 空 query 报工具级错误，不再静默返回空数组", async () => {
+  const out = await tool("mediaforge_search", { query: "   " });
+  assert.equal(out.isError, true);
+  assert.ok(String(out.content[0].text).includes("query 不能为空"));
+});
+
+test("ops 与 timeline 的 inputSchema 展开到字段级", async () => {
+  const res = await call("tools/list");
+  const tools = (res.result as { tools: Array<{ name: string; inputSchema: Record<string, any> }> }).tools;
+  const ops = tools.find((t) => t.name === "mediaforge_ops")!.inputSchema.properties.ops;
+  const opEnum = ops.items.properties.op.enum as string[];
+  assert.deepEqual(opEnum.slice().sort(), ["composite", "crop", "grade", "remove", "resize", "text"]);
+
+  const timeline = tools.find((t) => t.name === "mediaforge_timeline")!.inputSchema.properties.timeline;
+  assert.ok((timeline.required as string[]).includes("shots"));
+  assert.ok(timeline.properties.shots.items.properties.actionId, "shots 应展开到 actionId");
+});
+
+test("initialize instructions 覆盖全部九个工具", async () => {
+  const res = await call("initialize", {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "instructions-check", version: "0" },
+  });
+  const instructions = String(res.result?.instructions ?? "");
+  for (const name of [
+    "mediaforge_domains", "mediaforge_search", "mediaforge_compose", "mediaforge_run",
+    "mediaforge_gallery", "mediaforge_ops", "mediaforge_timeline", "mediaforge_snapshot", "mediaforge_capabilities",
+  ]) {
+    assert.ok(instructions.includes(name), `instructions 应提到 ${name}`);
+  }
+  assert.ok(!("logging" in (res.result?.capabilities ?? {})), "未实现的 logging 能力不应声明");
+});
+
+test("maxInlineBytes 超限时降级为链接并给出 warning", async () => {
+  const out = await tool("mediaforge_run", {
+    actionId: "A-008", referenceImage: fixture, target: "local", saveToGallery: false, maxInlineBytes: 1,
+  });
+  assert.equal(out.content.filter((c) => c.type === "image").length, 0, "超限不应内联图片");
+  const warnings = (jsonOf(out).warnings ?? []) as string[];
+  assert.ok(warnings.some((w) => w.includes("内联上限")), "应说明降级原因");
+});

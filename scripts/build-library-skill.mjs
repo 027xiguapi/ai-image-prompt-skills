@@ -425,27 +425,28 @@ function skillMd(entries) {
   const templates = entries.filter((e) => e.kind === "template");
   const caseTemplates = templates.filter((e) => e.fromCase);
   const sampleTemplates = templates.filter((e) => e.fromSample);
-  const cases = entries.filter((e) => e.kind === "case");
 
   return `---
 name: mediaforge-library
 display_name: MediaForge 图库
 display_name_en: MediaForge Visual Library
-description: 内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板，其中 ${caseTemplates.length - sampleTemplates.length} 条由上游案例转成模板、${sampleTemplates.length} 条由样张看图标注转成模板，${cases.length} 条无正文样张），按编号挑选后经只读入口校验、编译成模型请求体；不自己写提示词。
-description_zh: 内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板，其中 ${caseTemplates.length - sampleTemplates.length} 条由上游案例转成模板、${sampleTemplates.length} 条由样张看图标注转成模板），按编号挑选后经只读入口校验、编译成模型请求体；不自己写提示词。
-description_en: ${entries.length} indexed visual assets (${layouts.length} layouts, ${templates.length} prompt templates including ${caseTemplates.length - sampleTemplates.length} derived from case images and ${sampleTemplates.length} annotated from image-only samples). Pick an ID, validate and compile it with the bundled read-only entry instead of free-writing prompts.
+description: 用户要找图库素材、参考图、海报案例、版式灵感或提示词模板时使用。内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板），按编号取详情、经只读入口校验后编译成模型请求体；不自己写提示词。
+description_zh: 用户要找图库素材、参考图、海报案例、版式灵感或提示词模板时使用。内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板），按编号取详情、经只读入口校验后编译成模型请求体；不自己写提示词。
+description_en: Use when the user wants visual references, poster cases, layout ideas or reusable prompt templates. ${entries.length} indexed assets (${layouts.length} layouts, ${templates.length} prompt templates). Pick an ID, validate and compile it with the bundled read-only entry instead of free-writing prompts.
 version: ${version}
 author: mediaforge
 examples_zh:
+  - "找一张秋天海报的参考"
   - "PH-001 老照片修复上色，参考图是我妈 1993 年的照片"
   - "SC-001 上文下图社媒卡，主题：秋天第一杯奶茶"
   - "CS-0420 这个案例的构图，换成 3:4 竖版"
 examples_en:
+  - "Find a reference poster for autumn"
   - "PH-001 old photo restoration, reference is my mom's 1993 photo"
   - "SC-001 image-top text-bottom social card, theme: first milk tea of autumn"
 ---
 
-# MediaForge 图库（版式 / 模板 / 样张）
+# MediaForge 图库（版式 / 模板）
 
 **共 ${entries.length} 条**，每条一个稳定编号。你的职责是「选号 → 调入口 → 交付 payload」，
 不是自由发挥写提示词。
@@ -455,12 +456,11 @@ examples_en:
 | 前缀 | 类型 | 数量 | 是什么 |
 |---|---|---|---|
 | \`SC\` \`IG\` \`SB\` \`IP\` \`EC\` | 版式 | ${layouts.length} | 构图与图文结构（社媒卡 / 信息图 / 漫画分镜 / IP / 电商） |
-| \`PH\` 等 9 个前缀 | 模板 | ${templates.length - caseTemplates.length} | 成段提示词正文 + 构图/光线/配色说明 |
-| \`CS-\` | 案例模板 | ${caseTemplates.length - sampleTemplates.length} | 上游作品自带 prompt，转成模板条目：有正文、有结构/光线/配色、有缩略图 |
+| \`PH\` 等 9 个前缀 | 公开模板 | ${templates.length - caseTemplates.length} | 成段提示词正文 + 构图/光线/配色说明 |
+| \`CS-\` | 案例转模板 | ${caseTemplates.length - sampleTemplates.length} | 上游作品自带 prompt，转成模板条目：有正文、有结构/光线/配色、有缩略图 |
 | \`CS-\` | 样张转模板 | ${sampleTemplates.length} | 上游没写 prompt，看图标注成可复用正文（非上游原文）：有正文、有结构/光线/配色、有缩略图 |
-| \`CS-\` | 样张 | ${cases.length} | 上游没写 prompt 的作品，只能看图找感觉，没有正文 |
 
-\`CS-\` 三种形态共用编号段：**前两类都有正文、可直接编译**；只有最后一类没正文，当参考图用，别硬套。
+四类加起来正好 ${entries.length} 条，**每一类都有正文、可直接编译**。
 样张转模板的正文是看图标注整理（非作者原文），交付时仍要保留上游署名与许可。
 
 编号是稳定寻址：同一个编号永远指同一条资产，不要猜、不要近似替换。
@@ -469,7 +469,7 @@ examples_en:
 
 **模式一 · 指定编号**：用户给编号（如 \`PH-001\`），只读 \`entries/PH-001.md\` 这一个文件，拿正文与建议组合。
 **模式二 · 描述推荐**：用户只给需求，先读 \`references/index.md\`（分类索引表）挑 2–3 条候选，再让用户定编号。
-**模式三 · 案例借鉴**：用户说「照这个案例的感觉」，读对应 \`entries/CS-xxxx.md\`；有正文的直接编译，没正文的只取构图参考，落到一个版式或模板编号上。
+**模式三 · 案例借鉴**：用户说「照这个案例的感觉」，读对应 \`entries/CS-xxxx.md\`，取正文与建议组合；需要换画幅就改 \`specId\`，仍走入口校验。
 
 > **不要整份读 \`references/library.json\`**（只是清单）。需要批量筛选时读
 > \`references/library-layout.json\` / \`-template.json\` / \`-case.json\` 中的一份，

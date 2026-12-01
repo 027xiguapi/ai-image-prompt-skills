@@ -67,6 +67,8 @@ let studioPromise: Promise<Studio> | undefined;
 const studio = (): Promise<Studio> => (studioPromise ??= Studio.open({ dir: STUDIO_DIR }));
 
 const assetsNote = "图片用 referenceImage；视频用 firstFrame / lastFrame；音频用 referenceAudio";
+/** 执行器可能挂起；超时只拦 run，不动其他本地工具，避免串行队列被单个调用堵死 */
+const RUN_TIMEOUT_MS = 300_000;
 
 // ---------------------------------------------------------------- 工具定义
 
@@ -122,6 +124,10 @@ const TOOLS = [
           type: "boolean",
           description: "是否把图片以 base64 内联返回，默认 true；产物较大或客户端只需链接时设为 false",
         },
+        maxInlineBytes: {
+          type: "number",
+          description: "单张内联图片的字节上限，超限降级为 resource_link，默认 2097152（2 MB）",
+        },
       },
     },
   },
@@ -150,8 +156,26 @@ const TOOLS = [
         assetId: { type: "string", description: "目标资产 ID" },
         ops: {
           type: "array",
-          items: { type: "object" },
-          description: "编辑操作数组，按顺序执行；每项带 op 字段（如 {op:'resize',width,height}）",
+          description: "编辑操作数组，按顺序执行；与 undo / redo / history 互斥",
+          items: {
+            type: "object",
+            required: ["op"],
+            properties: {
+              op: { type: "string", enum: ["crop", "resize", "grade", "text", "remove", "composite"] },
+              x: { type: "number" },
+              y: { type: "number" },
+              width: { type: "number" },
+              height: { type: "number" },
+              brightness: { type: "number" },
+              saturation: { type: "number" },
+              gamma: { type: "number" },
+              text: { type: "string", description: "text 操作要写的文字" },
+              size: { type: "number" },
+              color: { type: "string" },
+              assetId: { type: "string", description: "composite 操作叠加的资产 ID" },
+              opacity: { type: "number" },
+            },
+          },
         },
         note: { type: "string" },
         undo: { type: "boolean", description: "撤销最后一步" },
@@ -167,7 +191,45 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        timeline: { type: "object", description: "时间轴 IR：{id,fps,durationSec,shots:[{actionId,startSec,durationSec,target}]}" },
+        timeline: {
+          type: "object",
+          required: ["id", "fps", "shots"],
+          properties: {
+            id: { type: "string" },
+            fps: { type: "number", description: "默认 24" },
+            durationSec: { type: "number", description: "不给就由镜头推导" },
+            shots: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "startSec", "durationSec", "actionId"],
+                properties: {
+                  id: { type: "string" },
+                  startSec: { type: "number" },
+                  durationSec: { type: "number" },
+                  actionId: { type: "string", description: "如 VA-002" },
+                  target: { type: "string" },
+                  firstFrame: { type: "string" },
+                  lastFrame: { type: "string" },
+                  assetId: { type: "string" },
+                  note: { type: "string" },
+                },
+              },
+            },
+            transitions: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["after", "type"],
+                properties: {
+                  after: { type: "string", description: "接在哪个镜头之后" },
+                  type: { type: "string", enum: ["cut", "crossfade", "wipe"] },
+                  durationSec: { type: "number" },
+                },
+              },
+            },
+          },
+        },
         canvasId: { type: "string", description: "改传画廊里的画布 ID，自动转成时间轴" },
         fps: { type: "number", description: "配合 canvasId 使用，默认 24" },
       },
@@ -290,10 +352,21 @@ async function persistAsset(asset: GeneratedAsset, meta: { actionId?: string; pr
 async function callRun(args: Record<string, unknown>): Promise<{ content: Content[]; isError?: boolean }> {
   const domain = args.domain as Domain | undefined;
   const configPath = resolveConfigPath(args.configPath);
-  const result = await gw.run(normalizeSelection(args), {
-    ...(domain ? { domain } : {}),
-    ...(configPath ? { configPath } : {}),
-  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let result: Awaited<ReturnType<typeof gw.run>>;
+  try {
+    result = await Promise.race([
+      gw.run(normalizeSelection(args), {
+        ...(domain ? { domain } : {}),
+        ...(configPath ? { configPath } : {}),
+      }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`执行超时（${RUN_TIMEOUT_MS / 1000}s），请检查执行器是否可用`)), RUN_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   if (!result.ok) {
     return { content: [text({ ok: false, stage: result.stage, error: result.error, compose: result.compose })], isError: true };
   }
@@ -315,6 +388,22 @@ async function callRun(args: Record<string, unknown>): Promise<{ content: Conten
     }
   }
 
+  const maxInlineBytes = Math.max(0, Number(args.maxInlineBytes ?? 2_097_152));
+  const inlineImages: Content[] = [];
+  let inlineSkipped = 0;
+  if (args.returnInlineImage !== false) {
+    for (const asset of (execution?.assets ?? []).slice(0, 4)) {
+      const image = imageOf(asset);
+      if (!image) continue;
+      if (Buffer.byteLength(image.data, "base64") > maxInlineBytes) {
+        inlineSkipped++;
+        continue;
+      }
+      inlineImages.push(image);
+    }
+  }
+  if (inlineSkipped) warnings.push(`${inlineSkipped} 张图超过内联上限 ${maxInlineBytes}B，已降级为链接`);
+
   content.push(
     text({
       ok: true,
@@ -328,11 +417,7 @@ async function callRun(args: Record<string, unknown>): Promise<{ content: Conten
     }),
   );
 
-  for (const asset of (execution?.assets ?? []).slice(0, 4)) {
-    if (args.returnInlineImage === false) break;
-    const image = imageOf(asset);
-    if (image) content.push(image);
-  }
+  content.push(...inlineImages);
   for (const entry of saved.slice(0, 4)) content.push({ type: "resource_link", ...resourceOf(entry) });
 
   return { content };
@@ -458,11 +543,10 @@ async function handle(msg: Record<string, unknown>): Promise<void> {
         capabilities: {
           tools: { listChanged: false },
           resources: { subscribe: false, listChanged: false },
-          logging: {},
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "MediaForge：先 mediaforge_domains 看能力边界，再 mediaforge_search 找编号，mediaforge_compose 出请求体，mediaforge_run 才真正执行。图片用 referenceImage 传本地路径或 URL。",
+          "MediaForge 工具链：mediaforge_domains 看能力边界 → mediaforge_search 找编号 → mediaforge_compose 出请求体 → mediaforge_run 执行。执行后用 mediaforge_gallery 查历史产物、mediaforge_ops 做原子编辑、mediaforge_snapshot 保存/还原会话、mediaforge_timeline 编排视频帧计划、mediaforge_capabilities 确认执行目标能力。图片用 referenceImage 传本地路径或 URL。",
       });
       return;
     }
@@ -518,7 +602,9 @@ async function handle(msg: Record<string, unknown>): Promise<void> {
           return;
         }
         if (name === "mediaforge_search") {
-          const hits = gw.search(String(args.query ?? ""), {
+          const query = String(args.query ?? "").trim();
+          if (!query) throw new Error("query 不能为空，请给出要找的内容");
+          const hits = gw.search(query, {
             ...(domain ? { domain } : {}),
             limit: Number(args.limit ?? 3),
           });
