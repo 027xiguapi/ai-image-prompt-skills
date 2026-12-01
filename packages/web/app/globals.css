@@ -1162,3 +1162,159 @@
     }
   }
 }
+/* ============ 文档页（本地安装 Skill / MCP） ============ */
+@layer components {
+  .docwrap {
+    @apply mt-6 grid grid-cols-[208px_minmax(0,1fr)] items-start gap-7;
+  }
+
+  .docnav {
+    @apply sticky top-[78px] flex flex-col gap-0.5 rounded-[10px] border border-line bg-panel p-2.5;
+  }
+  .docnav > a {
+    @apply rounded-[7px] px-2.5 py-[7px] text-[13px] text-[#4b423b] no-underline transition-all duration-150;
+  }
+  .docnav > a:hover {
+    @apply bg-accent-soft text-accent;
+  }
+  .docnavfoot {
+    @apply mt-2 flex flex-col gap-1.5 border-t border-dashed border-line px-2.5 pt-3 pb-1 text-[11.5px] leading-[1.7] text-muted;
+  }
+  .docnavfoot b {
+    @apply text-[12px] text-ink;
+  }
+  .docnavfoot a {
+    @apply mt-0.5 text-[11.5px] text-accent no-underline;
+  }
+  .docnavfoot a:hover {
+    @apply underline;
+  }
+
+  .docmain {
+    @apply min-w-0;
+  }
+  .docsec {
+    @apply mt-9 scroll-mt-[92px];
+  }
+  .docsec:first-child {
+    @apply mt-0;
+  }
+  .docsec h2 {
+    @apply m-0 mb-2 text-[22px] font-extrabold tracking-[-.3px];
+  }
+  .docsec h3 {
+    @apply m-0 mb-1 text-[14.5px] font-semibold text-ink;
+  }
+  .doclead {
+    @apply mt-2.5 mb-0 max-w-[860px] text-[13.5px] leading-[1.75] text-muted;
+  }
+
+  .docmain code {
+    @apply rounded-[4px] bg-cream px-1 py-px font-mono text-[12px] text-ink;
+  }
+  .doccode code {
+    @apply rounded-none bg-transparent px-0 py-0;
+  }
+
+  .docreq {
+    @apply mt-3 rounded-[10px] border border-line bg-cream px-4 py-2.5 pl-8 text-[13px] leading-[1.75] text-[#4b423b];
+  }
+  .docreq li {
+    @apply my-1 list-disc;
+  }
+
+  .docstep {
+    @apply mt-5 flex items-start gap-3;
+  }
+  .docstepnum {
+    @apply mt-0.5 grid size-[24px] flex-none place-items-center rounded-full bg-accent text-[12px] font-bold text-white;
+  }
+  .docstepbody {
+    @apply min-w-0 flex-1;
+  }
+  .docsteptext {
+    @apply text-[13px] leading-[1.75] text-[#4b423b];
+  }
+  .docinline {
+    @apply mt-1 block text-[12.5px] text-muted;
+  }
+
+  .docpaths {
+    @apply mt-3;
+  }
+  .docpaths code {
+    @apply break-all;
+  }
+
+  .docrow {
+    @apply mt-4 flex flex-wrap items-center gap-2.5;
+  }
+  .docclienttabs {
+    @apply mt-3 max-w-full overflow-x-auto;
+  }
+
+  .doccode {
+    @apply mt-3 overflow-hidden rounded-[10px] border border-line bg-white;
+  }
+  .doccodebar {
+    @apply flex items-center justify-between gap-3 border-b border-line bg-paper px-3.5 py-1.5;
+  }
+  .doccodebar span {
+    @apply font-mono text-[11.5px] text-muted;
+  }
+  .doccodebar button {
+    @apply flex-none border-0 bg-transparent px-2 py-0.5 text-[11.5px] text-accent;
+  }
+  .doccodebar button:hover {
+    @apply bg-accent-soft;
+  }
+  .doccode pre {
+    @apply m-0 overflow-x-auto px-4 py-3;
+  }
+  .doccode pre code {
+    @apply block font-mono text-[12.5px] leading-[1.75] whitespace-pre text-ink;
+  }
+
+  .docnote {
+    @apply mt-3 rounded-[9px] border border-line border-l-[3px] border-l-accent bg-cream px-3.5 py-2.5 text-[12.5px] leading-[1.8] text-[#5a4f45];
+  }
+  .docnote b {
+    @apply text-ink;
+  }
+
+  .doclist {
+    @apply mt-2 max-w-[860px] pl-5 text-[13px] leading-[1.8] text-[#4b423b];
+  }
+  .doclist li {
+    @apply my-1 list-decimal;
+  }
+
+  .docfaq {
+    @apply mt-3 max-w-[900px];
+  }
+
+  .docend {
+    @apply mt-8 rounded-[10px] border border-line bg-panel px-4 py-3 text-[12.5px] leading-[1.8] text-muted;
+  }
+  .docend a {
+    @apply text-accent no-underline;
+  }
+  .docend a:hover {
+    @apply underline;
+  }
+
+  @media (max-width: 900px) {
+    .docwrap {
+      @apply grid-cols-1 gap-4;
+    }
+    .docnav {
+      @apply static flex-row flex-wrap;
+    }
+    .docnavfoot {
+      @apply hidden;
+    }
+    .docpaths code {
+      @apply break-all;
+    }
+  }
+}
