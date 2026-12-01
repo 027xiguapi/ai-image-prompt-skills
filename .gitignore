@@ -31,5 +31,6 @@ _stage*/
 
 # 本地 Agent 记忆与预览批处理中间态（不进仓库）
 .workbuddy/
+.workbuddy-ai/
 scripts/.preview/
 
