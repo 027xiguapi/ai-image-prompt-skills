@@ -1,4 +1,4 @@
-# 从 handraw-style 拉取全部图型预览图到 references/handraw/types/
+# 从 handraw-style 拉取全部图型预览图到 references/cases/handraw/types/
 # 须先有一份图鉴文档（默认 out/handraw-LAYOUTS.md），从中解析出 images/layouts/**/*.webp
 # 用法：pwsh -File .\scripts\fetch-handraw-refs.ps1 [-List out\handraw-LAYOUTS.md] [-Force]
 param(
@@ -14,7 +14,7 @@ try {
   $refs = [regex]::Matches($text, 'images/layouts/[^)\s"'']+\.webp') | ForEach-Object { $_.Value } | Sort-Object -Unique
   "图鉴共 $($refs.Count) 个预览图引用"
 
-  $outDir = Join-Path $root 'references\handraw\types'
+  $outDir = Join-Path $root 'references\cases\handraw\types'
   New-Item -ItemType Directory -Force -Path $outDir | Out-Null
   $base = 'https://cdn.jsdelivr.net/gh/yang0/handraw-style@master/'
   $sw = [Diagnostics.Stopwatch]::StartNew()

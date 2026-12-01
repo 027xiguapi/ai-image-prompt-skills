@@ -4,7 +4,7 @@
 
 ## 来源与许可
 
-`references/handraw/types/*.webp` 与 `references/handraw/layout-*.webp` 的**图片与版式类型定义来自 [handraw-style](https://github.com/yang0/handraw-style)（作者 yang0）**，通过 jsDelivr 拉取仓库 `master` 分支的 `images/layouts/**`。
+`references/cases/handraw/types/*.webp` 与 `references/cases/handraw/layout-*.webp` 的**图片与版式类型定义来自 [handraw-style](https://github.com/yang0/handraw-style)（作者 yang0）**，通过 jsDelivr 拉取仓库 `master` 分支的 `images/layouts/**`。
 
 按该项目的许可说明：欢迎自由使用、修改和商业化，**保留作者 yang0 与原仓库地址**即可。本目录保留署名，UI 的「图库」页（版式参考部分）也标注了来源；如果你要二次分发，请一并保留这两处署名。
 
@@ -18,12 +18,14 @@
 references/
 ├─ manifest.json                 类型清单（code / 分类 / 比例 / 说明 / 对应动作与规格）
 ├─ templates/<category>.json     九类提示词模板（191 条，含构图/光线/配色与正文）
-├─ cases/index.json              案例图库索引（1679 张上游样张，八来源）
-├─ cases/<source>/<id>.webp      案例缩略图（长边 480，约 42MB）
-└─ handraw/
-   ├─ types/<category>-<CODE>.webp   单类型预览图（170 张，上游全量）
-   ├─ layout-*.webp                 分类总览拼图（3 张）
-   └─ colors-sheet-01.webp          单色主题预览
+└─ cases/                        图库唯一根目录（版式图鉴与案例样张合并在此）
+   ├─ index.json                 案例图库索引（1679 张上游样张，八来源）
+   ├─ <source>/<id>.webp         案例缩略图（长边 480，约 42MB）
+   └─ handraw/
+      ├─ types/<category>-<CODE>.webp   单类型预览图（170 张，上游全量）
+      ├─ layout-*.webp                 分类总览拼图（3 张）
+      ├─ styles-a001-016.webp          风格编号总览
+      └─ colors-sheet-01.webp          单色主题预览
 ```
 
 ## manifest 字段
@@ -40,19 +42,20 @@ references/
 
 ## 接口
 
-`service-http` 提供两个只读端点：
+`packages/web`（Next.js 全栈工作台）提供两个只读端点，前缀 `/api` 可省略：
 
-- `GET /references` → manifest（带来源说明）
-- `GET /refs/<file>` → 具体预览图（限制在 `references/` 目录内，防目录穿越）
+- `GET /api/references` → manifest（带来源说明）
+- `GET /api/refs/<file>` → 具体预览图（限制在 `references/` 目录内，防目录穿越）
 
-模板库另有一个合并端点 `GET /templates`：读 `templates/*.json`，按固定顺序拼成 `{categories, items}`，每条模板带 `thumbs`（同分类最贴近的 2 张案例缩略图链接）。
+模板库另有一个合并端点 `GET /api/templates`：读 `templates/*.json`，按固定顺序拼成 `{categories, items}`，每条模板带 `thumbs`（同分类最贴近的 2 张案例缩略图链接）。
 
-案例图库有一个端点 `GET /cases`：直接返回 `cases/index.json`（1679 张样张的元数据）。
+案例图库有一个端点 `GET /api/cases`：直接返回 `cases/index.json`（1679 张样张的元数据）。
 
 ## 案例图库（cases/）
 
 从本机 `github/` 下解压的 8 个公开 prompt 合集抽取的**上游真实样张**，压到长边 480 的 webp，共 1679 张 / 约 42MB，按九个方向归类：
 
+- 版式图鉴（原 `references/handraw/`）已并入本目录的 `cases/handraw/`，与案例样张共用一个图库根；图片地址相应变为 `cases/handraw/types/<file>`；
 - 来源：PicoTrex/Awesome-Nano-Banana-images（169）、Anil-matcha/awesome-gpt-image-2（546）、jamez-bondos/awesome-gpt4o-images（100）、EvoLinkAI/awesome-gpt-image-2-API-and-Prompts（1008）、以及 4 个小的 pro/截图仓库；
 - 每张都带 `source`、`title`、`prompt` 摘要与 `sourceUrl`，LICENSE 要求署名的在 `index.json.sources` 与详情页保留作者和仓库地址；
 - 生成方式：`node .\scripts\scan-case-images.mjs` → `node .\scripts\import-case-images.mjs`（幂等，可反复补漏）；
