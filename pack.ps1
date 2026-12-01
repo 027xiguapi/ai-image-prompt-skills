@@ -3,7 +3,8 @@
 #         powershell -File .\pack.ps1 -KeepStage
 #
 # dist/skill-* and dist/mediaforge-mcp are release artifacts and MUST be included.
-# Only stale *.zip files and the intermediate .skill-bundle dir are excluded.
+# Exclude source-only content: upstream raw images (github/), web build cache (.next),
+# stale *.zip files, and the intermediate .skill-bundle dir.
 param(
   [switch]$KeepStage
 )
@@ -23,7 +24,7 @@ New-Item -ItemType Directory -Path (Join-Path $root 'dist') -Force | Out-Null
 
 # robocopy exit codes 0-7 mean success (1=copied, 3=copied+extra)
 $null = robocopy $root (Join-Path $stage $name) /E `
-  /XD node_modules .git out .tmp-out _stage* dist\.skill-bundle `
+  /XD node_modules .git out .tmp-out _stage* dist\.skill-bundle github .next `
   /XF *.log .DS_Store *.zip `
   /NFL /NDL /NJH /NJS /NP
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed, exit code $LASTEXITCODE" }
