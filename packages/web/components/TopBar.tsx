@@ -21,30 +21,25 @@ const NAV = [
 
 export function TopBar() {
   const pathname = usePathname();
-  const { loggedIn, user, credits, configured, hint, login, logout } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const { loggedIn, user, credits, logout } = useAuth();
   const [navOpen, setNavOpen] = useState(false);
+  const [qqOpen, setQqOpen] = useState(false);
 
   // 移动端菜单：换页后自动收起，避免遮挡内容
   useEffect(() => {
     setNavOpen(false);
+    setQqOpen(false);
   }, [pathname]);
 
-  const onLogin = async () => {
-    if (!configured) {
-      setNotice(hint);
-      return;
-    }
-    setBusy(true);
-    setNotice("");
-    try {
-      await login();
-    } catch (e) {
-      setNotice((e as Error).message);
-      setBusy(false);
-    }
-  };
+  // QQ 群弹窗支持 Esc 关闭
+  useEffect(() => {
+    if (!qqOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQqOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [qqOpen]);
 
   return (
     <>
@@ -86,11 +81,15 @@ export function TopBar() {
               退出
             </button>
           </>
-        ) : (
-          <button className="qqlogin" onClick={() => void onLogin()} disabled={busy} title={configured ? "使用 QQ 账号登录" : hint}>
-            {busy ? "跳转中…" : "QQ 登录"}
-          </button>
-        )}
+        ) : null}
+        <button
+          type="button"
+          className="qqgroupbtn"
+          title="扫码加入奶茶圈 QQ 群"
+          onClick={() => setQqOpen(true)}
+        >
+          QQ 群
+        </button>
         <Link className="topcta" href="/create">
           开始创作 ↗
         </Link>
@@ -105,12 +104,19 @@ export function TopBar() {
           {navOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
       </div>
-      {notice && (
-        <div className="authnotice" role="alert">
-          {notice}
-          <button onClick={() => setNotice("")} aria-label="关闭">
-            ×
-          </button>
+      {qqOpen && (
+        <div className="modalback" onClick={() => setQqOpen(false)}>
+          <div className="modal qqgroup" onClick={(e) => e.stopPropagation()}>
+            <div className="qqgroup-head">
+              <h2>加入奶茶圈 QQ 群</h2>
+              <button type="button" className="qqgroup-close" aria-label="关闭" onClick={() => setQqOpen(false)}>
+                ×
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/qq-group.jpg" alt="奶茶圈 QQ 群二维码" />
+            <p>扫码进群：使用交流、问题反馈、新功能抢先看。</p>
+          </div>
         </div>
       )}
     </>
