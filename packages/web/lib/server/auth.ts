@@ -5,7 +5,7 @@
  *   QQ_APP_ID        —— QQ 互联应用 AppID
  *   QQ_APPKEY        —— 应用 Key（QQ 叫 AppKey，注意不是 AppSecret）
  *   QQ_REDIRECT_URI  —— 备案的回调地址，须与开放平台登记一致
- *   MF_SESSION_SECRET—— 会话签名密钥，生产必须设置（缺省用开发密钥并告警）
+ *   MT_SESSION_SECRET—— 会话签名密钥，生产必须设置（缺省用开发密钥并告警）
  *
  * 会话存在 HttpOnly Cookie，内容为 HMAC 签名的 { openid, nickname, avatar, exp }，
  * token 只保留在服务端回调流程中，从不写进 cookie 或日志。
@@ -14,8 +14,8 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const COOKIE = "mf_qq_session";
-const STATE_COOKIE = "mf_qq_state";
+const COOKIE = "mt_qq_session";
+const STATE_COOKIE = "mt_qq_state";
 const SESSION_TTL = 30 * 24 * 3600; // 30 天
 const STATE_TTL = 10 * 60; // 10 分钟
 
@@ -52,7 +52,7 @@ export function authStatus(env: NodeJS.ProcessEnv = process.env) {
 }
 
 async function secret(dir: string): Promise<string> {
-  const fromEnv = (process.env.MF_SESSION_SECRET ?? "").trim();
+  const fromEnv = (process.env.MT_SESSION_SECRET ?? "").trim();
   if (fromEnv) return fromEnv;
   const path = join(dir, ".session-secret");
   try {

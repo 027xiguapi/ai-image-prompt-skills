@@ -42,13 +42,13 @@ function env(...keys: string[]): string | undefined {
 
 /** 支付渠道配置；缺 pid/key/url 任一则视为未配置 */
 export function payConfig(): PayConfig | null {
-  const base = env("EPAY_URL", "MF_PAY_URL")?.replace(/\/+$/, "");
-  const pid = env("EPAY_PID", "MF_PAY_PID");
-  const key = env("EPAY_KEY", "MF_PAY_KEY");
+  const base = env("EPAY_URL", "MT_PAY_URL")?.replace(/\/+$/, "");
+  const pid = env("EPAY_PID", "MT_PAY_PID");
+  const key = env("EPAY_KEY", "MT_PAY_KEY");
   if (!base || !pid || !key) return null;
 
-  const endpoint = env("EPAY_ENDPOINT", "MF_PAY_ENDPOINT") ?? `${base}/mapi.php`;
-  const raw = env("EPAY_CHANNELS", "MF_PAY_CHANNELS") ?? "alipay,wxpay";
+  const endpoint = env("EPAY_ENDPOINT", "MT_PAY_ENDPOINT") ?? `${base}/mapi.php`;
+  const raw = env("EPAY_CHANNELS", "MT_PAY_CHANNELS") ?? "alipay,wxpay";
   const channels = raw
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -60,7 +60,7 @@ export function payConfig(): PayConfig | null {
     key,
     endpoint,
     channels: channels.length ? channels : [{ type: "alipay", label: "支付宝" }],
-    notifyBase: env("EPAY_NOTIFY_BASE", "MF_PAY_NOTIFY_BASE")?.replace(/\/+$/, ""),
+    notifyBase: env("EPAY_NOTIFY_BASE", "MT_PAY_NOTIFY_BASE")?.replace(/\/+$/, ""),
   };
 }
 

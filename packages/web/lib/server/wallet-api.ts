@@ -1,6 +1,6 @@
 /**
  * 积分钱包 HTTP 层：用户查余额/流水/下单/确认支付，管理员赠分与套餐订单管理。
- * 路由统一前缀 /wallet，由 handleApi 分发；鉴权复用账号密码用户的 mf_session。
+ * 路由统一前缀 /wallet，由 handleApi 分发；鉴权复用账号密码用户的 mt_session。
  */
 import {
   UserError,
