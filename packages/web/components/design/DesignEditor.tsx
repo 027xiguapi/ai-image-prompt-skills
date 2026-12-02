@@ -14,6 +14,8 @@ import {
   Magnet,
   Maximize2,
   Minus,
+  PanelLeft,
+  PanelRight,
   Plus,
   Redo2,
   Ruler,
@@ -104,6 +106,8 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
   const [fileMenu, setFileMenu] = useState(false);
   const [insertMenu, setInsertMenu] = useState(false);
   const [context, setContext] = useState<{ x: number; y: number } | null>(null);
+  /** 移动端：左侧素材面板与右侧属性面板做成可切换的底部抽屉 */
+  const [mobilePane, setMobilePane] = useState<"none" | "left" | "right">("none");
   const [cropImg, setCropImg] = useState<FabricImage | null>(null);
   const [promptState, setPromptState] = useState<{ title: string; value: string; resolve: (v: string | null) => void } | null>(null);
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
@@ -771,6 +775,31 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
 
         <span className="dse-grow" />
 
+        <div className="dse-mobiletools">
+          <button
+            type="button"
+            className={`dse-mobilebtn${mobilePane === "left" ? " on" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobilePane((p) => (p === "left" ? "none" : "left"));
+            }}
+            aria-label="素材与图层"
+          >
+            <PanelLeft size={14} /> 素材
+          </button>
+          <button
+            type="button"
+            className={`dse-mobilebtn${mobilePane === "right" ? " on" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobilePane((p) => (p === "right" ? "none" : "right"));
+            }}
+            aria-label="属性"
+          >
+            <PanelRight size={14} /> 属性
+          </button>
+        </div>
+
         <div className="dse-hgroup">
           <button type="button" className="dse-iconbtn" title={t("撤销")} disabled={!hasUndo} onClick={() => { editor?.historyHandler.undo(); bump(); }}>
             <Undo2 size={16} />
@@ -780,7 +809,7 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
           </button>
         </div>
 
-        <div className="dse-hgroup">
+        <div className="dse-hgroup dse-optgroup">
           <button type="button" className={`dse-iconbtn${rulers ? " on" : ""}`} title={t("标尺")} onClick={toggleRulers} disabled={!editor}>
             <Ruler size={15} />
           </button>
@@ -808,24 +837,26 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
 
       <div className="dse-body">
         {editor ? (
-          <LeftPanel
-            editor={editor}
-            section={section}
-            onSection={setSection}
-            t={t}
-            designs={designs}
-            assets={assets}
-            objects={objects}
-            selectedIds={selection.map((o) => String(o.id ?? ""))}
-            version={version}
-            onLoadDesign={(id) => void openDesign(id)}
-            onInsertAsset={(entry) => void insertAsset(entry)}
-            onUseTemplate={useTemplate}
-            onUpload={(file) => void handleUpload(file)}
-            onArtboard={changeArtboard}
-            onSave={() => void persist()}
-            onRefresh={bump}
-          />
+          <div className={`dse-drawer${mobilePane === "left" ? " open" : ""}`}>
+            <LeftPanel
+              editor={editor}
+              section={section}
+              onSection={setSection}
+              t={t}
+              designs={designs}
+              assets={assets}
+              objects={objects}
+              selectedIds={selection.map((o) => String(o.id ?? ""))}
+              version={version}
+              onLoadDesign={(id) => void openDesign(id)}
+              onInsertAsset={(entry) => void insertAsset(entry)}
+              onUseTemplate={useTemplate}
+              onUpload={(file) => void handleUpload(file)}
+              onArtboard={changeArtboard}
+              onSave={() => void persist()}
+              onRefresh={bump}
+            />
+          </div>
         ) : (
           <div className="dse-rail dse-rail-skeleton" />
         )}
@@ -875,31 +906,43 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
           </div>
         </main>
 
-        <aside className="dse-right">
-          {editor ? (
-            <Inspector
-              editor={editor}
-              selection={selection}
-              version={version}
-              t={t}
-              background={background}
-              rulers={rulers}
-              guides={guides}
-              fonts={fonts}
-              onFont={(family) => void changeFont(family)}
-              onArtboard={changeArtboard}
-              onCropImage={(img) => setCropImg(img)}
-              onReplaceImage={() => replaceRef.current?.click()}
-              onBackground={changeBackground}
-              onToggleRulers={toggleRulers}
-              onToggleGuides={toggleGuides}
-              onRefresh={bump}
-            />
-          ) : (
-            !loading && <div className="dse-empty">编辑器未初始化</div>
-          )}
-        </aside>
+        <div className={`dse-drawer right${mobilePane === "right" ? " open" : ""}`}>
+          <aside className="dse-right">
+            {editor ? (
+              <Inspector
+                editor={editor}
+                selection={selection}
+                version={version}
+                t={t}
+                background={background}
+                rulers={rulers}
+                guides={guides}
+                fonts={fonts}
+                onFont={(family) => void changeFont(family)}
+                onArtboard={changeArtboard}
+                onCropImage={(img) => setCropImg(img)}
+                onReplaceImage={() => replaceRef.current?.click()}
+                onBackground={changeBackground}
+                onToggleRulers={toggleRulers}
+                onToggleGuides={toggleGuides}
+                onRefresh={bump}
+              />
+            ) : (
+              !loading && <div className="dse-empty">编辑器未初始化</div>
+            )}
+          </aside>
+        </div>
       </div>
+
+      {mobilePane !== "none" && (
+        <div
+          className="dse-scrim"
+          onClick={(e) => {
+            e.stopPropagation();
+            setMobilePane("none");
+          }}
+        />
+      )}
 
       {context && selection.length >= 0 && (
         <div

@@ -711,6 +711,42 @@
   .fph {
     @apply font-mono text-[11px] text-[#b4a594];
   }
+  /* 模板卡封面：模板只有提示词、没有自己的图，用编号 + 结构/光影/配色做文字卡 */
+  .tplcover {
+    @apply flex size-full flex-col px-3 py-2.5 text-left;
+    background: linear-gradient(145deg, #2f2620 0%, #5a4536 58%, #8a6247 100%);
+    color: #f8f0e5;
+  }
+  .tplcover.warm {
+    background: linear-gradient(145deg, #33221c 0%, #86452f 62%, #c98352 100%);
+  }
+  .tplcover.cool {
+    background: linear-gradient(145deg, #1f282e 0%, #2f4d5b 62%, #5f93a3 100%);
+  }
+  .tplcover.mono {
+    background: linear-gradient(145deg, #1f1f1f 0%, #3f3f3f 62%, #7d7d7d 100%);
+  }
+  .tplcover .tplcode {
+    @apply font-mono text-[10.5px] uppercase opacity-70;
+    letter-spacing: 0.1em;
+  }
+  .tplcover .tplname {
+    @apply mt-1.5 text-[15px] leading-snug font-semibold;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tplcover .tplmeta {
+    @apply mt-2 font-mono text-[10.5px] leading-relaxed opacity-80;
+  }
+  .tplcover .tplpal {
+    @apply mt-1 font-mono text-[10.5px] leading-relaxed opacity-75;
+  }
+  .tplcover .tplbadge {
+    @apply mt-auto self-start rounded-full px-2 py-0.5 text-[10px] opacity-90;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
   .fcap {
     @apply bg-white px-[11px] pt-[9px] pb-2.5;
   }
@@ -2612,14 +2648,530 @@
   }
 }
 
-@media (max-width: 760px) {
-  .lpwrap {
-    grid-template-columns: minmax(0, 1fr);
+/* ============ 移动端 ============ */
+@layer components {
+  /* 顶栏汉堡按钮：桌面隐藏 */
+  .navburger {
+    @apply size-10 flex-none items-center justify-center rounded-lg border border-line-strong bg-card p-0 text-ink;
+    display: none;
   }
-  .lpshot {
-    max-width: 320px;
+  .navburger.on {
+    @apply border-accent bg-accent-soft text-accent;
+  }
+
+  /* 设计编辑器：桌面用 display:contents 让面板仍是 dse-body 的直接子项 */
+  .dse-drawer {
+    display: contents;
+  }
+  .dse-mobiletools,
+  .dse-scrim {
+    display: none;
+  }
+
+  /* ---------- 平板 / 手机：设计编辑器 ---------- */
+  @media (max-width: 820px) {
+    .dse {
+      height: calc(100dvh - 56px);
+      min-height: 420px;
+    }
+    .dse-top {
+      @apply flex-wrap items-center gap-1.5 px-2 py-1.5;
+    }
+    .dse-brandtext,
+    .dse-savedid,
+    .dse-lang,
+    .dse-optgroup {
+      display: none;
+    }
+    .dse-name {
+      width: 34vw;
+      font-size: 13px;
+    }
+    .dse-menubar {
+      @apply ml-0 gap-0;
+    }
+    .dse-btn {
+      @apply px-2.5 py-1.5 text-[12px];
+    }
+    .dse-btn span,
+    .dse-mobilebtn span {
+      display: none;
+    }
+    .dse-mobiletools {
+      @apply gap-1;
+      display: flex;
+    }
+    .dse-mobilebtn {
+      @apply inline-flex flex-none items-center gap-1 rounded-md border border-line-strong bg-card px-2 py-1.5 text-[12px] text-muted;
+    }
+    .dse-mobilebtn.on {
+      @apply border-accent bg-accent-soft text-accent;
+    }
+    /* 素材 / 属性面板改成底部抽屉 */
+    .dse-drawer {
+      display: none;
+    }
+    .dse-drawer.open {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 46;
+      height: 68dvh;
+      max-height: 68dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow: hidden;
+      border-top: 1px solid var(--color-line);
+      border-radius: 14px 14px 0 0;
+      background: var(--color-panel);
+      box-shadow: 0 -14px 40px rgba(40, 25, 15, 0.24);
+    }
+    /* 抽屉里的左栏改用横向分区条，把竖向图标栏让给面板 */
+    .dse-drawer.open > .dse-rail {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      height: auto;
+      flex: none;
+      gap: 2px;
+      padding: 4px 6px;
+      overflow-x: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-line);
+      scrollbar-width: none;
+    }
+    .dse-drawer.open > .dse-rail::-webkit-scrollbar {
+      height: 0;
+    }
+    .dse-drawer.open > .dse-rail .dse-railbtn {
+      flex-direction: row;
+      width: auto;
+      min-width: 52px;
+      flex: none;
+      margin: 0;
+      gap: 4px;
+      padding: 6px 8px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .dse-drawer.open > .dse-panel,
+    .dse-drawer.open > .dse-right {
+      display: flex;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      flex: 1 1 auto;
+      border: 0;
+    }
+    .dse-scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(24, 18, 14, 0.42);
+    }
+    .dse-toolbar {
+      @apply flex-nowrap overflow-x-auto px-1.5;
+      scrollbar-width: none;
+    }
+  }
+
+  /* ---------- 手机：全局 ---------- */
+  @media (max-width: 760px) {
+    /* 表单字号 16px，避免 iOS 聚焦时自动放大页面 */
+    input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+    /* 编辑器内部的控件保持紧凑，不吃 16px */
+    .dse input,
+    .dse select,
+    .dse textarea {
+      font-size: 12px;
+    }
+    /* 触控目标不小于 38px；图标类小按钮单独放行 */
+    button {
+      min-height: 38px;
+    }
+    .dse button,
+    .lb-bar button,
+    .seg button,
+    .tab,
+    .quick,
+    .logoutbtn,
+    .pdclose,
+    .payclose,
+    .dse-zoomval,
+    .dse-iconbtn,
+    .dse-menubtn,
+    .dse-railbtn,
+    .actbtn.icon {
+      min-height: 0;
+    }
+
+    .topbar {
+      @apply gap-2 px-3 py-2;
+      flex-wrap: wrap;
+      padding-top: calc(8px + env(safe-area-inset-top));
+    }
+    .brand {
+      @apply mr-0 gap-2;
+    }
+    .brand .mark {
+      @apply size-8;
+    }
+    .brandtext b {
+      @apply text-[15px];
+    }
+    .brandtext small {
+      display: none;
+    }
+    .topcta {
+      display: none;
+    }
+    .creditpill {
+      @apply px-2.5 py-[5px] text-[11.5px];
+    }
+    .userchip {
+      @apply max-w-[88px] overflow-hidden text-[12px];
+    }
+    .qqlogin {
+      @apply px-3 py-[7px] text-[12px];
+    }
+    .navburger {
+      display: inline-flex;
+    }
+    /* 导航改成顶栏下方的纵向抽屉：不遮内容，展开时页面整体下移 */
+    .nav {
+      display: none;
+      order: 99;
+      flex-basis: 100%;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 0 8px;
+      overflow: visible;
+      border-top: 1px solid var(--color-line);
+    }
+    .nav.open {
+      display: flex;
+    }
+    .navlink {
+      @apply rounded-[8px] px-3 py-2.5 text-[15px];
+    }
+    .authnotice {
+      top: auto;
+      right: 10px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 10px;
+      max-width: none;
+    }
+
+    .page {
+      @apply px-3 pt-4 pb-12;
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    }
+    .page-head {
+      @apply gap-2;
+    }
+    .page-head h1 {
+      @apply text-[25px] tracking-[-.4px];
+    }
+    .page-head .desc {
+      @apply text-[13px];
+    }
+    .home {
+      @apply px-3 pt-4;
+      padding-bottom: calc(44px + env(safe-area-inset-bottom));
+    }
+    .hero {
+      @apply gap-3 pb-3.5;
+    }
+    .hero h1 {
+      @apply mt-2 mb-1.5 text-[28px];
+    }
+    .hero-sub {
+      @apply text-[13px];
+    }
+    .hero-cta {
+      @apply w-full justify-center px-4 py-2.5 text-[13.5px];
+    }
+    .searchrow {
+      @apply flex-col items-stretch gap-2.5;
+    }
+    .searchbox {
+      @apply min-w-0 py-0.5 pr-1 pl-2.5;
+    }
+    .searchbox button {
+      @apply px-3.5 py-2 text-[13px];
+    }
+    .tabs {
+      @apply gap-0.5 overflow-x-auto pb-0.5;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar {
+      height: 0;
+    }
+    .tab {
+      @apply flex-none px-3 py-1.5 text-[13px];
+    }
+    .quickrow {
+      @apply gap-1.5;
+    }
+    .quick {
+      @apply px-2.5 py-1.5 text-[12px];
+    }
+    .secthead {
+      @apply mt-5 mb-2.5;
+    }
+    .secthead h2 {
+      @apply text-[18px];
+    }
+
+    /* 筛选条横向滑动，不再换行堆成好几排 */
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar {
+      height: 0;
+    }
+    .chipbtn {
+      @apply flex-none px-2.5 py-1.5;
+    }
+
+    /* 卡片网格：手机上两列起步，大图模式单列 */
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 10px;
+    }
+    .grid.big,
+    .refgrid.big,
+    .masonry.big {
+      grid-template-columns: 1fr;
+      columns: 1;
+    }
+    .refgrid {
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    }
+    .masonry {
+      gap: 12px;
+    }
+    .fcard {
+      @apply mb-3;
+    }
+    .fcap {
+      @apply px-2 pt-2 pb-2;
+    }
+    .fcard .cardacts {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .fcard .cardacts .actbtn {
+      @apply h-8 px-2 text-[11px];
+    }
+    .tile .cardacts {
+      @apply gap-1 px-2 py-1.5;
+    }
+    .actbtn {
+      @apply px-2 py-[7px] text-[11.5px];
+    }
+    .free-empty {
+      @apply py-8;
+    }
+
+    .libsearch {
+      @apply gap-1.5;
+    }
+    .libsearch input {
+      @apply py-2.5;
+    }
+    .refdetail {
+      @apply gap-3;
+    }
+    .refdetail .bigshot {
+      max-width: 100%;
+    }
+    .tplmeta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .fieldgrid {
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    }
+    .panel {
+      @apply p-3;
+    }
+
+    .cmp {
+      @apply gap-2.5;
+    }
+    .cmpimg {
+      min-height: 140px;
+      padding: 8px;
+    }
+    .cmpimg img {
+      max-height: 300px;
+    }
+    .batchgrid {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      max-height: none;
+    }
+    .batchlist {
+      max-height: none;
+    }
+    .dropzone {
+      @apply px-3 py-8;
+    }
+    .stagewrap {
+      @apply p-1.5;
+    }
+    .pickgrid {
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    }
+
+    .wallet-hero {
+      @apply gap-3 px-3.5 py-3;
+    }
+    .wallet-balance strong {
+      @apply text-[28px];
+    }
+    .wallet-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pkggrid {
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    }
+    .wallettwo {
+      grid-template-columns: 1fr;
+    }
+
+    .usertable {
+      overflow-x: auto;
+      padding: 0;
+    }
+    .usertable table {
+      min-width: 720px;
+    }
+    .userfilter .fieldgrid {
+      grid-template-columns: 1fr;
+    }
+
+    /* 文档页：目录改成横向滑动的胶囊条，正文吃满宽度 */
+    .docwrap {
+      @apply mt-4 gap-3;
+    }
+    .docnav {
+      @apply static flex-row flex-nowrap overflow-x-auto p-1.5;
+      scrollbar-width: none;
+    }
+    .docnav::-webkit-scrollbar {
+      height: 0;
+    }
+    .docnav > a {
+      @apply flex-none px-2.5 py-1.5 text-[12.5px] whitespace-nowrap;
+    }
+    .docsec h2 {
+      @apply text-[20px];
+    }
+    .doccode pre {
+      @apply px-3 py-2.5;
+    }
+    .doccode pre code {
+      @apply text-[11.5px];
+    }
+    .docreq {
+      @apply px-3 pl-6;
+    }
+
+    /* 弹窗：底部抽屉式，贴安全区 */
+    .modalback {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal {
+      max-height: 92dvh;
+      border-radius: 16px 16px 0 0;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+    .promptdlg {
+      max-width: none;
+    }
+    .paymask {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .paybox {
+      max-width: none;
+      border-radius: 16px 16px 0 0;
+      padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .lightbox .lb-bar {
+      @apply flex-wrap gap-2 px-3 py-2.5;
+    }
+    .lb-stage {
+      @apply px-2 pb-2;
+    }
+    .toast {
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      max-width: 88vw;
+      width: max-content;
+      text-align: center;
+    }
+
+    .lp {
+      @apply px-4 pb-10;
+    }
+    .lpwrap {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .lpshot {
+      max-width: 320px;
+      margin: 0 auto;
+    }
+    .lpidx {
+      @apply px-4;
+    }
+    .lpidxlist {
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    }
+    .lpgrid {
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .brandtext {
+      display: none;
+    }
+    .topcta {
+      @apply px-2.5 py-1.5 text-[12px];
+    }
+    .grid,
+    .refgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .page-head h1 {
+      @apply text-[23px];
+    }
+    .masonry {
+      columns: 2;
+    }
+    .tplmeta {
+      grid-template-columns: 1fr;
+    }
+    .wallettwo .panel h2 {
+      @apply mt-0;
+    }
   }
 }
+
 
 /* ---------- 列表页底部的全量编号索引（给爬虫的全站内链） ---------- */
 @layer components {

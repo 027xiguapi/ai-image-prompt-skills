@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { UserChip } from "@/components/users/UserChip";
 
@@ -23,6 +24,12 @@ export function TopBar() {
   const { loggedIn, user, credits, configured, hint, login, logout } = useAuth();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+
+  // 移动端菜单：换页后自动收起，避免遮挡内容
+  useEffect(() => {
+    setNavOpen(false);
+  }, [pathname]);
 
   const onLogin = async () => {
     if (!configured) {
@@ -50,7 +57,7 @@ export function TopBar() {
             <small>图像创作工作台</small>
           </span>
         </Link>
-        <nav className="nav">
+        <nav className={`nav${navOpen ? " open" : ""}`} id="mf-nav">
           {NAV.map((n) => {
             const on = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
             return (
@@ -87,6 +94,16 @@ export function TopBar() {
         <Link className="topcta" href="/create">
           开始创作 ↗
         </Link>
+        <button
+          type="button"
+          className={`navburger${navOpen ? " on" : ""}`}
+          aria-expanded={navOpen}
+          aria-controls="mf-nav"
+          aria-label={navOpen ? "收起菜单" : "展开菜单"}
+          onClick={() => setNavOpen((v) => !v)}
+        >
+          {navOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
       </div>
       {notice && (
         <div className="authnotice" role="alert">
