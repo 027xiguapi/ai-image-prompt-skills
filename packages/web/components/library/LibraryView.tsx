@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { api, refUrl } from "@/lib/api";
 import type { CaseItem, CaseSource, LightboxItem, RefType, TplItem } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
@@ -384,6 +385,9 @@ export function LibraryView() {
               <button className="primary" onClick={() => remix("ref", sel.data.code)}>
                 二次创作（换我的产品）
               </button>
+              <Link className="navpill" href={`/library/${encodeURIComponent(sel.data.code)}`} prefetch={false}>
+                独立页 ↗
+              </Link>
               <button
                 className="ghost"
                 onClick={() => copy(`node packages/gateway/src/cli.ts build "${sel.data.actionId} ${sel.data.specId} | 主题：${sel.data.title}" --domain image`, "命令")}
@@ -459,6 +463,9 @@ export function LibraryView() {
               <button className="primary" onClick={() => remix("tpl", sel.data.code)}>
                 二次创作（换我的产品）
               </button>
+              <Link className="navpill" href={`/library/${encodeURIComponent(sel.data.code)}`} prefetch={false}>
+                独立页 ↗
+              </Link>
               <button className="ghost" onClick={() => copy(sel.data.template, "模板")}>
                 复制模板
               </button>
@@ -499,6 +506,9 @@ export function LibraryView() {
               <button className="primary" onClick={() => remix("case", sel.data.id)}>
                 二次创作（换我的产品）
               </button>
+              <Link className="navpill" href={`/library/${encodeURIComponent(sel.data.id)}`} prefetch={false}>
+                独立页 ↗
+              </Link>
               {sel.data.prompt && (
                 <button className="ghost" onClick={() => copy(sel.data.prompt as string, "提示词")}>
                   复制提示词

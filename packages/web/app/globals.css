@@ -2523,3 +2523,119 @@
     @apply mt-5 justify-end border-t border-line pt-3.5;
   }
 }
+
+/* ---------- 图库条目独立页（给搜索引擎看的落地页） ---------- */
+@layer components {
+  .lp {
+    @apply mx-auto max-w-[1040px] px-[30px] pt-2 pb-14;
+  }
+  .lpcrumb {
+    @apply mb-4 flex flex-wrap items-center gap-2 text-[12px] text-muted;
+  }
+  .lpcrumb a {
+    @apply text-muted no-underline transition-colors;
+  }
+  .lpcrumb a:hover {
+    @apply text-accent;
+  }
+  .lpbccode {
+    @apply font-mono text-[12px] text-ink;
+  }
+  .lpwrap {
+    @apply grid items-start gap-6;
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .lpshot {
+    @apply grid place-items-center overflow-hidden rounded-xl border border-line bg-[#efe7da];
+  }
+  .lpshot img {
+    @apply block w-full;
+  }
+  .lpinfo {
+    @apply min-w-0;
+  }
+  .lpinfo h1 {
+    @apply m-0 mb-3 text-[24px] leading-tight;
+  }
+  .lph1code {
+    @apply mr-1 font-mono text-[15px] font-normal text-accent;
+  }
+  .lpkw {
+    @apply mt-2.5 text-[12px] text-muted;
+  }
+  .lpacts {
+    @apply mt-4 flex flex-wrap items-center gap-2;
+  }
+  .lpacts a {
+    @apply no-underline;
+  }
+  .lplead {
+    @apply mt-4 text-[13px] leading-[1.75] text-muted;
+  }
+  .lpsec {
+    @apply mt-9 border-t border-line pt-6;
+  }
+  .lpsec h2 {
+    @apply mb-3 text-[16px];
+  }
+  .lpprompt {
+    @apply m-0 max-h-[420px] overflow-auto rounded-[10px] border border-line bg-paper p-4 font-sans text-[13px] leading-[1.8] whitespace-pre-wrap;
+  }
+  .lphint {
+    @apply text-[13px] text-muted;
+  }
+  .lpgrid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .lpcard {
+    @apply flex flex-col overflow-hidden rounded-[10px] border border-line bg-card no-underline transition-all duration-150;
+  }
+  .lpcard:hover {
+    @apply -translate-y-0.5 border-line-strong shadow-[0_10px_22px_rgba(72,52,40,.12)];
+  }
+  .lpcardshot {
+    @apply grid aspect-square place-items-center overflow-hidden bg-[#efe7da];
+  }
+  .lpcardshot img {
+    @apply block size-full object-cover;
+  }
+  .lpcardcode {
+    @apply px-2.5 pt-2 font-mono text-[10.5px] text-accent;
+  }
+  .lpcardtitle {
+    @apply truncate px-2.5 pt-0.5 pb-2.5 text-[12.5px] font-medium text-ink;
+  }
+}
+
+@media (max-width: 760px) {
+  .lpwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lpshot {
+    max-width: 320px;
+  }
+}
+
+/* ---------- 列表页底部的全量编号索引（给爬虫的全站内链） ---------- */
+@layer components {
+  .lpidx {
+    @apply mx-auto max-w-[1040px] px-[30px] pb-16;
+  }
+  .lpidxgroup {
+    @apply my-3 rounded-[10px] border border-line bg-card px-4 py-3;
+  }
+  .lpidxgroup > summary {
+    @apply cursor-pointer text-[13px] font-medium text-ink;
+  }
+  .lpidxlist {
+    @apply mt-3 grid gap-x-3 gap-y-1.5 text-[11.5px];
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .lpidxlist a {
+    @apply font-mono text-muted no-underline transition-colors;
+  }
+  .lpidxlist a:hover {
+    @apply text-accent;
+  }
+}

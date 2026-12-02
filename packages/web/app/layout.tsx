@@ -4,6 +4,7 @@ import { TopBar } from "@/components/TopBar";
 import { AuthProvider } from "@/components/AuthProvider";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "奶茶圈 · 看见灵感，生成自己的图片",
   description: "从模板与案例里挑一套编号，填主体即可生成图片；图片 / 视频 / 音频共用一套内核与编号规约。",
 };

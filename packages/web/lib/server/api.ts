@@ -416,40 +416,65 @@ async function loadLayouts(): Promise<Map<string, LayoutInfo>> {
   return map;
 }
 
-/** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */
-async function buildLibrary(url: URL): Promise<Response> {
-  const REF_TITLE: Record<string, string> = {
-    social: "社媒卡",
-    infographic: "信息图",
-    comic: "漫画分镜",
-    ip: "IP 设计",
-    ecommerce: "电商",
-  };
-  const CASE_TITLE: Record<string, string> = {
-    photo: "照片",
-    handdrawn: "手绘",
-    magazine: "杂志海报",
-    knowledge: "知识图解",
-    figurine: "3D手办",
-    sticker: "表情",
-    illustration: "插画",
-    product: "产品",
-    comic: "漫画",
-  };
-  type LibEntry = {
-    kind: "ref" | "tpl" | "case";
-    code: string;
-    cat: string;
-    catKey: string;
-    catTitle: string;
-    title: string;
-    img: string;
-    aspect: string;
-    hay: string;
-    ref?: unknown;
-    tpl?: unknown;
-    kase?: unknown;
-  };
+const REF_TITLE: Record<string, string> = {
+  social: "社媒卡",
+  infographic: "信息图",
+  comic: "漫画分镜",
+  ip: "IP 设计",
+  ecommerce: "电商",
+};
+const CASE_TITLE: Record<string, string> = {
+  photo: "照片",
+  handdrawn: "手绘",
+  magazine: "杂志海报",
+  knowledge: "知识图解",
+  figurine: "3D手办",
+  sticker: "表情",
+  illustration: "插画",
+  product: "产品",
+  comic: "漫画",
+};
+
+/** 案例没有 actionId/specId，按分类给默认组合（与前端 CASE_COMBO 一致） */
+const CASE_COMBO: Record<string, { actionId: string; specId: string }> = {
+  illustration: { actionId: "A-001", specId: "SP-01" },
+  knowledge: { actionId: "A-001", specId: "SP-03" },
+  handdrawn: { actionId: "A-001", specId: "SP-02" },
+  sticker: { actionId: "A-001", specId: "SP-01" },
+  magazine: { actionId: "A-001", specId: "SP-03" },
+  figurine: { actionId: "A-001", specId: "SP-01" },
+  photo: { actionId: "A-002", specId: "SP-02" },
+  comic: { actionId: "A-001", specId: "SP-02" },
+  product: { actionId: "A-002", specId: "SP-01" },
+};
+
+export type LibEntry = {
+  kind: "ref" | "tpl" | "case";
+  code: string;
+  cat: string;
+  catKey: string;
+  catTitle: string;
+  title: string;
+  img: string;
+  aspect: string;
+  hay: string;
+  /** 提示词正文：版式是排版说明，模板是 template，案例是原始 prompt */
+  prompt: string;
+  actionId: string;
+  specId: string;
+  keywords: string[];
+  ref?: unknown;
+  tpl?: unknown;
+  kase?: unknown;
+};
+
+export type LibraryData = { entries: LibEntry[]; catTitles: Record<string, string>; sources: unknown[] };
+
+let libCache: LibraryData | null = null;
+
+/** 图库全量条目 + 分类标题：列表页、详情页、sitemap 共用一份 */
+export async function getLibraryData(): Promise<LibraryData> {
+  if (libCache) return libCache;
   try {
     const [tpls, refsRaw, casesRaw] = await Promise.all([
       loadTemplateData(),
@@ -466,6 +491,7 @@ async function buildLibrary(url: URL): Promise<Response> {
       const file = String(t.file ?? "");
       const code = String(t.code);
       const full = layouts.get(code);
+      const prompt = full?.prompt ?? String(t.desc ?? "");
       entries.push({
         kind: "ref",
         code,
@@ -476,7 +502,11 @@ async function buildLibrary(url: URL): Promise<Response> {
         img: file ? `/api/refs/cases/handraw/types/${file}` : "",
         aspect: String(t.aspect ?? ""),
         hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(Array.isArray(t.keywords) ? t.keywords.join(" ") : "")}`.toLowerCase(),
-        ref: { ...t, prompt: full?.prompt ?? String(t.desc ?? "") },
+        prompt,
+        actionId: String(t.actionId ?? "A-001"),
+        specId: String(t.specId ?? "SP-01"),
+        keywords: Array.isArray(t.keywords) ? (t.keywords as string[]) : [],
+        ref: { ...t, prompt },
       });
     }
     for (const t of tpls.items) {
@@ -490,12 +520,17 @@ async function buildLibrary(url: URL): Promise<Response> {
         img: (t.thumbs && t.thumbs[0]) || (t.image ? `/api/refs/${t.image}` : ""),
         aspect: t.aspect ?? "",
         hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(t.keywords ?? []).join(" ")} ${t.template ?? ""}`.toLowerCase(),
+        prompt: t.template ?? t.desc ?? "",
+        actionId: t.actionId ?? "A-001",
+        specId: t.specId ?? "SP-01",
+        keywords: t.keywords ?? [],
         tpl: t,
       });
     }
     for (const c of cases.items ?? []) {
       const cat = String(c.category ?? "");
       const file = String(c.file ?? "");
+      const combo = CASE_COMBO[cat] ?? { actionId: "A-001", specId: "SP-01" };
       entries.push({
         kind: "case",
         code: String(c.id),
@@ -506,6 +541,10 @@ async function buildLibrary(url: URL): Promise<Response> {
         img: file ? `/api/refs/${file}` : "",
         aspect: c.w && c.h ? `${c.w}:${c.h}` : "",
         hay: `${c.id} ${c.title ?? ""} ${c.prompt ?? ""} ${c.source ?? ""}`.toLowerCase(),
+        prompt: String(c.prompt ?? ""),
+        actionId: combo.actionId,
+        specId: combo.specId,
+        keywords: [String(c.category ?? ""), String(c.source ?? "")].filter(Boolean),
         kase: c,
       });
     }
@@ -513,6 +552,18 @@ async function buildLibrary(url: URL): Promise<Response> {
     const catTitles: Record<string, string> = {};
     for (const c of tpls.categories) catTitles[c.id] = c.title;
     for (const [k, v] of Object.entries(CASE_TITLE)) if (!catTitles[k]) catTitles[k] = v;
+
+    libCache = { entries, catTitles, sources: cases.sources ?? [] };
+    return libCache;
+  } catch {
+    return { entries: [], catTitles: {}, sources: [] };
+  }
+}
+
+/** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */
+async function buildLibrary(url: URL): Promise<Response> {
+  try {
+    const { entries, catTitles, sources } = await getLibraryData();
 
     const qs = (url.searchParams.get("q") ?? "").trim().toLowerCase();
     const kind = url.searchParams.get("kind") ?? "all";
@@ -542,7 +593,7 @@ async function buildLibrary(url: URL): Promise<Response> {
       facets,
       catCounts,
       catTitles,
-      sources: cases.sources ?? [],
+      sources,
     });
   } catch {
     return json(404, { error: "图库数据缺失：references/manifest.json 或 references/templates/*.json" });
