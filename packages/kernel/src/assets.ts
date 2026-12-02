@@ -9,8 +9,19 @@ import { mkdir, readFile, writeFile, rm, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import type { MediaType } from "./executors/types.ts";
+import { extensionOf, isRemoteMedia, QiniuStorage } from "./storage.ts";
 
 export type AssetKind = "asset" | "canvas" | "snapshot" | "text" | "design";
+
+/** 对象存储上的副本：本地始终留一份，CDN 侧是镜像 */
+export interface OssRecord {
+  provider: string;
+  key: string;
+  url: string;
+  status: "ok" | "failed";
+  uploadedAt: string;
+  error?: string;
+}
 
 export interface GalleryEntry {
   id: string;
@@ -33,6 +44,8 @@ export interface GalleryEntry {
   /** 纯文本产物（OCR / 脚本）直接内联存一份，便于检索 */
   text?: string;
   note?: string;
+  /** 对象存储（七牛）副本；配置了存储后，图片/视频/音频条目都会带 */
+  oss?: OssRecord;
   /** 同名 sha 条目被重复提交时的引用计数，不落盘 */
   refs?: number;
 }
@@ -100,13 +113,25 @@ function shortId(sha: string, salt = ""): string {
   return createHash("sha1").update(sha + salt).digest("hex").slice(0, 12);
 }
 
+export interface AssetStoreOptions {
+  /** 配置了就把二进制产物同步到对象存储；没配就完全保持本地行为 */
+  storage?: QiniuStorage;
+}
+
 export class AssetStore {
   readonly dir: string;
+  readonly #storage?: QiniuStorage;
   #doc: GalleryDoc = { version: 1, updatedAt: nowIso(), entries: [] };
   #loaded = false;
 
-  constructor(dir: string) {
+  constructor(dir: string, opts: AssetStoreOptions = {}) {
     this.dir = dir;
+    this.#storage = opts.storage;
+  }
+
+  /** 存储后端（可能为 undefined：表示纯本地模式） */
+  get storage(): QiniuStorage | undefined {
+    return this.#storage;
   }
 
   get indexPath(): string {
@@ -157,6 +182,8 @@ export class AssetStore {
       existing.refs = (existing.refs ?? 1) + 1;
       if (opts.tags?.length) existing.tags = [...new Set([...(existing.tags ?? []), ...opts.tags])];
       if (opts.actionId && !existing.actionId) existing.actionId = opts.actionId;
+      // 之前没配存储、或上传失败过的条目，这里顺手补一份到 OSS
+      await this.#syncRemote(existing, buffer);
       await this.#save();
       return existing;
     }
@@ -187,6 +214,8 @@ export class AssetStore {
       ...(opts.durationSec ? { durationSec: opts.durationSec } : {}),
       ...(opts.note ? { note: opts.note } : {}),
     };
+    // 生成 / 编辑 / 导出 / 上传进来的图片与音视频，落盘之后立刻同步一份到对象存储
+    await this.#syncRemote(entry, buffer);
     doc.entries.push(entry);
     await this.#save();
     return entry;
@@ -251,6 +280,59 @@ export class AssetStore {
       byKind[e.kind] = (byKind[e.kind] ?? 0) + 1;
     }
     return { total: doc.entries.length, bytes, byMedia, byKind };
+  }
+
+  /**
+   * 把已落盘的存量资产补传到对象存储（配置七牛之前产生的图片也能追平）。
+   * limit 控制一次最多处理多少条，避免大仓库一口气打满带宽。
+   */
+  async syncRemote(
+    limit = 20,
+  ): Promise<{ total: number; uploaded: number; failed: number; skipped: number; errors: { id: string; message: string }[] }> {
+    const doc = await this.load();
+    const pending = doc.entries.filter((e) => isRemoteMedia(e.mime, e.media) && e.oss?.status !== "ok");
+    const batch = [...pending].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, Math.max(0, limit));
+    const errors: { id: string; message: string }[] = [];
+    let uploaded = 0;
+    let failed = 0;
+    let skipped = 0;
+    for (const entry of batch) {
+      let buffer: Buffer;
+      try {
+        buffer = await readFile(join(this.dir, entry.path));
+      } catch {
+        skipped += 1;
+        continue;
+      }
+      await this.#syncRemote(entry, buffer);
+      if (entry.oss?.status === "ok") uploaded += 1;
+      else {
+        failed += 1;
+        errors.push({ id: entry.id, message: entry.oss?.error ?? "上传失败" });
+      }
+    }
+    if (uploaded || failed) await this.#save();
+    return { total: pending.length, uploaded, failed, skipped, errors: errors.slice(0, 10) };
+  }
+
+  /** 上传单条到对象存储；失败只记录，不影响本地可用性 */
+  async #syncRemote(entry: GalleryEntry, buffer: Buffer): Promise<void> {
+    const storage = this.#storage;
+    if (!storage || !isRemoteMedia(entry.mime, entry.media) || entry.oss?.status === "ok") return;
+    const key = storage.keyFor(entry.sha256, entry.mime, entry.media, new Date(entry.createdAt));
+    try {
+      const res = await storage.upload(buffer, { key, mime: entry.mime });
+      entry.oss = { provider: res.provider, key: res.key, url: res.url, status: "ok", uploadedAt: nowIso() };
+    } catch (e) {
+      entry.oss = {
+        provider: storage.provider,
+        key,
+        url: "",
+        status: "failed",
+        uploadedAt: nowIso(),
+        error: (e as Error).message.slice(0, 300),
+      };
+    }
   }
 
   async #save(): Promise<void> {

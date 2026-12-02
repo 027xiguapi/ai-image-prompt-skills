@@ -25,6 +25,7 @@ import {
   type GalleryFilter,
   type Issue,
   type ProviderCapability,
+  type QiniuStorage,
   type Timeline,
   type TimelinePlan,
 } from "@milktea/kernel";
@@ -42,6 +43,8 @@ export class StudioError extends Error {
 export interface StudioOpenOptions {
   dir: string;
   providers?: ProviderCapability[];
+  /** 配了就把所有图片/音视频产物同步一份到对象存储（七牛云） */
+  storage?: QiniuStorage;
 }
 
 export interface SnapshotPayload {
@@ -74,15 +77,15 @@ export class Studio {
   #image = new LocalImageExecutor();
   #statePath: string;
 
-  private constructor(dir: string, providers?: ProviderCapability[]) {
+  private constructor(dir: string, opts: StudioOpenOptions) {
     this.dir = dir;
-    this.store = new AssetStore(dir);
-    this.caps = new CapabilityRegistry(providers);
+    this.store = new AssetStore(dir, { storage: opts.storage });
+    this.caps = new CapabilityRegistry(opts.providers);
     this.#statePath = join(dir, "studio-state.json");
   }
 
   static async open(opts: StudioOpenOptions): Promise<Studio> {
-    const studio = new Studio(opts.dir, opts.providers);
+    const studio = new Studio(opts.dir, opts);
     await mkdir(studio.dir, { recursive: true });
     await studio.store.load();
     if (existsSync(studio.#statePath)) {

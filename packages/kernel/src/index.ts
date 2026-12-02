@@ -16,7 +16,10 @@ export { exportSkill } from "./export-skill.ts";
 
 // v0.4：画廊 / 能力表 / 时间轴 / 原子编辑 / 画布 / 凭据
 export { AssetStore, ingestFile } from "./assets.ts";
-export type { GalleryEntry, GalleryDoc, GalleryFilter, PutOptions, AssetKind } from "./assets.ts";
+export type { GalleryEntry, GalleryDoc, GalleryFilter, PutOptions, AssetKind, AssetStoreOptions, OssRecord } from "./assets.ts";
+// 对象存储：七牛云上传与 CDN 地址
+export { QiniuStorage, loadStorage, describeStorage, extensionOf, isRemoteMedia, QINIU_UPLOAD_HOSTS } from "./storage.ts";
+export type { QiniuConfig, StorageSettings, StorageStatus, UploadResult, UploadOptions, LoadedStorage } from "./storage.ts";
 export { CapabilityRegistry, DEFAULT_PROVIDERS } from "./capabilities.ts";
 export type { ProviderCapability, CapabilityQuery } from "./capabilities.ts";
 export { validateTimeline, compileTimeline, buildTimeline, MIN_FPS, MAX_FPS } from "./timeline.ts";
