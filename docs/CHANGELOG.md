@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Qiniu OSS sync**: generated / edited / exported images, videos and audio are mirrored to Qiniu Cloud with content-hash object keys (`mediaforge/image/YYYY/MM/<sha16>.png`), `oss` metadata on gallery entries, `/api/asset` 302 to CDN (local proxy for canvas), `GET /api/storage` and `POST /api/storage/sync` for backfilling existing assets. Upload failures never block local storage. See `docs/17-对象存储.md`.
 - Shareable template detail pages at `/templates/<CODE>` with copyable prompt, composition/structure/light/palette, provenance and related samples.
 - One-command installer (`scripts/install.mjs`) for WorkBuddy skills + MCP bundle.
 - English README (`README_EN.md`) and a first-screen demo GIF.

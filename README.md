@@ -62,6 +62,28 @@ pnpm --filter @milktea/web dev     # http://127.0.0.1:3000
 
 可选的 QQ 互联登录与积分（登录后生成类接口按次扣分，未登录匿名可用）见 [`docs/15-QQ登录与积分.md`](docs/15-QQ登录与积分.md)；凭据配置模板见 `packages/web/.env.example`。
 
+### 对象存储（七牛云）
+
+编辑完的图片、模型生成的图、工具栏产物、设计稿导出的 PNG、创作台二次创作结果，**都会在落本地画廊的同时自动同步一份到七牛云**。配置了才上传，没配就是纯本地，行为不变。
+
+```bash
+# packages/web/.env.local（或 milktea.config.json 的 storage 段）
+QINIU_ACCESS_KEY=xxx
+QINIU_SECRET_KEY=xxx
+QINIU_BUCKET=你的空间名
+QINIU_DOMAIN=https://img.example.com   # 与该空间绑定的 CDN 域名
+QINIU_REGION=z0                        # z0 华东 / z1 华北 / z2 华南 / na0 北美 / as0 东南亚
+```
+
+- **对象键**：`{QINIU_PREFIX}/image|video|audio/YYYY/MM/{sha256 前 16 位}.{ext}`，同一份字节永远同一个 key，天然去重不产生垃圾对象。
+- **落库字段**：画廊条目多一个 `oss` 字段（`key` / `url` / `status` / `uploadedAt` / `error`），前端展示与分享直接用 `url`。
+- **上传失败不阻断业务**：本地文件照旧可用，条目记 `oss.status=failed` 并带错误原因，下次同字节入库或调用同步接口会自动重试。
+- **直出 CDN**：`GET /api/asset?id=xxx` 对已上传的条目 302 到 CDN；画布编辑与下载走 `?local=1` 本地代理（避免跨域把 canvas 染脏导致导出失败）。`MF_ASSET_CDN=0` 可整体关掉跳转，全部走本地代理。
+- **私有空间**：`QINIU_PRIVATE=1` 时返回带 `e` + `token` 的签名地址（默认 7 天）。
+- **存量补传**：先上线再配存储的话，调一次 `POST /api/storage/sync?limit=100` 把已有的图片/视频/音频追平；`GET /api/storage` 看配置状态与待传条数。JSON 画布、OCR 文本这类非二进制产物只留本地。
+
+细节（对象键规约、私有空间、CDN 直出与本地代理的取舍、接口表）见 [`docs/17-对象存储.md`](docs/17-对象存储.md)。
+
 ### PostgreSQL 用户管理
 
 `packages/web` 另带一套 PostgreSQL 账号体系（与 QQ 登录并存、cookie 独立），包含注册登录、服务端会话、角色（admin/user）、启停、密码修改、分页搜索与操作审计：

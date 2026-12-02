@@ -2,6 +2,16 @@
   "defaults": {
     "timeoutMs": 120000
   },
+  "storage": {
+    "provider": "qiniu",
+    "accessKey": "env:QINIU_ACCESS_KEY",
+    "secretKey": "env:QINIU_SECRET_KEY",
+    "bucket": "你的存储空间名",
+    "domain": "https://img.example.com",
+    "region": "z0",
+    "prefix": "mediaforge",
+    "private": false
+  },
   "executors": [
     {
       "type": "http",
