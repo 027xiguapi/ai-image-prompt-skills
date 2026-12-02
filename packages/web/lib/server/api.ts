@@ -32,13 +32,16 @@ import { chargeGeneration } from "./credits-pg";
 import {
   authStatus,
   beginQQLogin,
+  clearInviteCookie,
   clearSessionCookie,
   clearStateCookie,
   exchangeQQCode,
   fetchQQProfile,
+  inviteCookie,
   issueSession,
   qqCallbackError,
   qqConfig,
+  readInvite,
   readSession,
   verifyState,
 } from "./auth";
@@ -1035,8 +1038,12 @@ export async function handleApi(request: Request): Promise<Response> {
     if (method === "POST" && pathname === "/qq/begin") {
       const cfg = qqConfig();
       if (!cfg) return json(503, { ok: false, error: authStatus().hint, code: "QQ_NOT_CONFIGURED" });
-      const { url, setCookie } = beginQQLogin(cfg);
-      return json(200, { ok: true, url }, { "set-cookie": setCookie });
+      // 支持邀请链接发起的登录：{ invite: "XXXXXXXX" } —— 暂存在 HttpOnly cookie，回调时消费
+      const body = (await request.json().catch(() => ({}))) as { invite?: unknown };
+      const invite = typeof body.invite === "string" ? body.invite.trim().toUpperCase().slice(0, 16) : "";
+      const begin = beginQQLogin(cfg);
+      const cookies = invite ? [begin.setCookie, inviteCookie(invite)] : [begin.setCookie];
+      return json(200, { ok: true, url: begin.url }, { "set-cookie": cookies.join(", ") });
     }
 
     if (method === "GET" && pathname === "/qq/callback") {
@@ -1052,12 +1059,13 @@ export async function handleApi(request: Request): Promise<Response> {
       try {
         const token = await exchangeQQCode(cfg, code);
         const profile = await fetchQQProfile(cfg, token);
-        const account = await credits.ensure(token.openid, profile);
+        // 邀请关系只在首次登录写一次；老账户重新登录不会被计入邀请数
+        const account = await credits.ensure(token.openid, profile, { invite: readInvite(request) });
         const cookie = await issueSession(
           { openid: token.openid, nickname: account.nickname, avatar: account.avatar },
           STUDIO_DIR,
         );
-        return redirect(302, "/", [cookie, clearStateCookie()]);
+        return redirect(302, "/", [cookie, clearStateCookie(), clearInviteCookie()]);
       } catch (e) {
         return json(502, { ok: false, error: `QQ 登录失败：${(e as Error).message}` });
       }
@@ -1076,6 +1084,24 @@ export async function handleApi(request: Request): Promise<Response> {
 
     if (method === "POST" && pathname === "/qq/logout") {
       return json(200, { ok: true }, { "set-cookie": clearSessionCookie() });
+    }
+
+    /* ---------------- 邀请 ----------------
+     * 邀请码跟着 QQ 账户走：好友通过 /login?invite=CODE 首次 QQ 登录即建立关系，
+     * 之后每次登录都不会重复计数；邀请数按 accounts.json 里的 invitedBy 现算。
+     */
+    if (method === "GET" && pathname === "/invite/me") {
+      const session = await readSession(request, STUDIO_DIR);
+      if (!session) return json(401, { ok: false, error: "请先登录" });
+      const account = await credits.ensure(session.openid, { nickname: session.nickname, avatar: session.avatar });
+      const summary = await credits.inviteSummary(account.openid);
+      return json(200, { ok: true, ...summary });
+    }
+
+    if (method === "GET" && pathname === "/invite/verify") {
+      const code = (url.searchParams.get("code") ?? "").trim().slice(0, 16);
+      const referrer = code ? await credits.verifyInvite(code) : null;
+      return json(200, { ok: true, valid: Boolean(referrer), referrer });
     }
 
     if (method === "GET" && pathname === "/credits") {

@@ -200,3 +200,18 @@ export function clearSessionCookie(): string {
 export function clearStateCookie(): string {
   return `${STATE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`;
 }
+
+/** 邀请码暂存：从邀请链接发起 QQ 登录时写入，回调落地后消费并清除 */
+const INVITE_COOKIE = "mt_qq_invite";
+
+export function inviteCookie(code: string): string {
+  return cookie(INVITE_COOKIE, code.toUpperCase().slice(0, 16), 15 * 60);
+}
+
+export function clearInviteCookie(): string {
+  return `${INVITE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`;
+}
+
+export function readInvite(request: Request): string {
+  return parseCookies(request.headers.get("cookie"))[INVITE_COOKIE] ?? "";
+}

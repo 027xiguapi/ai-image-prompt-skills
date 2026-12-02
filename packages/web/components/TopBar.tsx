@@ -11,6 +11,7 @@ const NAV = [
   { href: "/", label: "发现" },
   { href: "/library", label: "图库" },
   { href: "/create", label: "创作台" },
+  { href: "/invite", label: "邀请" },
   { href: "/canvas", label: "画布" },
   { href: "/timeline", label: "时间轴" },
   { href: "/snapshots", label: "快照" },

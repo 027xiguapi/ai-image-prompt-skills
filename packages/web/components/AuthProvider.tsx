@@ -17,7 +17,7 @@ interface AuthState {
   configured: boolean;
   hint: string;
   refresh: () => Promise<void>;
-  login: () => Promise<void>;
+  login: (invite?: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -67,8 +67,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("mf:credits-changed", onChange);
   }, [refresh]);
 
-  const login = useCallback(async () => {
-    const { url } = await api<{ ok: boolean; url: string }>("/qq/begin", { method: "POST" });
+  const login = useCallback(async (invite?: string) => {
+    const { url } = await api<{ ok: boolean; url: string }>("/qq/begin", {
+      method: "POST",
+      body: JSON.stringify(invite ? { invite } : {}),
+    });
     window.location.assign(url); // QQ 授权须同页跳转；回调由服务端 302 回首页并写入 HttpOnly cookie
   }, []);
 

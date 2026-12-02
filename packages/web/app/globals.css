@@ -2735,6 +2735,120 @@
   }
 }
 
+/* ============ 邀请 ============ */
+@layer components {
+  .invitebanner {
+    @apply mt-3 rounded-[10px] border border-line-strong bg-[rgba(176,57,42,.06)] px-3 py-2 text-[12.5px] leading-[1.6] text-ink;
+  }
+  .invitebanner b {
+    @apply text-accent;
+  }
+  .invitebanner.bad {
+    @apply border-dashed text-muted;
+  }
+  .invitecard {
+    @apply mt-4 p-4;
+  }
+  .invitestats {
+    @apply mt-4 grid gap-3;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .invitestat {
+    @apply flex flex-col gap-1 rounded-[12px] border border-line bg-card px-4 py-3;
+  }
+  .invitestat-num {
+    @apply font-mono text-[24px] leading-none font-bold text-accent;
+    letter-spacing: 0.02em;
+  }
+  .invitestat-num.small {
+    @apply font-sans text-[16px] font-semibold text-ink;
+  }
+  .invitestat-label {
+    @apply text-[11.5px] text-muted;
+  }
+  .inviterow {
+    @apply flex items-center gap-2.5;
+  }
+  .inviterow + .inviterow {
+    @apply mt-2.5;
+  }
+  .invitelink {
+    @apply min-w-0 flex-1 truncate rounded-[9px] border border-line bg-paper px-3 py-2 font-mono text-[12px] text-[#4b423b];
+  }
+  .invitecode {
+    @apply flex-1 rounded-[9px] border border-dashed border-line-strong bg-paper px-3 py-2 font-mono text-[15px] font-bold tracking-[.18em] text-accent;
+  }
+  .invitebtn {
+    @apply inline-flex flex-none items-center gap-1.5 rounded-[9px] border border-accent bg-accent px-3 py-2 text-[12.5px] font-semibold whitespace-nowrap text-white no-underline;
+  }
+  .invitebtn:hover {
+    @apply border-accent-dark bg-accent-dark text-white;
+  }
+  .invitebtn.ghost {
+    @apply border-line-strong bg-card text-ink;
+  }
+  .invitebtn.ghost:hover {
+    @apply border-accent bg-accent-soft text-accent;
+  }
+  .invitebtn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .invitenote {
+    @apply mt-3 text-[12px] leading-[1.7] text-muted;
+  }
+  .invitelist {
+    @apply mt-3 grid gap-2;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  .inviteuser {
+    @apply flex items-center gap-2.5 rounded-[10px] border border-line bg-card px-3 py-2;
+  }
+  .inviteuser img,
+  .inviteuser b {
+    @apply grid size-[30px] flex-none place-items-center rounded-full object-cover text-[12px];
+  }
+  .inviteuser b {
+    @apply bg-accent text-white;
+  }
+  .inviteuser-main {
+    @apply flex min-w-0 flex-col;
+  }
+  .inviteuser-main strong {
+    @apply truncate text-[13px];
+  }
+  .inviteuser-main small {
+    @apply text-[11px] text-muted;
+  }
+  .inviteguest {
+    @apply mx-auto mt-10 max-w-[560px] text-center;
+  }
+  .inviteguest h1 {
+    @apply m-0 mb-2 text-[22px];
+  }
+  .inviteguest .invitebtn {
+    @apply mt-3 px-5 py-2.5;
+  }
+  .secthead h2.invitesect {
+    @apply inline-flex items-center gap-1.5;
+  }
+  @media (max-width: 520px) {
+    .inviterow {
+      flex-wrap: wrap;
+    }
+    .invitelink,
+    .invitecode {
+      flex-basis: 100%;
+    }
+    .inviterow .invitebtn {
+      flex-basis: 100%;
+      justify-content: center;
+    }
+    .invitestat-num {
+      @apply text-[21px];
+    }
+  }
+}
+
 /* ============ 移动端 ============ */
 @layer components {
   /* 顶栏汉堡按钮：桌面隐藏 */
