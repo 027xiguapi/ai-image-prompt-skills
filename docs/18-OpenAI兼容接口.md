@@ -61,21 +61,49 @@ curl --request POST \
 
 ## 3. 图生图
 
+两种请求形状都收：OpenAI 的 multipart（上传文件），和上游文档里的 JSON（给图片链接）。
+
+OpenAI 原规则（multipart）：
+
 ```bash
 curl https://站点/v1/images/edits \
   -H "Authorization: Bearer sk-mt-你的密钥" \
-  -F "model=minimax-h3" \
+  -F "model=MiniMax-H3-Image" \
   -F "prompt=把这张图改成水彩风格" \
   -F "image=@./input.png"
 ```
 
 `image` 可给多张（`image` 或 `image[]`），单张上限 20MB。`mask` 目前不参与生成。
 
+照上游官方文档原样调用（JSON + 图片链接）：
+
+```bash
+curl --request POST \
+  --url https://站点/v1/images/edits \
+  --header 'Authorization: Bearer sk-mt-你的密钥' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "MiniMax-H3-Image",
+    "prompt": "把图1里的猫换成图2里的柴犬，保持背景不变",
+    "images": [
+      {"image_url": "https://example.com/cat.jpg"},
+      {"image_url": "https://example.com/dog.png"}
+    ],
+    "size": "auto",
+    "response_format": "url"
+  }'
+```
+
+- `images` 最多 16 张，元素写 `{"image_url": "…"}`（`{"url": "…"}` 也认），也可以直接给字符串；支持 http(s) 公网链接与 `data:image/…;base64,…` 内联数据，单张上限 30MB。参考图会先下载/解码到临时文件，再随请求转成 data URI 发给上游。
+- 图按出现顺序编号为"图1、图2…"，所以 prompt 里可以直接写"图1""图2"。
+- `size` 写 `auto` 时原样交给上游决定，落库时按方图规格记录。
+
 ## 4. 模型与尺寸
 
 - 模型名：`GET /v1/models` 列的是执行器目标（如 `minimax-h3`）；也可以直接写配置里 `model` 字段的厂商名（如 `MiniMax-H3-Image`），大小写、`-`/`_`/空格差异都能对上。
 - 兼容写法：`dall-e-3`、`gpt-image-1`、`dall-e-2`、`image-1`、`default` 自动落到默认执行器。
-- 尺寸：任意 `宽x高` 会按宽高比落到内置规格 —— `1024x1024`→SP-01、`1024x1536`→SP-02、`1024x1280`→SP-05、`1024x1792`/`1080x1920`→SP-03、`1536x1024`/`1920x1080`→SP-04。256–4096 之间的合法 `宽x高`（如 `2720x1536`）会原样透传给上游，规格只用来定比例与格式。
+- 尺寸：任意 `宽x高` 会按宽高比落到内置规格 —— `1024x1024`→SP-01、`1024x1536`→SP-02、`1024x1280`→SP-05、`1024x1792`/`1080x1920`→SP-03、`1536x1024`/`1920x1080`→SP-04。256–4096 之间的合法 `宽x高`（如 `2720x1536`）会原样透传给上游，规格只用来定比例与格式；`auto` 也原样传给上游。
+- 出图直链：响应里的 `url` 形如 `https://站点/api/assets/<id>`，可跨域直接访问，同一 id 字节不变（长缓存）。
 - `n`：当前实现是按 `n` 循环调上游 n 次（上游单次总是取 1 张），所以出图数、耗时、扣费都随 `n` 线性增长。
 
 ## 5. 计费

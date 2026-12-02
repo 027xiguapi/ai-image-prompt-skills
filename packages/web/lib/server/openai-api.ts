@@ -68,9 +68,10 @@ const SIZE_TO_SPEC: Array<{ size: string; specId: string }> = [
   { size: "1024x1280", specId: "SP-05" },
 ];
 
-/** 任意 size 落到最接近的内置规格（按宽高比） */
+/** 任意 size 落到最接近的内置规格（按宽高比）；`auto` 原样交给上游自己决定 */
 export function specForSize(raw: string | undefined): { specId: string; size: string } {
   const size = (raw ?? "").trim().toLowerCase();
+  if (size === "auto") return { specId: "SP-01", size: "auto" };
   const exact = SIZE_TO_SPEC.find((s) => s.size === size);
   if (exact) return exact;
   const m = size.match(/^(\d{2,5})\s*x\s*(\d{2,5})$/);
@@ -170,6 +171,60 @@ async function collectEditFiles(form: FormData): Promise<{ files: Array<{ path: 
   return { files, dir };
 }
 
+const MAX_REFS = 16;
+const MAX_REF_BYTES = 30 * 1024 * 1024;
+
+/** JSON 形状的参考图（MiniMax：images: [{ image_url }]）落成临时文件 */
+async function collectJsonEditFiles(body: Record<string, unknown>): Promise<{ files: Array<{ path: string; mime: string }>; dir: string }> {
+  const list: unknown[] = [];
+  const imgs = body.images;
+  if (Array.isArray(imgs)) list.push(...imgs);
+  else if (typeof imgs === "string") list.push(imgs);
+  for (const key of ["image", "image_url", "image_urls"]) {
+    const v = body[key];
+    if (typeof v === "string") list.push(v);
+    else if (Array.isArray(v)) list.push(...v);
+  }
+
+  const dir = await mkdtemp(join(tmpdir(), "mt-api-"));
+  const files: Array<{ path: string; mime: string }> = [];
+  try {
+    for (const item of list) {
+      let src = "";
+      if (typeof item === "string") src = item.trim();
+      else if (item && typeof item === "object") {
+        const o = item as Record<string, unknown>;
+        src = String(o.image_url ?? o.url ?? o.image ?? "").trim();
+      }
+      if (!src) continue;
+      if (files.length >= MAX_REFS) throw new Error(`参考图最多 ${MAX_REFS} 张`);
+
+      let buffer: Buffer;
+      let mime: string;
+      const inline = src.match(/^data:(image\/[\w.+-]+);base64,(.+)$/is);
+      if (inline) {
+        mime = inline[1].toLowerCase();
+        buffer = Buffer.from(inline[2], "base64");
+      } else if (/^https?:\/\//i.test(src)) {
+        const got = await fetchBytes(src);
+        mime = (got.mime || "image/png").toLowerCase();
+        buffer = got.buffer;
+      } else {
+        throw new Error("参考图只支持 http(s) 链接或 data:image/...;base64 内联数据");
+      }
+      if (!mime.startsWith("image/")) throw new Error(`参考图不是图片类型：${mime}`);
+      if (buffer.length > MAX_REF_BYTES) throw new Error("单张参考图不能超过 30MB");
+      const path = join(dir, `ref-${files.length}${MIME_EXT[mime] ?? ".png"}`);
+      await writeFile(path, buffer);
+      files.push({ path, mime });
+    }
+    return { files, dir };
+  } catch (e) {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    throw e;
+  }
+}
+
 async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
   const body = await readJsonBody(request);
   const prompt = String(body.prompt ?? "").trim();
@@ -254,48 +309,89 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
   return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedModel });
 } 
 async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
-  let form: FormData;
+  // 两种形状都收：OpenAI 的 multipart（image 文件）与 MiniMax 的 JSON（images: [{ image_url }]）
+  const isMultipart = (request.headers.get("content-type") ?? "").toLowerCase().includes("multipart/form-data");
+
+  let prompt = "";
+  let modelName: string | undefined;
+  let sizeRaw: string | undefined;
+  let n = 1;
+  let format: "url" | "b64_json" = "url";
+  let files: Array<{ path: string; mime: string }> = [];
+  let dir = "";
+
+  if (isMultipart) {
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch (e) {
+      return fail(400, `multipart 解析失败：${(e as Error).message ?? e}`, "invalid_request_error", "bad_form");
+    }
+    prompt = String(form.get("prompt") ?? "").trim();
+    modelName = String(form.get("model") ?? "") || undefined;
+    sizeRaw = String(form.get("size") ?? "") || undefined;
+    n = Math.min(Math.max(Math.trunc(Number(form.get("n") ?? 1)) || 1, 1), 4);
+    format = String(form.get("response_format") ?? "url") === "b64_json" ? "b64_json" : "url";
+    const got = await collectEditFiles(form);
+    files = got.files;
+    dir = got.dir;
+  } else {
+    let body: Record<string, unknown>;
+    try {
+      body = await readJsonBody(request);
+    } catch (e) {
+      return fail(
+        400,
+        `图生图请求体需要用 JSON 或 multipart/form-data（解析失败：${(e as Error).message ?? e}）`,
+        "invalid_request_error",
+        "bad_form",
+      );
+    }
+    prompt = String(body.prompt ?? "").trim();
+    modelName = typeof body.model === "string" ? body.model : undefined;
+    sizeRaw = typeof body.size === "string" ? body.size : undefined;
+    n = Math.min(Math.max(Math.trunc(Number(body.n ?? 1)) || 1, 1), 4);
+    format = String(body.response_format ?? "url") === "b64_json" ? "b64_json" : "url";
+    try {
+      const got = await collectJsonEditFiles(body);
+      files = got.files;
+      dir = got.dir;
+    } catch (e) {
+      return fail(400, (e as Error).message || "参考图读取失败", "invalid_request_error", "bad_image");
+    }
+  }
+
   try {
-    form = await request.formData();
-  } catch (e) {
-    return fail(
-      400,
-      `图生图需要 multipart/form-data，字段 image + prompt（解析失败：${(e as Error).message ?? e}）`,
-      "invalid_request_error",
-      "bad_form",
-    );
-  }
-  const prompt = String(form.get("prompt") ?? "").trim();
-  if (!prompt) return fail(400, "prompt 不能为空", "invalid_request_error", "missing_prompt", "prompt");
+    if (!prompt) return fail(400, "prompt 不能为空", "invalid_request_error", "missing_prompt", "prompt");
+    if (prompt.length > 4000) return fail(400, "prompt 最长 4000 字", "invalid_request_error", "prompt_too_long", "prompt");
 
-  const resolved = resolveModel(String(form.get("model") ?? "") || undefined, deps);
-  if (!resolved) {
-    return fail(
-      400,
-      `未知模型 ${String(form.get("model") ?? "")}；可用：${deps.models.map((m) => m.id).join(", ") || "（当前没有配置真实图像执行器）"}`,
-      "invalid_request_error",
-      "model_not_found",
-      "model",
-    );
-  }
+    const resolved = resolveModel(modelName, deps);
+    if (!resolved) {
+      return fail(
+        400,
+        `未知模型 ${String(modelName ?? "")}；可用：${deps.models.map((m) => m.id).join(", ") || "（当前没有配置真实图像执行器）"}`,
+        "invalid_request_error",
+        "model_not_found",
+        "model",
+      );
+    }
+    if (!files.length) {
+      return fail(
+        400,
+        "缺少参考图：multipart 用 image 文件，JSON 用 images: [{ \"image_url\": \"https://…\" }]",
+        "invalid_request_error",
+        "missing_image",
+        "image",
+      );
+    }
 
-  const { files, dir } = await collectEditFiles(form);
-  if (!files.length) {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
-    return fail(400, "缺少 image 文件", "invalid_request_error", "missing_image", "image");
-  }
+    const { specId, size } = specForSize(sizeRaw);
+    const cost = deps.costPerImage * n;
+    if (balance < cost) {
+      return fail(402, `积分不足：本次需要 ${cost} 积分，当前余额 ${balance}`, "insufficient_quota", "insufficient_credits");
+    }
 
-  const { specId, size } = specForSize(String(form.get("size") ?? "") || undefined);
-  const n = Math.min(Math.max(Math.trunc(Number(form.get("n") ?? 1)) || 1, 1), 4);
-  const format = String(form.get("response_format") ?? "url") === "b64_json" ? "b64_json" : "url";
-  const cost = deps.costPerImage * n;
-  if (balance < cost) {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
-    return fail(402, `积分不足：本次需要 ${cost} 积分，当前余额 ${balance}`, "insufficient_quota", "insufficient_credits");
-  }
-
-  const data: Array<Record<string, unknown>> = [];
-  try {
+    const data: Array<Record<string, unknown>> = [];
     for (let i = 0; i < n; i++) {
       const outcome = await deps.runImage({
         target: resolved.target,
@@ -338,6 +434,7 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
         keyId,
         userId,
         mode: "edit",
+        referenceCount: files.length,
       });
       await deps.charge(userId, deps.costPerImage, saved.id);
       data.push(
@@ -346,13 +443,14 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
           : { url: deps.assetUrl(saved.id, request), revised_prompt: prompt },
       );
     }
-  } finally {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
-  }
 
-  const requestedEditModel = String(form.get("model") ?? "").trim() || resolved.id;
-  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedEditModel });
+    const requestedEditModel = String(modelName ?? "").trim() || resolved.id;
+    return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedEditModel });
+  } finally {
+    if (dir) await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
 }
+
 
 /** 返回 undefined 表示这条路径不归 /v1 处理 */
 export async function handleOpenAI(

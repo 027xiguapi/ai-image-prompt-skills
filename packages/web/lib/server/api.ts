@@ -120,9 +120,11 @@ const openaiModels: ImageModel[] = (() => {
   return out;
 })();
 
-/** 上游能接受的像素尺寸：256–4096 之间，格式 WxH */
+/** 上游能接受的尺寸：`auto` 或 256–4096 之间的 WxH */
 function rawSizeOk(size: string | undefined): boolean {
-  const m = (size ?? "").trim().match(/^(\d{2,5})x(\d{2,5})$/);
+  const s = (size ?? "").trim().toLowerCase();
+  if (s === "auto") return true;
+  const m = s.match(/^(\d{2,5})x(\d{2,5})$/);
   if (!m) return false;
   const w = Number(m[1]);
   const h = Number(m[2]);
@@ -1593,6 +1595,25 @@ export async function handleApi(request: Request): Promise<Response> {
 
     if (method === "GET" && pathname.startsWith("/refs/")) {
       return sendRef(decodeURIComponent(pathname.slice("/refs/".length)));
+    }
+
+    // 对外接口返回的图片直链：/api/assets/<id>，外部程序拿到 url 就能直接展示或下载
+    if (method === "GET" && /^\/assets\/[^/]+$/.test(pathname)) {
+      const id = decodeURIComponent(pathname.slice("/assets/".length));
+      const st = await studio();
+      const entry = await st.store.find(id);
+      if (!entry) return json(404, { error: "资产不存在" });
+      const buf = await st.store.get(entry);
+      return new Response(new Uint8Array(buf), {
+        status: 200,
+        headers: {
+          "content-type": entry.mime,
+          "content-length": String(buf.length),
+          // 同一 id 永远同一份字节，可以放心长缓存
+          "cache-control": "public, max-age=31536000, immutable",
+          ...CORS,
+        },
+      });
     }
 
     if (method === "GET" && pathname === "/favicon.ico") return new Response(null, { status: 204 });

@@ -7,6 +7,7 @@
  *
  * 所有映射走配置，不写死在代码里；换供应商不需要改框架。
  */
+import { readFile } from "node:fs/promises";
 import type { Domain, ModelPayload } from "../types.ts";
 import type { ExecutionResult, MediaExecutor, GeneratedAsset, MediaType } from "./types.ts";
 import { ExecutorError } from "./types.ts";
@@ -49,6 +50,20 @@ async function requestJson(url: string, body: unknown, headers: Record<string, s
 
 function mediaOf(domain: Domain): MediaType {
   return domain === "image" ? "image" : domain === "video" ? "video" : "audio";
+}
+
+/** 参考图按扩展名给 MIME，转 data URI 交给上游（MiniMax 的 images[].image_url 认这种形态） */
+function mimeOfPath(path: string): string {
+  const ext = path.toLowerCase().split(".").pop() ?? "";
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "webp") return "image/webp";
+  if (ext === "heic" || ext === "heif") return "image/heic";
+  return "image/png";
+}
+
+async function toDataUri(path: string): Promise<string> {
+  const buf = await readFile(path);
+  return `data:${mimeOfPath(path)};base64,${buf.toString("base64")}`;
 }
 
 function toAssets(data: unknown, media: MediaType): GeneratedAsset[] {
@@ -118,18 +133,27 @@ export class HttpExecutor implements MediaExecutor {
     let body: Record<string, unknown>;
 
     if (flavor === "openai-images" && payload.domain === "image") {
-      const hasRef = Boolean(payload.assets?.referenceImage);
+      const assets = payload.assets ?? {};
+      const refList = assets.referenceImages;
+      const refs: string[] = Array.isArray(refList) && refList.length > 0
+        ? (refList as string[])
+        : typeof assets.referenceImage === "string"
+          ? [assets.referenceImage as string]
+          : [];
+      const hasRef = refs.length > 0;
       url = joinUrl(this.config.baseUrl, hasRef ? "images/edits" : "images/generations");
       const size =
         String((payload.params as Record<string, unknown>).size ?? "") ||
         `${Number(payload.params.width ?? 1024)}x${Number(payload.params.height ?? 1024)}`;
+      // 上游图生图的参考图走 images: [{ image_url }]，本地文件转成 data URI 一起发
+      const images = await Promise.all(refs.map(async (path) => ({ image_url: await toDataUri(path) })));
       body = {
         model: this.config.model,
         prompt: payload.positive,
         size,
         n: 1,
         response_format: "b64_json",
-        ...(hasRef ? { image: payload.assets?.referenceImage } : {}),
+        ...(hasRef ? { images } : {}),
         ...(this.config.extra ?? {}),
       };
       if (payload.negative) body.negative_prompt = payload.negative;
