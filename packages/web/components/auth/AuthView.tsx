@@ -1,20 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/components/AuthProvider";
 
 type Mode = "login" | "register";
 
 export function AuthView() {
   const router = useRouter();
+  const { loggedIn, user, configured: qqReady, hint: qqHint, login: qqLogin } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [qqBusy, setQqBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  /** QQ 登录是独立会话（mt_qq_session），授权后由 /qq/callback 写 cookie 并跳回首页 */
+  async function submitQQ() {
+    setError("");
+    setNotice("");
+    if (!qqReady) {
+      setNotice(qqHint || "QQ 登录尚未配置：需要设置 QQ_APP_ID、QQ_APPKEY、QQ_REDIRECT_URI 后重启服务。");
+      return;
+    }
+    setQqBusy(true);
+    try {
+      await qqLogin();
+    } catch (e) {
+      setError((e as Error).message);
+      setQqBusy(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -65,7 +87,7 @@ export function AuthView() {
             </button>
           </div>
           <h1>{mode === "login" ? "登录账号" : "创建账号"}</h1>
-          <p className="muted">{mode === "login" ? "用邮箱或用户名登录" : "第一个注册的账号会自动成为管理员"}</p>
+          <p className="muted">{mode === "login" ? "用邮箱或用户名登录，也可以用 QQ 一键登录" : "第一个注册的账号会自动成为管理员"}</p>
           <form className="authform" onSubmit={submit}>
             {mode === "register" && (
               <>
@@ -92,6 +114,26 @@ export function AuthView() {
               {busy ? "请稍候…" : mode === "login" ? "登录" : "注册并登录"}
             </button>
           </form>
+          {mode === "login" && (
+            <>
+              <div className="authalt">
+                <i />
+                <span>或</span>
+                <i />
+              </div>
+              <button type="button" className="qqauthbtn" onClick={() => void submitQQ()} disabled={qqBusy}>
+                <span className="qqbadge">QQ</span>
+                {qqBusy ? "正在跳转…" : "使用 QQ 登录"}
+              </button>
+              {notice && <div className="authnote">{notice}</div>}
+              {loggedIn && (
+                <div className="authwho">
+                  已通过 QQ 登录：{user?.nickname || user?.openid}
+                  <Link href="/">进入工作台 →</Link>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </main>
