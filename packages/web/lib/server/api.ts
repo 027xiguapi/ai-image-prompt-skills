@@ -26,6 +26,7 @@ import { Studio } from "@milktea/studio";
 import { handleUserApi } from "./user-api";
 import { handleWalletApi } from "./wallet-api";
 import { handleOpenAI, type ImageModel, type OpenAIDeps } from "./openai-api";
+import { parseModerationSettings } from "./moderation";
 import { createKey, listKeys, revokeKey } from "./api-keys";
 import { sessionUser } from "./users";
 import { chargeGeneration } from "./credits-pg";
@@ -67,6 +68,8 @@ const CONFIG_PATH = process.env.MILKTEA_CONFIG ?? join(REPO_ROOT, "milktea.confi
 
 const gw = createGateway();
 const loaded = loadConfig(existsSync(/* turbopackIgnore: true */ CONFIG_PATH) ? CONFIG_PATH : undefined);
+/** 内容审计（风控中心）：读 milktea.config.json 的 moderation 段；默认开启，MILKTEA_MODERATION=off 可关 */
+const moderation = parseModerationSettings((loaded.config as { moderation?: unknown }).moderation);
 const built = buildExecutors(loaded.config);
 const router = new ExecutorRouter(built.executors);
 const capabilities = new CapabilityRegistry();
@@ -134,6 +137,7 @@ function rawSizeOk(size: string | undefined): boolean {
 const openaiDeps: OpenAIDeps = {
   models: openaiModels,
   costPerImage: API_IMAGE_COST,
+  moderation,
   runImage: async (sel) => {
     const wantRef = Boolean(sel.referenceImages?.length);
     const catalog = gw.entries.get("image")?.catalog;

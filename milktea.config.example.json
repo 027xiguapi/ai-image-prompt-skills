@@ -2,6 +2,11 @@
   "defaults": {
     "timeoutMs": 120000
   },
+  "moderation": {
+    "enabled": true,
+    "statusCode": 403,
+    "extraKeywords": ["自定义补充词"]
+  },
   "storage": {
     "provider": "qiniu",
     "accessKey": "env:QINIU_ACCESS_KEY",

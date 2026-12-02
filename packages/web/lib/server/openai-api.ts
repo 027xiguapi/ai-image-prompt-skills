@@ -11,6 +11,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authenticateKey } from "./api-keys";
+import { auditPrompt, type ModerationSettings } from "./moderation";
 
 export type ImageModel = { id: string; label: string; target: string; aliases?: string[] };
 
@@ -33,6 +34,8 @@ export interface OpenAIDeps {
   /** 资产 id → 对外可访问的绝对地址 */
   assetUrl: (id: string, request: Request) => string;
   costPerImage: number;
+  /** 内容审计（风控中心）：不传视为关闭，保持旧调用方行为不变 */
+  moderation?: ModerationSettings;
 }
 
 const CORS = {
@@ -57,6 +60,24 @@ function reply(status: number, body: unknown, extra: Record<string, string> = {}
 /** OpenAI 错误体：{"error":{message,type,code,param}} */
 function fail(status: number, message: string, type: string, code: string, param?: string): Response {
   return reply(status, { error: { message, type, code, ...(param ? { param } : {}) } });
+}
+
+/**
+ * 内容审计前置拦截：在解析模型 / 扣费 / 调上游之前执行。
+ * 不把命中的具体词回显给调用方，避免对方照着词表做变体绕过。
+ */
+function auditBlock(prompt: string, deps: OpenAIDeps): Response | null {
+  const settings = deps.moderation;
+  if (!settings) return null;
+  const hit = auditPrompt(prompt, settings);
+  if (!hit.blocked) return null;
+  return fail(
+    settings.statusCode,
+    "内容审计拦截：prompt 命中受限关键词，请修改后重试",
+    "content_filter",
+    "content_audit_blocked",
+    "prompt",
+  );
 }
 
 // ---------------- 流式（SSE） ----------------
@@ -382,6 +403,10 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
   if (!prompt) return fail(400, "prompt 不能为空", "invalid_request_error", "missing_prompt", "prompt");
   if (prompt.length > 4000) return fail(400, "prompt 最长 4000 字", "invalid_request_error", "prompt_too_long", "prompt");
 
+  // 风控中心：前置拦截，命中直接 403，不进入模型解析与计费
+  const blocked = auditBlock(prompt, deps);
+  if (blocked) return blocked;
+
   const resolved = resolveModel(body.model as string | undefined, deps);
   if (!resolved) {
     return fail(
@@ -497,6 +522,9 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
       return fail(400, `multipart 解析失败：${(e as Error).message ?? e}`, "invalid_request_error", "bad_form");
     }
     prompt = String(form.get("prompt") ?? "").trim();
+    // 风控中心：读完 prompt 立刻拦截，不再下载参考图
+    const blocked = auditBlock(prompt, deps);
+    if (blocked) return blocked;
     modelName = String(form.get("model") ?? "") || undefined;
     sizeRaw = String(form.get("size") ?? "") || undefined;
     n = Math.min(Math.max(Math.trunc(Number(form.get("n") ?? 1)) || 1, 1), 4);
@@ -523,6 +551,9 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
     n = Math.min(Math.max(Math.trunc(Number(body.n ?? 1)) || 1, 1), 4);
     format = String(body.response_format ?? "url") === "b64_json" ? "b64_json" : "url";
     stream = isStream(body.stream);
+    // 风控中心：prompt 先过审计，命中就不去下载参考图
+    const blocked = auditBlock(prompt, deps);
+    if (blocked) return blocked;
     try {
       const got = await collectJsonEditFiles(body);
       files = got.files;
