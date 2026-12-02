@@ -436,8 +436,8 @@ description_en: Use when the user wants visual references, poster cases, layout 
 version: ${version}
 author: mediaforge
 examples_zh:
-  - "找一张秋天海报的参考"
-  - "PH-001 老照片修复上色，参考图是我妈 1993 年的照片"
+  - "找几个秋天奶茶海报的模板，列出来让我挑"
+  - "有没有适合小红书的社媒卡版式"
   - "SC-001 上文下图社媒卡，主题：秋天第一杯奶茶"
   - "CS-0420 这个案例的构图，换成 3:4 竖版"
 examples_en:
@@ -470,6 +470,43 @@ examples_en:
 **模式一 · 指定编号**：用户给编号（如 \`PH-001\`），只读 \`entries/PH-001.md\` 这一个文件，拿正文与建议组合。
 **模式二 · 描述推荐**：用户只给需求，先读 \`references/index.md\`（分类索引表）挑 2–3 条候选，再让用户定编号。
 **模式三 · 案例借鉴**：用户说「照这个案例的感觉」，读对应 \`entries/CS-xxxx.md\`，取正文与建议组合；需要换画幅就改 \`specId\`，仍走入口校验。
+
+## 挑模板：先给菜单，别让用户报编号
+
+用户说「有没有秋天海报的模板」「找个社媒卡的版式」这类需求时：
+
+- **不要**让他自己去翻 \`gallery/index.html\` 或 \`references/index.md\`；
+- **不要**反问「你要 PH-001 还是 CS-0420」——用户不认识编号；
+- 跑一次挑选入口，它只读包内索引、不联网，直接给出带序号的候选菜单。
+
+\`\`\`bash
+node "<本 skill 目录>/bin/pick.mjs" --kind template --q "秋天 海报" --limit 5
+node "<本 skill 目录>/bin/pick.mjs" --kind layout --q "社媒卡" --aspect 3:4 --limit 5
+node "<本 skill 目录>/bin/pick.mjs" --q "复古 胶片" --json
+\`\`\`
+
+人读输出长这样，可以直接转述：
+
+\`\`\`text
+1. SC-001 上文下图社媒卡 · 版式 · 3:4
+   小红书社媒卡，上文下图结构：上方主题文字，下方主图
+   → A-001 SP-02 · entries/SC-001.md
+
+回「1 / 2 / 3」就按对应条目编译；也可以直接说「第 2 个换成竖版」。
+\`\`\`
+
+规则：
+
+1. 菜单 3～5 条，一候选一行：**编号 + 标题 + 类型/比例 + 一句用处**，别把参数堆给用户。
+2. 用户回数字，直接读 \`entries/<编号>.md\` 取正文与建议组合，走 \`build\` 编译，不再确认编号。
+3. 用户说「像第 2 个，但换成竖版」——沿用第 2 条的正文与 \`actionId\`，把 \`specId\` 换成竖版规格，仍走入口校验。
+4. 两轮内没定下来，直接取第 1 条做，并说明「先按这个来，不合适我再换」。
+
+交付之后补一句可复制的下一步：
+
+- 「换成 3:4 竖版再来一张」
+- 「保持这个构图，主题换成 ××」
+- 「照着第 2 个的感觉，再来三版」
 
 > **不要整份读 \`references/library.json\`**（只是清单）。需要批量筛选时读
 > \`references/library-layout.json\` / \`-template.json\` / \`-case.json\` 中的一份，
@@ -622,6 +659,14 @@ if (existsSync(bundle)) {
   copyFileSync(bundle, join(outDir, "bin", "compose.mjs"));
 } else {
   console.warn("没找到 dist/.skill-bundle/bin/compose.mjs，先跑 pnpm build:skill；本次生成的包不含编排入口");
+}
+
+// 5.1) 挑选入口：只读包内索引，输出带序号的候选菜单（挑模板用）
+const picker = join(repoRoot, "scripts", "library-pick.mjs");
+if (existsSync(picker)) {
+  copyFileSync(picker, join(outDir, "bin", "pick.mjs"));
+} else {
+  console.warn("没找到 scripts/library-pick.mjs，本次生成的包不含挑选入口");
 }
 
 // 6) 资产

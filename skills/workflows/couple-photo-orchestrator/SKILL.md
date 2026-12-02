@@ -1,6 +1,10 @@
 ---
 name: couple-photo-orchestrator
 description: 人像 / 情侣 / 婚纱 / 亲子 / 全家福 / 古风 / 旗袍 / 旅行 / 职业形象 / Cosplay / 主题创意拍摄规划工作流。从方向候选 → Look → 场景位点 → 姿势情绪规划 → Shot List → 按需出图，收敛为专业 Editorial 样片方案。触发：写真、情侣照、婚纱照、全家福、汉服旗袍、旅拍、形象照、cosplay 拍摄、八宫格。
+examples_zh:
+  - "我们俩想拍一组秋天银杏情侣写真，给个方案"
+  - "拍全家福，五个人，室内暖光"
+  - "汉服旅拍，想要杂志感"
 ---
 
 # 人像拍摄编排器（Couple / Portrait Orchestrator）

@@ -58,6 +58,12 @@ pnpm --filter @mediaforge/web dev
 
 连接串只从 `DATABASE_URL` 读取，模板见 `packages/web/.env.example`；`db:init` 的管理员连接、库名、初始管理员均可用 `MF_ADMIN_DATABASE_URL` / `MF_DB_*` / `MF_ADMIN_*` 环境变量覆盖。密码用 scrypt 加盐哈希，会话 token 只以 SHA-256 摘要落库。接口：`POST /api/auth/{register,login,logout}`、`GET /api/auth/me`、`GET|POST /api/users`、`GET|PATCH|DELETE /api/users/:id`、`GET /api/audit`。未配置数据库时只有这些接口报 503，工作台其余功能不受影响。
 
+### PostgreSQL 积分钱包
+
+注册账号即送 100 积分，生成类接口（`/generate` 2、`/run` 2、`/remix` 3、`/compose` 1）成功后按次扣费；余额不足返回 402。积分数据落在同一套 PostgreSQL：`credit_accounts`（余额，带 `balance >= 0` 约束）、`credit_ledger`（流水）、`credit_packages`（套餐）、`credit_orders`（订单）。余额变动与订单支付确认都在单条 SQL 的 CTE 里原子完成，不会出现扣成负数或重复到账。
+
+`/wallet` 页面可查余额、流水、订单并购买积分包。支付走**易支付聚合通道**（彩虹易支付同协议）：下单 → 收银台/扫码 → 异步通知验签 → 幂等入账，金额以订单快照为准；未配置 `EPAY_*` 时自动退回模拟支付，方便本地开发。管理员还能赠分/扣分、上下架套餐、确认订单，查看全站账户与流水。接口：`GET /api/wallet/{me,ledger,packages}`、`GET|POST /api/wallet/orders`、`GET /api/wallet/orders/:id`、`POST /api/wallet/orders/:id/{pay,cancel}`、`GET|POST /api/wallet/epay/notify`、`GET /api/wallet/epay/return`、`GET /api/wallet/admin/{stats,accounts,ledger,orders,packages}`、`POST /api/wallet/admin/grant|packages`、`PATCH /api/wallet/admin/packages/:code`。接入步骤见 `docs/16-充值支付接入.md`。QQ 登录仍走原有的 `studio/accounts.json` 积分，两套独立互不干扰。
+
 页面按 handraw-style 的编号画廊风格做：米白底 + 砖红主色，**画廊页给每条资产发一个编号**（`MF-001`、`MF-002`…，按入库倒序稳定编号），有分类筛选（全部/图片/文本/画布/快照）和 1x / 2x 缩略图档位，点卡片直接进工具台。七个页面：
 
 | 页面 | 做什么 |
@@ -270,6 +276,30 @@ skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**�
 | 「B-02 是什么组合」 | `mediaforge-image`（编号直调） |
 
 不提 mediaforge、也不出现海报 / 封面 / 表情包这类关键词时，模型很可能自己写提示词，绕开整个框架。
+
+### 用户怎么说：不用记编号
+
+每个 SKILL.md 都带一张「开口就这么说」的对照表，照着说一句就能走对动作；技能面板里还会列 3～4 条示例问题，点一下直接发出去。几句现成的：
+
+| 用户说 | 命中 |
+|---|---|
+| 把这张自拍做成治愈绘本风的方头像 | `mediaforge-image` · `B-01` |
+| 把这批图统一压到 200KB 以内 | `mediaforge-image` · `A-008` |
+| 挑几个秋天奶茶海报的模板给我看 | `mediaforge-library` · `bin/pick.mjs` |
+| 这份讲解稿做成竖屏白板视频，带配音字幕 | `whiteboard-teacher-video` · `VB-04` |
+
+说得模糊也没关系：skill 会把候选按序号列成菜单（`1.` `2.` `3.`），回个数字就行，
+不用报编号、也不用手动翻 `references/`。交付完还会附一句「下一步可以这么说」。
+
+图库包的挑模板入口（本地只读，不联网）：
+
+```bash
+node ~/.workbuddy-ai/skills/mediaforge-library/bin/pick.mjs --q "秋天 奶茶 海报" --limit 5
+node ~/.workbuddy-ai/skills/mediaforge-library/bin/pick.mjs --kind layout --q "社媒卡" --aspect 3:4
+```
+
+口语同义词（头像 → 人像、表情包 → 贴纸、商品 → 产品图）和画幅词（竖版 / 方图 / 横版）都能认，
+输出就是能直接转述给用户的候选菜单。
 
 ### 两层编号，不要混
 
