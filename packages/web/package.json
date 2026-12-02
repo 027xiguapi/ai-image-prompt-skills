@@ -2,11 +2,15 @@
   "name": "@mediaforge/web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "MediaForge Studio 工作台（Next.js 全栈）：页面 + /api 接口一体，不依赖独立后端进程",
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start -p 3000",
+    "dev": "vite dev --port 3000",
+    "build": "vite build",
+    "start": "node dist/standalone/server.js",
+    "next:dev": "next dev -p 3000",
+    "next:build": "next build",
+    "next:start": "next start -p 3000",
     "db:init": "node scripts/init-db.mjs"
   },
   "dependencies": {
@@ -22,16 +26,21 @@
     "next": "16.4.6",
     "pg": "^8.23.1",
     "qrcode-generator": "^2.0.4",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
+    "vinext": "1.4.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vite": "^8.4.0"
   }
 }

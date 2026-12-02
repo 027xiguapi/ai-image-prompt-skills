@@ -5,3 +5,5 @@ allowBuilds:
   sharp: true
   esbuild: true
   canvas: set this to true or false
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-rsc@0.5.41'

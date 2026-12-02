@@ -7,6 +7,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // vinext / Next 自托管：vite build 产出 dist/standalone，用 node dist/standalone/server.js 启动
+  output: "standalone",
   transpilePackages: [
     "@mediaforge/studio",
     "@mediaforge/gateway",

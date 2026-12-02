@@ -41,3 +41,6 @@ scripts/.preview/
 
 # ZCode 本地会话/计划缓存
 .zcode/
+
+# vinext 本地构建缓存
+.vinext/
