@@ -1,7 +1,7 @@
 # 奶茶圈
 
-> 对外品牌叫**奶茶圈**；GitHub 仓库名 `ai-image-prompt-skills`；引擎与代码标识仍是 `mediaforge`（包名 `@mediaforge/*`、`mediaforge.config.json`、MCP / SKILL 包名）。
-> 名字只换在用户看得见的地方，代码标识不动——这样 `import "@mediaforge/kernel"` 不会被品牌 / 仓库改名波及。
+> 对外品牌叫**奶茶圈**；GitHub 仓库名 `ai-image-prompt-skills`；引擎与代码标识统一为 `milktea`（包名 `@milktea/*`、`milktea.config.json`、MCP / SKILL 包名）。
+> 品牌名只用于用户可见的界面与文档，代码标识统一用英文 `milktea` 且与仓库名解耦——这样 `import "@milktea/kernel"` 不会被品牌 / 仓库改名波及。
 
 跨 Agent 的结构化媒体编排框架：**图片 / 视频 / 音频三个领域模块 + 一套共享内核**。
 融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约、[dsh-images](https://github.com/kadaliao/dsh-images) 的执行与画廊、[dsh-drawai](https://github.com/fourzkw/dsh-drawai) 的时间轴与画布。
@@ -17,7 +17,7 @@
 curl -fsSL https://raw.githubusercontent.com/027xiguapi/ai-image-prompt-skills/main/scripts/install.mjs | node
 
 # 一条命令拉起工作台（页面 + /api 同进程）
-git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills && pnpm install && pnpm --filter @mediaforge/web dev
+git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills && pnpm install && pnpm --filter @milktea/web dev
 ```
 
 安装脚本是幂等的：下载最新 WorkBuddy 发布包，把 skill 装到 `~/.workbuddy-ai/skills/`、MCP bundle 装到 `~/.workbuddy-ai/mcp/`，并合并写入 `~/.workbuddy-ai/mcp.json`，不动其他 server。手动安装见 [`docs/01-接入指南.md`](docs/01-接入指南.md)。
@@ -26,7 +26,7 @@ git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-imag
 
 ## 解决的两个问题
 
-| 参考项目 | 长板 | 短板 | MediaForge 的做法 |
+| 参考项目 | 长板 | 短板 | MilkTea 的做法 |
 |---|---|---|---|
 | handraw-style | 结构化编号、跨 Agent、加风格零代码 | 输出是自由文本，模型会改写；无组合校验；无执行层 | 加 `SemanticInstruction` 结构化 AST + RuleEngine + Builder，提示词由代码渲染 |
 | dsh-images | 真能出图：多 Provider、凭据、附件、画廊 | 绑定 DSH；Recipe 是扁平文本；业务逻辑内嵌插件 | 编排抽到零依赖 kernel，执行下沉为可插拔 Executor，DSH 侧复用 dsh-images |
@@ -54,11 +54,11 @@ git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-imag
 
 ```powershell
 pnpm install
-pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
-# 或 pnpm --filter @mediaforge/web build && pnpm --filter @mediaforge/web start
+pnpm --filter @milktea/web dev     # http://127.0.0.1:3000
+# 或 pnpm --filter @milktea/web build && pnpm --filter @milktea/web start
 ```
 
-数据目录默认 `<repo>/studio`，可用 `MEDIAFORGE_STUDIO_DIR` / `MEDIAFORGE_CONFIG` 覆盖。结构、路由表与迁移映射见 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)，包内说明见 [`packages/web/README.md`](packages/web/README.md)。
+数据目录默认 `<repo>/studio`，可用 `MILKTEA_STUDIO_DIR` / `MILKTEA_CONFIG` 覆盖。结构、路由表与迁移映射见 [`docs/10-Next工作台.md`](docs/10-Next工作台.md)，包内说明见 [`packages/web/README.md`](packages/web/README.md)。
 
 可选的 QQ 互联登录与积分（登录后生成类接口按次扣分，未登录匿名可用）见 [`docs/15-QQ登录与积分.md`](docs/15-QQ登录与积分.md)；凭据配置模板见 `packages/web/.env.example`。
 
@@ -67,12 +67,12 @@ pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
 `packages/web` 另带一套 PostgreSQL 账号体系（与 QQ 登录并存、cookie 独立），包含注册登录、服务端会话、角色（admin/user）、启停、密码修改、分页搜索与操作审计：
 
 ```bash
-pnpm --filter @mediaforge/web db:init   # 建库/建表/写 .env.local/播种管理员；默认 admin@mediaforge.local
-pnpm --filter @mediaforge/web dev
+pnpm --filter @milktea/web db:init   # 建库/建表/写 .env.local/播种管理员；默认 admin@milktea.local
+pnpm --filter @milktea/web dev
 # /login 登录；管理员顶栏出现「用户管理」，或访问 /users
 ```
 
-连接串只从 `DATABASE_URL` 读取，模板见 `packages/web/.env.example`；`db:init` 的管理员连接、库名、初始管理员均可用 `MF_ADMIN_DATABASE_URL` / `MF_DB_*` / `MF_ADMIN_*` 环境变量覆盖。密码用 scrypt 加盐哈希，会话 token 只以 SHA-256 摘要落库。接口：`POST /api/auth/{register,login,logout}`、`GET /api/auth/me`、`GET|POST /api/users`、`GET|PATCH|DELETE /api/users/:id`、`GET /api/audit`。未配置数据库时只有这些接口报 503，工作台其余功能不受影响。
+连接串只从 `DATABASE_URL` 读取，模板见 `packages/web/.env.example`；`db:init` 的管理员连接、库名、初始管理员均可用 `MT_ADMIN_DATABASE_URL` / `MT_DB_*` / `MT_ADMIN_*` 环境变量覆盖。密码用 scrypt 加盐哈希，会话 token 只以 SHA-256 摘要落库。接口：`POST /api/auth/{register,login,logout}`、`GET /api/auth/me`、`GET|POST /api/users`、`GET|PATCH|DELETE /api/users/:id`、`GET /api/audit`。未配置数据库时只有这些接口报 503，工作台其余功能不受影响。
 
 ### PostgreSQL 积分钱包
 
@@ -180,7 +180,7 @@ node packages/gateway/src/cli.ts run "VB-07" --script examples/whiteboard/island
 
 产物：`<标题>.mp4`（h264 + aac）、`字幕.srt`、`plan.json`（每页起止 + 镜头转场 + 配音后端 + 体检结果）、`poster.jpg`、`frames/`、`audio/`。
 
-依赖只有 ffmpeg；配音按 `edge-tts` → `MEDIAFORGE_TTS_URL` → 静音 依次降级，降级了 `plan.json` 的 `tts.used` 会是 `none`，不会假装配好。
+依赖只有 ffmpeg；配音按 `edge-tts` → `MILKTEA_TTS_URL` → 静音 依次降级，降级了 `plan.json` 的 `tts.used` 会是 `none`，不会假装配好。
 实现见 [`packages/executor-video`](packages/executor-video)（逐笔 / 程序两套渲染引擎 + 分镜解析 + 转场合成 + 体检 + TTS + 编码），排错见
 [`references/troubleshooting.md`](skills/workflows/whiteboard-teacher-video/references/troubleshooting.md)。
 
@@ -245,8 +245,8 @@ pnpm sync:layouts                           # 解析上游 LAYOUTS.md → 170 �
 pnpm build:library                         # 产物 dist/skill-library（含画廊与缩略图，约 60 MB）
 node scripts/verify-library-skill.mjs      # 14 项自检：计数 / 编号唯一 / 资产齐全 / 官方原文 / 入口联调
 
-pnpm --filter @mediaforge/web db:init        # 可选：初始化 PostgreSQL 用户系统（见上文）
-pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
+pnpm --filter @milktea/web db:init        # 可选：初始化 PostgreSQL 用户系统（见上文）
+pnpm --filter @milktea/web dev            # 工作台（页面 + /api）：http://127.0.0.1:3000
 
 ## 从 GitHub 构建可安装包
 
@@ -257,7 +257,7 @@ git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-imag
 pnpm install
 pnpm audit:release      # 发布前审计：本机路径 / 私钥 / token / 视频混入（退出码 2 = 有问题）
 pnpm build:all          # 一键构建：三域 skill + MCP bundle + library + workflows + 3 个 verify
-pnpm build:workbuddy    # 打 WorkBuddy 轻量包：dist/mediaforge-workbuddy-v0.4.0.zip（约 63 MB）
+pnpm build:workbuddy    # 打 WorkBuddy 轻量包：dist/milktea-workbuddy-v0.4.0.zip（约 63 MB）
 ```
 
 `build:workbuddy` 产出的 zip 含 12 个 SKILL.md、自包含 MCP bundle、配置模板与安装说明，**不含源码与 node_modules**。把 zip 发给 WorkBuddy 说「帮我把这个 skill 包装到 WorkBuddy」即可自动安装；手动步骤见包内 README 与 [`docs/01-接入指南.md`](docs/01-接入指南.md) §3.5。
@@ -286,12 +286,12 @@ skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**�
 
 | 用户说 | 命中 |
 |---|---|
-| 「把这张照片做成治愈绘本风头像」 | `mediaforge-image` |
+| 「把这张照片做成治愈绘本风头像」 | `milktea-image` |
 | 「帮我做个秋季新品海报方案」 | `poster-prompt-generator` |
-| 「图库里有哪些竖版海报版式」 | `mediaforge-library` |
-| 「B-02 是什么组合」 | `mediaforge-image`（编号直调） |
+| 「图库里有哪些竖版海报版式」 | `milktea-library` |
+| 「B-02 是什么组合」 | `milktea-image`（编号直调） |
 
-不提 mediaforge、也不出现海报 / 封面 / 表情包这类关键词时，模型很可能自己写提示词，绕开整个框架。
+不提 milktea、也不出现海报 / 封面 / 表情包这类关键词时，模型很可能自己写提示词，绕开整个框架。
 
 ### 用户怎么说：不用记编号
 
@@ -299,9 +299,9 @@ skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**�
 
 | 用户说 | 命中 |
 |---|---|
-| 把这张自拍做成治愈绘本风的方头像 | `mediaforge-image` · `B-01` |
-| 把这批图统一压到 200KB 以内 | `mediaforge-image` · `A-008` |
-| 挑几个秋天奶茶海报的模板给我看 | `mediaforge-library` · `bin/pick.mjs` |
+| 把这张自拍做成治愈绘本风的方头像 | `milktea-image` · `B-01` |
+| 把这批图统一压到 200KB 以内 | `milktea-image` · `A-008` |
+| 挑几个秋天奶茶海报的模板给我看 | `milktea-library` · `bin/pick.mjs` |
 | 这份讲解稿做成竖屏白板视频，带配音字幕 | `whiteboard-teacher-video` · `VB-04` |
 
 说得模糊也没关系：skill 会把候选按序号列成菜单（`1.` `2.` `3.`），回个数字就行，
@@ -310,8 +310,8 @@ skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**�
 图库包的挑模板入口（本地只读，不联网）：
 
 ```bash
-node ~/.workbuddy-ai/skills/mediaforge-library/bin/pick.mjs --q "秋天 奶茶 海报" --limit 5
-node ~/.workbuddy-ai/skills/mediaforge-library/bin/pick.mjs --kind layout --q "社媒卡" --aspect 3:4
+node ~/.workbuddy-ai/skills/milktea-library/bin/pick.mjs --q "秋天 奶茶 海报" --limit 5
+node ~/.workbuddy-ai/skills/milktea-library/bin/pick.mjs --kind layout --q "社媒卡" --aspect 3:4
 ```
 
 口语同义词（头像 → 人像、表情包 → 贴纸、商品 → 产品图）和画幅词（竖版 / 方图 / 横版）都能认，
@@ -333,13 +333,13 @@ node ~/.workbuddy-ai/skills/mediaforge-library/bin/pick.mjs --kind layout --q "�
 ```
 
 - `bin/compose.mjs` **只编排**：不联网、不写盘、不发请求，产物是 `positive` / `negative` / `params`。
-- 执行交给宿主：接 MCP 用 `mediaforge_run`，或回仓库跑 `cli.ts run`。
-- 宿主的 `mediaforge_run` 没连上时，payload 里的 `negative_prompt` / `strength` / `target` 不会被消费 —— 图可能照样出得来，但不是按框架语义出的。**这是判断「有没有真跑通」的关键**，也是排查「装了却不执行」的第一嫌疑。
+- 执行交给宿主：接 MCP 用 `milktea_run`，或回仓库跑 `cli.ts run`。
+- 宿主的 `milktea_run` 没连上时，payload 里的 `negative_prompt` / `strength` / `target` 不会被消费 —— 图可能照样出得来，但不是按框架语义出的。**这是判断「有没有真跑通」的关键**，也是排查「装了却不执行」的第一嫌疑。
 
 ### 入口命令
 
 ```bash
-S=~/.workbuddy-ai/skills/mediaforge-image
+S=~/.workbuddy-ai/skills/milktea-image
 node "$S/bin/compose.mjs" --version                      # 版本 + 构建指纹
 node "$S/bin/compose.mjs" validate                       # catalog 结构与引用
 node "$S/bin/compose.mjs" list --domain image            # 动作与预设包
@@ -373,10 +373,10 @@ node "$S/bin/compose.mjs" search "把照片做成小红书封面"     # 自然�
 | 图出来了但参数没生效 | MCP 未信任，宿主直出 | 点信任后重跑 |
 
 # MCP（stdio）：所有支持 MCP 的客户端都用这一个入口
-node packages/adapter-mcp/bin/mediaforge-mcp.mjs --help    # 打印可复制的 command / args / env
-node packages/adapter-mcp/bin/mediaforge-mcp.mjs           # 直接起服务（stdout 只有 JSON-RPC）
+node packages/adapter-mcp/bin/milktea-mcp.mjs --help    # 打印可复制的 command / args / env
+node packages/adapter-mcp/bin/milktea-mcp.mjs           # 直接起服务（stdout 只有 JSON-RPC）
 
-pwsh -File .\pack.ps1           # 打包成 dist/mediaforge-<版本>.zip（排除 node_modules / out / dist）
+pwsh -File .\pack.ps1           # 打包成 dist/milktea-<版本>.zip（排除 node_modules / out / dist）
 ```
 
 ## 分层
@@ -422,7 +422,7 @@ packages/
   adapter-openclaw/   形态 B：OpenClaw 轻插件（注入式，无 SDK 依赖）
   adapter-cordis-dsh/ 形态 C：DSH 桥接（复用 dsh-images 执行）
   adapter-mcp/        形态 D：MCP stdio server
-    bin/              标准入口 mediaforge-mcp.mjs（对齐 cwd + 加载 server.ts，各客户端共用）
+    bin/              标准入口 milktea-mcp.mjs（对齐 cwd + 加载 server.ts，各客户端共用）
     src/server.ts     协议实现：9 个工具 + resources + 协议协商
     test/             mcp.test.ts（17 条协议）+ launcher.test.ts（5 条启动路径）
   web/                工作台（Next.js 全栈）：页面 + /api 接口同一进程
@@ -490,7 +490,7 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 |---|---|---|
 | DSH | Cordis 桥接 + dsh-images | 复用其 Provider、凭据、附件与画廊；桥接只负责选号校验与 payload |
 | Codex / WorkBuddy | SKILL 包（三份，各带 bin/compose.mjs） | 放进 skills 目录即用：SKILL.md 管选号，包内只读入口管校验与渲染，不依赖仓库 |
-| Claude Code / Codex / Cursor | MCP（stdio） | `.mcp.json` 或 `~/.codex/config.toml` 指向 `packages/adapter-mcp/bin/mediaforge-mcp.mjs` |
+| Claude Code / Codex / Cursor | MCP（stdio） | `.mcp.json` 或 `~/.codex/config.toml` 指向 `packages/adapter-mcp/bin/milktea-mcp.mjs` |
 | 千文 | MCP + 知识库 | 无 SKILL 契约加载器，走 MCP 或 RAG 降级 |
 | 豆包（豆包工作客户端） | 自定义连接器 + MCP（STDIO） | 客户端左侧「插件·技能·伙伴」→ 插件 → + 添加 → 新建自定义连接器，传输类型选 STDIO，命令 `node`、参数填 `packages/adapter-mcp/src/server.ts` 绝对路径；只在本地电脑任务可用 |
 | 自研小程序 | gateway + HttpExecutor | 直接 import gateway，前端只选编号 |

@@ -1,8 +1,8 @@
-# Package MediaForge into a distributable zip (includes built skill / MCP bundles).
+# Package MilkTea into a distributable zip (includes built skill / MCP bundles).
 # Usage:  powershell -File .\pack.ps1
 #         powershell -File .\pack.ps1 -KeepStage
 #
-# dist/skill-* and dist/mediaforge-mcp are release artifacts and MUST be included.
+# dist/skill-* and dist/milktea-mcp are release artifacts and MUST be included.
 # Exclude source-only content: upstream raw images (github/), web build cache (.next),
 # stale *.zip files, and the intermediate .skill-bundle dir.
 param(
@@ -14,7 +14,7 @@ $root = $PSScriptRoot
 if (-not $root) { $root = (Get-Location).Path }
 
 $version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
-$name = "mediaforge-$version"
+$name = "milktea-$version"
 $stage = Join-Path (Split-Path $root -Parent) "_stage-$name"
 $zip = Join-Path $root "dist\$name.zip"
 

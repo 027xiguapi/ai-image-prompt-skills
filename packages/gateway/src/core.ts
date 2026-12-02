@@ -18,7 +18,7 @@ import type {
   ModelPayload,
   SearchHit,
   Selection,
-} from "@mediaforge/kernel";
+} from "@milktea/kernel";
 import {
   buildExecutors,
   composeWithDomain,
@@ -27,12 +27,12 @@ import {
   loadConfig,
   loadDomainCatalog,
   search as searchCatalog,
-} from "@mediaforge/kernel";
-import type { MediaExecutor } from "@mediaforge/kernel";
+} from "@milktea/kernel";
+import type { MediaExecutor } from "@milktea/kernel";
 
-import { imageModule, imageCatalogDir } from "@mediaforge/domain-image";
-import { videoModule, videoCatalogDir } from "@mediaforge/domain-video";
-import { audioModule, audioCatalogDir } from "@mediaforge/domain-audio";
+import { imageModule, imageCatalogDir } from "@milktea/domain-image";
+import { videoModule, videoCatalogDir } from "@milktea/domain-video";
+import { audioModule, audioCatalogDir } from "@milktea/domain-audio";
 
 export interface DomainEntry {
   module: DomainModule;

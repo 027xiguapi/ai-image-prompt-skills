@@ -465,7 +465,7 @@ ${gridLayer(geo, pal, p)}
 <path d="M ${geo.margin} ${geo.ruleY} L ${geo.width - geo.margin} ${geo.ruleY}" stroke="${sub}" stroke-width="1.6" opacity="0.35"/>
 ${bodyGroup}
 ${caption}
-<text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(24 * s)}" fill="${sub}" opacity="0.6" letter-spacing="1">MediaForge · 白板讲解</text>
+<text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(24 * s)}" fill="${sub}" opacity="0.6" letter-spacing="1">MilkTea · 白板讲解</text>
 <text x="${geo.width - geo.margin}" y="${geo.footerY}" font-size="${Math.round(24 * s)}" fill="${sub}" opacity="0.45" text-anchor="end">逐笔绘制 · 本地渲染</text>
 </svg>`;
 }

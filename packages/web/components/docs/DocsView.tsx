@@ -20,7 +20,7 @@ const NAV = [
 
 type Os = "win" | "posix";
 
-const ROOT: Record<Os, string> = { win: "C:/mediaforge", posix: "/opt/mediaforge" };
+const ROOT: Record<Os, string> = { win: "C:/milktea", posix: "/opt/milktea" };
 
 export function DocsView() {
   const { toast, toastView } = useToast();
@@ -37,23 +37,23 @@ export function DocsView() {
   };
 
   const root = ROOT[os];
-  const entry = `${root}/dist/mediaforge-mcp/bin/mediaforge-mcp.mjs`;
-  const studio = `${root}/dist/mediaforge-mcp/studio`;
+  const entry = `${root}/dist/milktea-mcp/bin/milktea-mcp.mjs`;
+  const studio = `${root}/dist/milktea-mcp/studio`;
 
   const jsonCfg = `{
   "mcpServers": {
-    "mediaforge": {
+    "milktea": {
       "command": "node",
       "args": ["${entry}"],
-      "env": { "MEDIAFORGE_STUDIO_DIR": "${studio}" }
+      "env": { "MILKTEA_STUDIO_DIR": "${studio}" }
     }
   }
 }`;
 
-  const tomlCfg = `[mcp_servers.mediaforge]
+  const tomlCfg = `[mcp_servers.milktea]
 command = "node"
 args = ["${entry}"]
-env = { MEDIAFORGE_STUDIO_DIR = "${studio}" }`;
+env = { MILKTEA_STUDIO_DIR = "${studio}" }`;
 
   return (
     <section className="page">
@@ -117,9 +117,9 @@ pnpm build:all        # 三域 skill + MCP + 图库 + 工作流，末尾自动�
     SKILL.md         # 契约：动作表 + 按需查表索引 + 禁止行为
     bin/compose.mjs  # 只读编排入口，catalog 已内联
     references/      # 完整字典，按需读，别一次全塞进上下文
-  mediaforge-mcp/
-    bin/mediaforge-mcp.mjs   # 单文件 MCP 入口（stdio）
-  mediaforge-workbuddy-v0.4.0.zip   # pnpm build:workbuddy 产出的一键安装包`}
+  milktea-mcp/
+    bin/milktea-mcp.mjs   # 单文件 MCP 入口（stdio）
+  milktea-workbuddy-v0.4.0.zip   # pnpm build:workbuddy 产出的一键安装包`}
               onCopy={copy}
             />
           </section>
@@ -134,7 +134,7 @@ pnpm build:all        # 三域 skill + MCP + 图库 + 工作流，末尾自动�
             </Step>
 
             <Step n="2" title="把整个目录放进宿主的 skills 目录">
-              目录名建议用 <code>mediaforge-image</code>。整个目录一起拷，<code>bin/</code> 与
+              目录名建议用 <code>milktea-image</code>。整个目录一起拷，<code>bin/</code> 与
               <code>references/</code> 缺一不可；没有 <code>SKILL.md</code> 的目录不会被当成 skill。
             </Step>
 
@@ -189,13 +189,13 @@ pnpm build:all        # 三域 skill + MCP + 图库 + 工作流，末尾自动�
               name="PowerShell 拷贝"
               text={`$dst = Join-Path $HOME ".workbuddy-ai/skills"
 New-Item -ItemType Directory -Force $dst | Out-Null
-Copy-Item -Recurse -Force ".\\dist\\skill-image" (Join-Path $dst "mediaforge-image")`}
+Copy-Item -Recurse -Force ".\\dist\\skill-image" (Join-Path $dst "milktea-image")`}
               onCopy={copy}
             />
             <CodeBlock
               name="macOS / Linux 拷贝"
               text={`mkdir -p ~/.workbuddy-ai/skills
-cp -R dist/skill-image ~/.workbuddy-ai/skills/mediaforge-image`}
+cp -R dist/skill-image ~/.workbuddy-ai/skills/milktea-image`}
               onCopy={copy}
             />
 
@@ -211,17 +211,17 @@ cp -R dist/skill-image ~/.workbuddy-ai/skills/mediaforge-image`}
             <CodeBlock
               name="Skill 自检"
               text={`# 版本号能看出包和仓库是不是同一份
-node ~/.workbuddy-ai/skills/mediaforge-image/bin/compose.mjs --version
+node ~/.workbuddy-ai/skills/milktea-image/bin/compose.mjs --version
 
 # 内联 catalog 的结构与引用
-node ~/.workbuddy-ai/skills/mediaforge-image/bin/compose.mjs validate
+node ~/.workbuddy-ai/skills/milktea-image/bin/compose.mjs validate
 
 # 正常链路：B-01 是图生图，必须给 --ref
-node ~/.workbuddy-ai/skills/mediaforge-image/bin/compose.mjs build "B-01 | 手里握着奶茶" --ref https://example.com/me.jpg`}
+node ~/.workbuddy-ai/skills/milktea-image/bin/compose.mjs build "B-01 | 手里握着奶茶" --ref https://example.com/me.jpg`}
               onCopy={copy}
-              winText={`node $HOME\\.workbuddy-ai\\skills\\mediaforge-image\\bin\\compose.mjs --version
-node $HOME\\.workbuddy-ai\\skills\\mediaforge-image\\bin\\compose.mjs validate
-node $HOME\\.workbuddy-ai\\skills\\mediaforge-image\\bin\\compose.mjs build "B-01 | 手里握着奶茶" --ref https://example.com/me.jpg`}
+              winText={`node $HOME\\.workbuddy-ai\\skills\\milktea-image\\bin\\compose.mjs --version
+node $HOME\\.workbuddy-ai\\skills\\milktea-image\\bin\\compose.mjs validate
+node $HOME\\.workbuddy-ai\\skills\\milktea-image\\bin\\compose.mjs build "B-01 | 手里握着奶茶" --ref https://example.com/me.jpg`}
               os={os}
             />
 
@@ -267,7 +267,7 @@ node $HOME\\.workbuddy-ai\\skills\\mediaforge-image\\bin\\compose.mjs build "B-0
                     <code>args</code>
                   </td>
                   <td>
-                    <code>[&quot;&lt;绝对路径&gt;/mediaforge-mcp.mjs&quot;]</code>
+                    <code>[&quot;&lt;绝对路径&gt;/milktea-mcp.mjs&quot;]</code>
                   </td>
                   <td>必须绝对路径，别依赖客户端的工作目录</td>
                 </tr>
@@ -276,7 +276,7 @@ node $HOME\\.workbuddy-ai\\skills\\mediaforge-image\\bin\\compose.mjs build "B-0
                     <code>env</code>
                   </td>
                   <td>
-                    <code>MEDIAFORGE_STUDIO_DIR</code>
+                    <code>MILKTEA_STUDIO_DIR</code>
                   </td>
                   <td>可写目录，可选；不给时默认落在包目录下</td>
                 </tr>
@@ -343,7 +343,7 @@ node ${entry} --help       # 打印可直接复制的 command / args / env`}
               {client === "codex" && (
                 <>
                   <p className="doclead">
-                    写进 <code>~/.codex/config.toml</code>，启动后用 <code>/mcp</code> 看是否列出 mediaforge：
+                    写进 <code>~/.codex/config.toml</code>，启动后用 <code>/mcp</code> 看是否列出 milktea：
                   </p>
                   <CodeBlock name="~/.codex/config.toml" text={tomlCfg} onCopy={copy} />
                 </>
@@ -354,9 +354,9 @@ node ${entry} --help       # 打印可直接复制的 command / args / env`}
                   <p className="doclead">自定义连接器走 UI 配置，不写文件：</p>
                   <ol className="doclist">
                     <li>左侧「插件 · 技能 · 伙伴」→ 插件 → 右上角「+ 添加」→ 新建自定义连接器；</li>
-                    <li>传输类型选 <code>STDIO</code>（本地进程），名称如 <code>MediaForge</code>；</li>
+                    <li>传输类型选 <code>STDIO</code>（本地进程），名称如 <code>MilkTea</code>；</li>
                     <li>命令填 <code>node</code>，参数填入口 <code>.mjs</code> 的绝对路径；</li>
-                    <li>环境变量可加 <code>MEDIAFORGE_STUDIO_DIR</code>；</li>
+                    <li>环境变量可加 <code>MILKTEA_STUDIO_DIR</code>；</li>
                     <li>
                       保存后到「我的技能 → 连接器」看「包含的操作」：应能看到 9 个工具。
                       <b>启用开关不等于加载成功</b>，以操作列表为准。
@@ -371,7 +371,7 @@ node ${entry} --help       # 打印可直接复制的 command / args / env`}
             </Step>
 
             <Step n="3" title="重启并自检">
-              重启客户端后调一次 <code>mediaforge_domains</code>：应返回 image / video / audio 三域，
+              重启客户端后调一次 <code>milktea_domains</code>：应返回 image / video / audio 三域，
               且 stats 里 <code>loadErrors: 0</code>。九个工具都在才算接好：
               <code>domains / search / compose / run / gallery / ops / timeline / snapshot / capabilities</code>。
             </Step>
@@ -410,7 +410,7 @@ node ${entry} --help       # 打印可直接复制的 command / args / env`}
               </Fold>
               <Fold title="只出编号，不出图" summary="没有执行器">
                 <p>
-                  Skill 包是只读的，本身不发请求。接 MCP 用 <code>mediaforge_run</code>，或回仓库跑
+                  Skill 包是只读的，本身不发请求。接 MCP 用 <code>milktea_run</code>，或回仓库跑
                   <code>node packages/gateway/src/cli.ts run</code>。
                 </p>
               </Fold>

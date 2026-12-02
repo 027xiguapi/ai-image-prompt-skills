@@ -1,6 +1,6 @@
-# @mediaforge/web · Studio 工作台（Next.js 全栈）
+# @milktea/web · Studio 工作台（Next.js 全栈）
 
-奶茶圈（引擎 `mediaforge`）唯一的前端，也是唯一的后端入口。页面和接口都在这个 Next 应用里，**没有独立后端进程、没有反向代理、没有第二套页面**。
+奶茶圈（引擎 `milktea`）唯一的前端，也是唯一的后端入口。页面和接口都在这个 Next 应用里，**没有独立后端进程、没有反向代理、没有第二套页面**。
 
 - 页面：`app/` 下七个路由（画廊 / 图库 / 工具 / 画布 / 时间轴 / 快照 / 能力表）；
 - 接口：`app/api/[...path]/route.ts` 一条通配 Route Handler，交给 `lib/server/api.ts` 的 `handleApi(request)`；
@@ -48,17 +48,17 @@ lib/
 ## 启动
 
 ```bash
-pnpm --filter @mediaforge/web dev     # http://127.0.0.1:3000
+pnpm --filter @milktea/web dev     # http://127.0.0.1:3000
 # 或生产模式
-pnpm --filter @mediaforge/web build && pnpm --filter @mediaforge/web start
+pnpm --filter @milktea/web build && pnpm --filter @milktea/web start
 ```
 
 数据目录默认是仓库根的 `studio/`，可用环境变量覆盖：
 
 | 变量 | 作用 | 默认 |
 |---|---|---|
-| `MEDIAFORGE_STUDIO_DIR` | 资产仓 / 画廊 / 画布 / 快照目录 | `<repo>/studio` |
-| `MEDIAFORGE_CONFIG` | 配置文件路径 | `<repo>/mediaforge.config.json` |
+| `MILKTEA_STUDIO_DIR` | 资产仓 / 画廊 / 画布 / 快照目录 | `<repo>/studio` |
+| `MILKTEA_CONFIG` | 配置文件路径 | `<repo>/milktea.config.json` |
 
 仓库根定位不依赖启动时的工作目录：`lib/server/api.ts` 会向上找到同时含 `references/` 与 `packages/` 的目录当仓库根。
 
@@ -66,7 +66,7 @@ pnpm --filter @mediaforge/web build && pnpm --filter @mediaforge/web start
 
 - `/create`：智能体（`POST /api/agent/recommend`）配版式 / 画风 / 主题色，或直接选模板填主体。**参数设置默认收起**（`components/Fold.tsx`），标题行只留一行摘要：版式 · 画幅 · 画风 · 主色 / 点缀；展开才出画幅、风格、执行器、模板结构与提示词全文。
 - `/create?remix=ref:EC-005`（也支持 `tpl:` / `case:`）：图库详情点「二次创作」进来，继承那张图的版式参数，上传自己的产品图后 `POST /api/remix`。
-- `/api/remix` 优先走真实图生图执行器（`A-002` + `referenceImage`）；只有 mock 时回落到 `composeLayoutPoster()`（`@mediaforge/executor-local`，sharp 合成左文案 / 右产品 / 底部色带），保证一定有成品图入库。
+- `/api/remix` 优先走真实图生图执行器（`A-002` + `referenceImage`）；只有 mock 时回落到 `composeLayoutPoster()`（`@milktea/executor-local`，sharp 合成左文案 / 右产品 / 底部色带），保证一定有成品图入库。
 - `/api/colors`：主题色表带 `hex`（`paletteHex()` 兜底），供二次创作的色块选择器用；版式完整提示词从 `references/layouts/<code>.md` 读，随 `/api/library` 的 `ref.prompt` 返回。
 
 ## 打包相关

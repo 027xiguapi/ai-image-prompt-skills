@@ -17,55 +17,55 @@ importers:
 
   packages/adapter-cordis-dsh:
     dependencies:
-      '@mediaforge/gateway':
+      '@milktea/gateway':
         specifier: workspace:*
         version: link:../gateway
 
   packages/adapter-mcp:
     dependencies:
-      '@mediaforge/gateway':
+      '@milktea/gateway':
         specifier: workspace:*
         version: link:../gateway
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
-      '@mediaforge/studio':
+      '@milktea/studio':
         specifier: workspace:*
         version: link:../studio
 
   packages/adapter-openclaw:
     dependencies:
-      '@mediaforge/gateway':
+      '@milktea/gateway':
         specifier: workspace:*
         version: link:../gateway
 
   packages/adapter-skill:
     dependencies:
-      '@mediaforge/gateway':
+      '@milktea/gateway':
         specifier: workspace:*
         version: link:../gateway
 
   packages/domain-audio:
     dependencies:
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
 
   packages/domain-image:
     dependencies:
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
 
   packages/domain-video:
     dependencies:
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
 
   packages/executor-local:
     dependencies:
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
       '@tesseract.js-data/chi_sim':
@@ -83,7 +83,7 @@ importers:
 
   packages/executor-video:
     dependencies:
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
       sharp:
@@ -92,25 +92,25 @@ importers:
 
   packages/gateway:
     dependencies:
-      '@mediaforge/domain-audio':
+      '@milktea/domain-audio':
         specifier: workspace:*
         version: link:../domain-audio
-      '@mediaforge/domain-image':
+      '@milktea/domain-image':
         specifier: workspace:*
         version: link:../domain-image
-      '@mediaforge/domain-video':
+      '@milktea/domain-video':
         specifier: workspace:*
         version: link:../domain-video
-      '@mediaforge/executor-local':
+      '@milktea/executor-local':
         specifier: workspace:*
         version: link:../executor-local
-      '@mediaforge/executor-video':
+      '@milktea/executor-video':
         specifier: workspace:*
         version: link:../executor-video
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
-      '@mediaforge/studio':
+      '@milktea/studio':
         specifier: workspace:*
         version: link:../studio
 
@@ -118,25 +118,25 @@ importers:
 
   packages/studio:
     dependencies:
-      '@mediaforge/executor-local':
+      '@milktea/executor-local':
         specifier: workspace:*
         version: link:../executor-local
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
 
   packages/web:
     dependencies:
-      '@mediaforge/executor-local':
+      '@milktea/executor-local':
         specifier: workspace:*
         version: link:../executor-local
-      '@mediaforge/gateway':
+      '@milktea/gateway':
         specifier: workspace:*
         version: link:../gateway
-      '@mediaforge/kernel':
+      '@milktea/kernel':
         specifier: workspace:*
         version: link:../kernel
-      '@mediaforge/studio':
+      '@milktea/studio':
         specifier: workspace:*
         version: link:../studio
       '@webtoon/psd':

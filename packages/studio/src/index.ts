@@ -27,8 +27,8 @@ import {
   type ProviderCapability,
   type Timeline,
   type TimelinePlan,
-} from "@mediaforge/kernel";
-import { LocalImageExecutor } from "@mediaforge/executor-local";
+} from "@milktea/kernel";
+import { LocalImageExecutor } from "@milktea/executor-local";
 
 export class StudioError extends Error {
   code: string;

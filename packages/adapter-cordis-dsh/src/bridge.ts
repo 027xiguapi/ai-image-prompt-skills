@@ -5,7 +5,7 @@
  *   - 本文件负责：选号校验 → 产出 payload → 调宿主的生成函数
  *   - 本文件不负责：Provider 转发、凭据、附件落库、WebUI 画廊
  */
-import type { Domain, Gateway, ModelPayload, Selection } from "@mediaforge/gateway";
+import type { Domain, Gateway, ModelPayload, Selection } from "@milktea/gateway";
 
 export interface GenerateImageArgs {
   prompt: string;

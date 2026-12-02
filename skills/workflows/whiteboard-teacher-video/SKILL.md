@@ -13,7 +13,7 @@ examples_zh:
 
 编排走内核编号（`VA-009`），执行走本机执行器（`local-video`）；本工作流只负责
 **选模式、写分镜、拼编号、验收**，不手写 payload、不自己拼提示词。
-组合先过只读入口校验（装了三域 skill 用 `bin/compose.mjs`，接了 MCP 用 `mediaforge_compose`），
+组合先过只读入口校验（装了三域 skill 用 `bin/compose.mjs`，接了 MCP 用 `milktea_compose`），
 `ok:false` 时把 errors 原样给用户；出片再走 `run`。
 
 ## 什么时候触发 · 开口怎么说

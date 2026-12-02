@@ -299,7 +299,7 @@ export function ToolsView({ id, ids }: { id: string | null; ids?: string | null 
               : /^text\//.test(target.mime)
                 ? "txt"
                 : "png";
-      const safe = (target.note || "mediaforge").replace(/[\\/:*?"<>|\s]+/g, "-").slice(0, 48) || "mediaforge";
+      const safe = (target.note || "milktea").replace(/[\\/:*?"<>|\s]+/g, "-").slice(0, 48) || "milktea";
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

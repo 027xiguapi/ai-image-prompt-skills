@@ -18,9 +18,9 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import type { Sharp } from "sharp";
-import type { Domain, ModelPayload, EditOp, Issue } from "@mediaforge/kernel";
-import { ExecutorError, validateOp } from "@mediaforge/kernel";
-import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@mediaforge/kernel";
+import type { Domain, ModelPayload, EditOp, Issue } from "@milktea/kernel";
+import { ExecutorError, validateOp } from "@milktea/kernel";
+import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@milktea/kernel";
 
 const SUPPORTED_TARGETS = new Set(["local"]);
 const SUPPORTED_FORMATS = new Set(["jpeg", "jpg", "png", "webp", "avif"]);

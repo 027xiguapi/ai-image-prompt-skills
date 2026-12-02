@@ -2,12 +2,12 @@
 /**
  * 打 WorkBuddy 专用发布包（对齐 handraw-style 的 build_workbuddy_release.py）。
  *
- * 产物：dist/mediaforge-workbuddy-v<version>.zip
+ * 产物：dist/milktea-workbuddy-v<version>.zip
  *   README.md            安装说明（把 zip 发给 Agent / 手动解压两步）
  *   mcp.json.example     MCP 配置模板（<INSTALL_DIR> 占位符）
  *   MANIFEST.md          清单：文件数 / 体积 / 构建指纹 / 关键文件校验
  *   skills/              12 个 SKILL.md（4 主 skill + 8 workflow + _shared）
- *   mcp/                 自包含 mediaforge-mcp.mjs（单文件 bundle）
+ *   mcp/                 自包含 milktea-mcp.mjs（单文件 bundle）
  *
  * 不含源码、node_modules、上游原图（github/）、web 缓存（.next）。
  * 校验：关键文件存在、目录深度、SKILL.md 计数。
@@ -27,7 +27,7 @@ const version = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"))
 const outIndex = process.argv.indexOf("--out");
 const zipPath = outIndex > -1
   ? resolve(process.argv[outIndex + 1])
-  : join(repoRoot, "dist", `mediaforge-workbuddy-v${version}.zip`);
+  : join(repoRoot, "dist", `milktea-workbuddy-v${version}.zip`);
 
 function fingerprint() {
   try {
@@ -77,10 +77,10 @@ function addDir(srcDir, prefix) {
 
 // [安装后的目录名, 源码产物相对 dist/ 的路径]
 const SKILLS = [
-  ["mediaforge-image", "skill-image"],
-  ["mediaforge-audio", "skill-audio"],
-  ["mediaforge-video", "skill-video"],
-  ["mediaforge-library", "skill-library"],
+  ["milktea-image", "skill-image"],
+  ["milktea-audio", "skill-audio"],
+  ["milktea-video", "skill-video"],
+  ["milktea-library", "skill-library"],
   ["article-cover-designer", "skill-workflows/article-cover-designer"],
   ["article-illustration-planner", "skill-workflows/article-illustration-planner"],
   ["couple-photo-orchestrator", "skill-workflows/couple-photo-orchestrator"],
@@ -96,7 +96,7 @@ for (const [name, src] of SKILLS) {
   checks.push([`skills/${name}/SKILL.md`, existsSync(join(dist, src, "SKILL.md"))]);
 }
 checks.push(["skills/_shared/orchestration-contract.md", existsSync(join(dist, "skill-workflows", "_shared", "orchestration-contract.md"))]);
-checks.push(["mcp/mediaforge-mcp.mjs", existsSync(join(dist, "mediaforge-mcp", "bin", "mediaforge-mcp.mjs"))]);
+checks.push(["mcp/milktea-mcp.mjs", existsSync(join(dist, "milktea-mcp", "bin", "milktea-mcp.mjs"))]);
 const failed = checks.filter(([, ok]) => !ok);
 if (failed.length) {
   console.error("关键产物缺失，先跑 pnpm build:all：");
@@ -108,23 +108,23 @@ if (failed.length) {
 
 for (const [name, src] of SKILLS) addDir(join(dist, src), `skills/${name}`);
 addDir(join(dist, "skill-workflows", "_shared"), "skills/_shared");
-addFile("mcp/mediaforge-mcp.mjs", readFileSync(join(dist, "mediaforge-mcp", "bin", "mediaforge-mcp.mjs")));
+addFile("mcp/milktea-mcp.mjs", readFileSync(join(dist, "milktea-mcp", "bin", "milktea-mcp.mjs")));
 
 /* ---------------- 根目录文档 ---------------- */
 
 const mcpExample = `{
   "mcpServers": {
-    "mediaforge": {
+    "milktea": {
       "command": "node",
-      "args": ["<INSTALL_DIR>/mcp/mediaforge-mcp.mjs"],
-      "env": { "MEDIAFORGE_STUDIO_DIR": "<INSTALL_DIR>/studio" }
+      "args": ["<INSTALL_DIR>/mcp/milktea-mcp.mjs"],
+      "env": { "MILKTEA_STUDIO_DIR": "<INSTALL_DIR>/studio" }
     }
   }
 }
 `;
 addFile("mcp.json.example", mcpExample);
 
-const readme = `# MediaForge · WorkBuddy 安装包（v${version}，${gitSha}）
+const readme = `# MilkTea · WorkBuddy 安装包（v${version}，${gitSha}）
 
 把本 zip 解压到任意目录（下称 <INSTALL_DIR>），得到 skills/ 与 mcp/ 两部分。
 
@@ -143,7 +143,7 @@ const readme = `# MediaForge · WorkBuddy 安装包（v${version}，${gitSha}）
 ## 验证
 
 - Skill：让 Agent 回答「B-01 是什么组合？」——应能报出动作、风格、规格、参数、约束。
-- MCP：调用 mediaforge_domains，应看到 image / video / audio 三域、loadErrors: 0、9 个工具。
+- MCP：调用 milktea_domains，应看到 image / video / audio 三域、loadErrors: 0、9 个工具。
 
 ## 边界
 
@@ -160,7 +160,7 @@ addFile("README.md", readme);
 const maxDepth = Math.max(...entries.map((e) => e.name.split("/").length));
 const totalBytes = entries.reduce((n, e) => n + e.data.length, 0);
 const skillCount = entries.filter((e) => /(^|\/)SKILL\.md$/.test(e.name)).length;
-const manifest = `# MediaForge WorkBuddy 发布包清单
+const manifest = `# MilkTea WorkBuddy 发布包清单
 
 - 版本：v${version}（${gitSha}）
 - 构建时间：${new Date().toISOString()}
@@ -174,9 +174,9 @@ const manifest = `# MediaForge WorkBuddy 发布包清单
 
 | 路径 | 说明 |
 |---|---|
-| skills/mediaforge-image · audio · video · library | 4 个主 skill（只读编排 + 参考字典） |
+| skills/milktea-image · audio · video · library | 4 个主 skill（只读编排 + 参考字典） |
 | skills/*（8 个） + _shared | 8 个工作流 skill 与共享编排契约 |
-| mcp/mediaforge-mcp.mjs | 自包含 MCP bundle（stdio，9 工具） |
+| mcp/milktea-mcp.mjs | 自包含 MCP bundle（stdio，9 工具） |
 | mcp.json.example | WorkBuddy MCP 配置模板，替换 <INSTALL_DIR> |
 | README.md | 安装与验证步骤 |
 

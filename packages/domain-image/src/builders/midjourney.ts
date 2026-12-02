@@ -1,6 +1,6 @@
 /** Midjourney：提示词 + 参数后缀，参考图走垫图 */
-import type { BuildContext } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 export function buildMidjourney(ctx: BuildContext) {
   const src = ctx.params;

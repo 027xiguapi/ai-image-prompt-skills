@@ -60,11 +60,11 @@ const artifacts = [
   "dist/skill-video/SKILL.md",
   "dist/skill-audio/SKILL.md",
   "dist/skill-library/SKILL.md",
-  "dist/mediaforge-mcp/bin/mediaforge-mcp.mjs",
+  "dist/milktea-mcp/bin/milktea-mcp.mjs",
   "dist/skill-workflows/manifest.json",
 ];
 
-console.log(`MediaForge build-all  v${version}  git=${fingerprint()}`);
+console.log(`MilkTea build-all  v${version}  git=${fingerprint()}`);
 console.log(`cwd=${repoRoot}\n`);
 
 const started = Date.now();

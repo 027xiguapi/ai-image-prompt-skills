@@ -4,7 +4,7 @@
 
 ## 为什么单独做一个包
 
-编号体系解决的是「怎么组合」，图库解决的是「长什么样」。前一个包（`mediaforge-image`）只有 11 动作 / 13 风格，看不了版式也找不到参考作品；图库包补的是**选型阶段**：先看图挑编号，再回编排入口编译。
+编号体系解决的是「怎么组合」，图库解决的是「长什么样」。前一个包（`milktea-image`）只有 11 动作 / 13 风格，看不了版式也找不到参考作品；图库包补的是**选型阶段**：先看图挑编号，再回编排入口编译。
 
 两层编号是有意的：
 
@@ -65,7 +65,7 @@ pnpm build:library                # 生成 dist/skill-library
 node scripts/verify-library-skill.mjs    # 14 项自检：条目数 / 编号唯一 / 资产齐全 / 正文齐全 / 官方原文 / 入口联调 / 画廊
 ```
 
-安装就是把 `dist/skill-library` 整个放进宿主的 skills 目录（Codex 是 `~/.codex/skills/mediaforge-library`），重启会话。
+安装就是把 `dist/skill-library` 整个放进宿主的 skills 目录（Codex 是 `~/.codex/skills/milktea-library`），重启会话。
 
 体积提示：60 MB 主要是图。只想要编号和正文、不需要预览图时，删掉 `assets/` 再装，包会降到 4 MB 左右，画廊里图片位置会显示占位。
 

@@ -7,7 +7,7 @@
 
 | 错误码 | 含义 | 处理 |
 | --- | --- | --- |
-| `NO_FFMPEG` | 找不到 ffmpeg | 装到 PATH，或 `set MEDIAFORGE_FFMPEG=<ffmpeg可执行文件路径>`；也可 `npm i ffmpeg-static` |
+| `NO_FFMPEG` | 找不到 ffmpeg | 装到 PATH，或 `set MILKTEA_FFMPEG=<ffmpeg可执行文件路径>`；也可 `npm i ffmpeg-static` |
 | `BAD_CONFIG` | 分镜为空 / 参数非法 | 检查 `--script` 指向的文件是否为空、是否每页都写了 `##` |
 | `SCRIPT_REQUIRED` | 既没给 `--script` 也没在 `|` 后写口播 | 补分镜稿，或把一句话口播写在 `|` 后面 |
 | `ABORTED` | 渲染被中断 | 重跑；已渲染的帧不会复用，建议先 `VP-08` 出粗片 |
@@ -36,8 +36,8 @@
 | 值 | 含义 | 处理 |
 | --- | --- | --- |
 | `edge-cli` | 走本机 `edge-tts`，正常 | — |
-| `http` | 走 `MEDIAFORGE_TTS_URL` | — |
-| `none` | 没有可用后端，静音出片 | `pip install edge-tts`，或配 `MEDIAFORGE_TTS_URL` / `MEDIAFORGE_TTS_KEY` |
+| `http` | 走 `MILKTEA_TTS_URL` | — |
+| `none` | 没有可用后端，静音出片 | `pip install edge-tts`，或配 `MILKTEA_TTS_URL` / `MILKTEA_TTS_KEY` |
 
 `plan.json` 的 `tts.error` 里有具体原因（网络 403、模块没装、返回内容过小）。
 **静音出片不是失败**，但交付时必须说明"这版没有配音"。

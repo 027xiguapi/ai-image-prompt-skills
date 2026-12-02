@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Milk Tea Circle** (repo: `ai-image-prompt-skills`, engine id: `mediaforge`) are documented here.
+All notable changes to **Milk Tea Circle** (repo: `ai-image-prompt-skills`, engine id: `milktea`) are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the root `package.json` version.
 
@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Public brand is **Milk Tea Circle**; GitHub repository is `ai-image-prompt-skills`. Internal identifiers (`@mediaforge/*`, `mediaforge.config.json`) are unchanged.
+- Public brand is **Milk Tea Circle**; GitHub repository is `ai-image-prompt-skills`. Internal identifiers (`@milktea/*`, `milktea.config.json`) are unchanged.
 - Site icon and in-app logos replaced with the Milk Tea Circle mascot.
 
 ## [0.4.0]

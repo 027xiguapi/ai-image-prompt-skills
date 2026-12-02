@@ -58,9 +58,9 @@ function loadCatalogs() {
 /** 把 catalog 快照作为虚拟模块塞进 bundle */
 function catalogsPlugin(plains) {
   return {
-    name: "mediaforge-catalogs",
+    name: "milktea-catalogs",
     setup(b) {
-      b.onResolve({ filter: /^#mediaforge-catalogs$/ }, () => ({ path: "catalogs", namespace: "mf" }));
+      b.onResolve({ filter: /^#milktea-catalogs$/ }, () => ({ path: "catalogs", namespace: "mf" }));
       b.onLoad({ filter: /^catalogs$/, namespace: "mf" }, () => ({
         contents: `export const CATALOGS = ${JSON.stringify(plains)};`,
         loader: "js",
@@ -94,11 +94,11 @@ const result = await build({
   charset: "utf8",
   plugins: [catalogsPlugin(plains)],
   define: {
-    __MF_VERSION__: JSON.stringify(version),
-    __MF_SHA__: JSON.stringify(sha),
+    __MT_VERSION__: JSON.stringify(version),
+    __MT_SHA__: JSON.stringify(sha),
   },
   banner: {
-    js: `// MediaForge SKILL bundle ${version}+${sha} — 只读编排，不联网不写盘。由 scripts/build-skill-bundle.mjs 生成，勿手改。`,
+    js: `// MilkTea SKILL bundle ${version}+${sha} — 只读编排，不联网不写盘。由 scripts/build-skill-bundle.mjs 生成，勿手改。`,
   },
   metafile: true,
   logLevel: "warning",

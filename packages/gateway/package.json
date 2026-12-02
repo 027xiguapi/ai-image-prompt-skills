@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/gateway",
+  "name": "@milktea/gateway",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -8,12 +8,12 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mediaforge/kernel": "workspace:*",
-    "@mediaforge/domain-image": "workspace:*",
-    "@mediaforge/domain-video": "workspace:*",
-    "@mediaforge/domain-audio": "workspace:*",
-    "@mediaforge/executor-local": "workspace:*",
-    "@mediaforge/executor-video": "workspace:*",
-    "@mediaforge/studio": "workspace:*"
+    "@milktea/kernel": "workspace:*",
+    "@milktea/domain-image": "workspace:*",
+    "@milktea/domain-video": "workspace:*",
+    "@milktea/domain-audio": "workspace:*",
+    "@milktea/executor-local": "workspace:*",
+    "@milktea/executor-video": "workspace:*",
+    "@milktea/studio": "workspace:*"
   }
 }

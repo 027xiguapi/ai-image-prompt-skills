@@ -103,7 +103,7 @@ for (const wf of workflows) {
   if (
     body.includes("orchestration-contract.md") ||
     body.includes("bin/compose.mjs") ||
-    body.includes("mediaforge_compose") ||
+    body.includes("milktea_compose") ||
     body.includes("只读入口") ||
     body.includes("编排入口")
   ) entryOk += 1;

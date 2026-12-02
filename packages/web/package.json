@@ -1,9 +1,9 @@
 {
-  "name": "@mediaforge/web",
+  "name": "@milktea/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "MediaForge Studio 工作台（Next.js 全栈）：页面 + /api 接口一体，不依赖独立后端进程",
+  "description": "MilkTea Studio 工作台（Next.js 全栈）：页面 + /api 接口一体，不依赖独立后端进程",
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
@@ -14,10 +14,10 @@
     "db:init": "node scripts/init-db.mjs"
   },
   "dependencies": {
-    "@mediaforge/executor-local": "workspace:*",
-    "@mediaforge/gateway": "workspace:*",
-    "@mediaforge/kernel": "workspace:*",
-    "@mediaforge/studio": "workspace:*",
+    "@milktea/executor-local": "workspace:*",
+    "@milktea/gateway": "workspace:*",
+    "@milktea/kernel": "workspace:*",
+    "@milktea/studio": "workspace:*",
     "@webtoon/psd": "^0.4.0",
     "@ydesign/core": "0.4.4",
     "fabric": "^6.9.1",

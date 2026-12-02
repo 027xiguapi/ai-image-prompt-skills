@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import type { ModelPayload } from "@mediaforge/kernel";
+import type { ModelPayload } from "@milktea/kernel";
 import { LocalImageExecutor, clampQuality, normalizeFormat } from "../src/index.ts";
 
 const FIXTURE_DIR = join(import.meta.dirname, "../../../out/fixtures");

@@ -42,7 +42,7 @@ function ensureCustomProps() {
 export type DesignFormat = "png" | "jpeg" | "webp";
 
 export interface DesignDoc {
-  format: "mediaforge-design";
+  format: "milktea-design";
   version: 1;
   name: string;
   width: number;
@@ -329,7 +329,7 @@ export async function addImageFile(editor: Editor, file: File) {
 export async function addQrCode(editor: Editor, text: string) {
   const qrcode = (await import("qrcode-generator")).default as unknown as QrFactory;
   const qr = qrcode(0, "M");
-  qr.addData(text || "https://mediaforge.local");
+  qr.addData(text || "https://milktea.local");
   qr.make();
   return addImageFromUrl(editor, qr.createDataURL(8, 16), "二维码");
 }
@@ -344,7 +344,7 @@ export async function addBarcode(editor: Editor, text: string) {
   const mod = await import("jsbarcode");
   const JsBarcode = (mod as unknown as { default?: JsBarcodeFn }).default ?? (mod as unknown as JsBarcodeFn);
   const canvas = document.createElement("canvas");
-  JsBarcode(canvas, text || "MEDIAFORGE", {
+  JsBarcode(canvas, text || "MILKTEA", {
     format: "CODE128",
     width: 3,
     height: 110,
@@ -726,7 +726,7 @@ export function buildDesignDoc(editor: Editor, name: string): DesignDoc {
   const wa = workareaOf(editor);
   const fill = wa?.fill;
   return {
-    format: "mediaforge-design",
+    format: "milktea-design",
     version: 1,
     name,
     width: Math.round(wa?.width ?? 0),

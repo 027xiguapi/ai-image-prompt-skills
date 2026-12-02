@@ -7,7 +7,7 @@ import { existsSync, readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createGateway } from "../src/index.ts";
-import { exportSkill } from "@mediaforge/kernel";
+import { exportSkill } from "@milktea/kernel";
 
 const gw = createGateway();
 

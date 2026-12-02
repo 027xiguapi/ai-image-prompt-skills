@@ -41,7 +41,7 @@ const ALLOW = {
   credential_literal: [
     /env:[A-Za-z0-9_]+/,          // env:XXX 环境变量引用，不是真凭据
     /\$\{?[A-Z_]+/i,              // ${ENV} / $ENV 占位符
-    /mediaforge_NOT_SET_VAR/,     // 测试用例故意用的空变量
+    /milktea_NOT_SET_VAR/,     // 测试用例故意用的空变量
   ],
 };
 // 整行含这些标记时，该行所有命中都视为文档示例

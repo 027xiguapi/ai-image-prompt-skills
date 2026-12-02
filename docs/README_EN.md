@@ -2,7 +2,7 @@
 
 [中文](../README.md) · **English**
 
-> The public brand is **Milk Tea Circle**. The GitHub repository is `ai-image-prompt-skills`. Internal code identifiers remain `mediaforge` (`@mediaforge/*` packages, `mediaforge.config.json`, MCP / SKILL package names) so that `import "@mediaforge/kernel"` is never affected by renaming.
+> The public brand is **Milk Tea Circle** (奶茶圈). The GitHub repository is `ai-image-prompt-skills`. Engine and code identifiers are unified as `milktea` (`@milktea/*` packages, `milktea.config.json`, MCP / SKILL package names), decoupled from the brand and repository name so that `import "@milktea/kernel"` is never affected by renaming.
 
 **A cross-agent structured media orchestration framework**: three domain modules (image / video / audio) on top of one shared kernel.
 
@@ -21,10 +21,10 @@ Pick the one you need:
 curl -fsSL https://raw.githubusercontent.com/027xiguapi/ai-image-prompt-skills/main/scripts/install.mjs | node
 
 # 2) Clone and start the full workbench (pages + /api in one process) — one command
-git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills && pnpm install && pnpm --filter @mediaforge/web dev
+git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills && pnpm install && pnpm --filter @milktea/web dev
 ```
 
-The installer is idempotent: it downloads the latest WorkBuddy release, copies every skill into `~/.workbuddy-ai/skills/`, installs the MCP bundle and merges the `mediaforge` entry into `~/.workbuddy-ai/mcp.json` without touching other servers. If you prefer doing it by hand, see [Manual setup](#manual-setup) and [docs/01-接入指南.md](01-接入指南.md).
+The installer is idempotent: it downloads the latest WorkBuddy release, copies every skill into `~/.workbuddy-ai/skills/`, installs the MCP bundle and merges the `milktea` entry into `~/.workbuddy-ai/mcp.json` without touching other servers. If you prefer doing it by hand, see [Manual setup](#manual-setup) and [docs/01-接入指南.md](01-接入指南.md).
 
 > Requires Node.js ≥ 22.18. Some local image actions additionally need `sharp` and `tesseract.js`.
 
@@ -51,7 +51,7 @@ Seven image actions (compress, resize, convert, upscale, cutout, crop/color, OCR
 - **191** prompt templates across nine categories
 - **1,679** case samples with upstream prompts, sources and licences
 
-Every asset has a stable ID. Browse them in the [gallery](packages/web) workbench, or use the bundled `pick.mjs` entry from the skill package. Open any template's own shareable page at `/templates/<CODE>`.
+Every asset has a stable ID. Browse them in the [gallery](../packages/web) workbench, or use the bundled `pick.mjs` entry from the skill package. Open any template's own shareable page at `/templates/<CODE>`.
 
 ### One kernel, many runtimes
 
@@ -72,8 +72,8 @@ cd ai-image-prompt-skills
 pnpm install
 pnpm test
 
-pnpm --filter @mediaforge/web db:init       # optional: PostgreSQL accounts + credits
-pnpm --filter @mediaforge/web dev           # http://localhost:3000
+pnpm --filter @milktea/web db:init       # optional: PostgreSQL accounts + credits
+pnpm --filter @milktea/web dev           # http://localhost:3000
 ```
 
 To rebuild every distributable from source (source is in git; `dist/` is not):

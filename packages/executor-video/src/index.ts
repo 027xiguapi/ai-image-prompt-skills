@@ -11,9 +11,9 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import sharp from "sharp";
-import type { Domain, ModelPayload } from "@mediaforge/kernel";
-import { ExecutorError } from "@mediaforge/kernel";
-import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@mediaforge/kernel";
+import type { Domain, ModelPayload } from "@milktea/kernel";
+import { ExecutorError } from "@milktea/kernel";
+import type { ExecuteContext, ExecutionResult, MediaExecutor, GeneratedAsset } from "@milktea/kernel";
 import { normalizePalette } from "./palette.ts";
 import { renderFrame, sceneHasBody } from "./frame.ts";
 import {
@@ -131,7 +131,7 @@ export class LocalVideoExecutor implements MediaExecutor {
   async execute(payload: ModelPayload, ctx?: ExecuteContext): Promise<ExecutionResult> {
     const started = Date.now();
     const p = payload.params ?? {};
-    const verbose = process.env.MEDIAFORGE_VIDEO_VERBOSE === "1";
+    const verbose = process.env.MILKTEA_VIDEO_VERBOSE === "1";
     const log = (msg: string) => {
       if (verbose) process.stderr.write(`[local-video] ${msg}\n`);
     };
@@ -180,7 +180,7 @@ export class LocalVideoExecutor implements MediaExecutor {
     if (!(await hasFfmpeg())) {
       throw new ExecutorError(
         "NO_FFMPEG",
-        "找不到 ffmpeg：装到 PATH，或设 MEDIAFORGE_FFMPEG 指向可执行文件（npm i ffmpeg-static 也行）",
+        "找不到 ffmpeg：装到 PATH，或设 MILKTEA_FFMPEG 指向可执行文件（npm i ffmpeg-static 也行）",
       );
     }
 

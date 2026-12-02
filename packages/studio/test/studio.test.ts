@@ -24,7 +24,7 @@ import {
   validateCanvas,
   validateOp,
   validateTimeline,
-} from "@mediaforge/kernel";
+} from "@milktea/kernel";
 import { Studio } from "../src/index.ts";
 
 function tmp(name: string): string {
@@ -66,11 +66,11 @@ test("资产仓：索引里缺文件的条目能被清理", async () => {
 });
 
 test("凭据：env / file / 缺失分别有不同的解析结果", () => {
-  const env = resolveSecret("env:MF_TEST_KEY", { env: { MF_TEST_KEY: "sk-abcdefghijkl" } });
+  const env = resolveSecret("env:MT_TEST_KEY", { env: { MT_TEST_KEY: "sk-abcdefghijkl" } });
   assert.equal(env.value, "sk-abcdefghijkl");
   assert.equal(env.source, "env");
 
-  const missing = resolveSecret("env:MF_NOPE", { env: {} });
+  const missing = resolveSecret("env:MT_NOPE", { env: {} });
   assert.equal(missing.value, undefined);
   assert.match(missing.error ?? "", /未设置/);
 

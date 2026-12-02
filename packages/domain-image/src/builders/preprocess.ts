@@ -1,6 +1,6 @@
 /** 预处理 / 抠图 / 超分：只下发任务与尺寸，不含画面描述 */
-import type { BuildContext } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 export function buildPreprocess(ctx: BuildContext) {
   const src = ctx.params;

@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import { createGateway } from "../src/index.ts";
-import { buildExecutors, ExecutorRouter, HttpExecutor, MockExecutor } from "@mediaforge/kernel";
+import { buildExecutors, ExecutorRouter, HttpExecutor, MockExecutor } from "@milktea/kernel";
 
 const gw = createGateway();
 
@@ -153,7 +153,7 @@ test("generic 执行器：解析视频字段并标记媒体类型", async () => 
 
 test("配置里的 env: 缺失时报告 MISSING_SECRET", () => {
   const { errors } = buildExecutors({
-    executors: [{ type: "http", baseUrl: "https://api.example.com", apiKey: "env:mediaforge_NOT_SET_VAR" }],
+    executors: [{ type: "http", baseUrl: "https://api.example.com", apiKey: "env:milktea_NOT_SET_VAR" }],
   });
   assert.equal(errors.length, 1);
   assert.match(errors[0], /MISSING_SECRET/);

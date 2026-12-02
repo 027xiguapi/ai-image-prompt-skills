@@ -1,6 +1,6 @@
 # 10 · Next.js 工作台（前后端同进程）
 
-> 状态：已完成。`packages/service-http` 目录已删除，工作台是 MediaForge 唯一的前端与唯一的 HTTP 入口。
+> 状态：已完成。`packages/service-http` 目录已删除，工作台是 MilkTea 唯一的前端与唯一的 HTTP 入口。
 
 ## 1. 为什么要合
 
@@ -58,8 +58,8 @@ packages/web/
 
 | 变量 | 作用 | 默认 |
 |---|---|---|
-| `MEDIAFORGE_STUDIO_DIR` | 资产仓 / 画廊 / 画布 / 快照目录 | `<repo>/studio` |
-| `MEDIAFORGE_CONFIG` | 配置文件路径 | `<repo>/mediaforge.config.json` |
+| `MILKTEA_STUDIO_DIR` | 资产仓 / 画廊 / 画布 / 快照目录 | `<repo>/studio` |
+| `MILKTEA_CONFIG` | 配置文件路径 | `<repo>/milktea.config.json` |
 
 ## 4. 迁移映射（旧 → 新）
 
@@ -107,8 +107,8 @@ workspace 包是 TS 源码直出（无构建产物），因此：
 ## 7. 验证清单
 
 ```powershell
-pnpm --filter @mediaforge/web build        # 应通过 10 条路由 + 类型检查
-pnpm --filter @mediaforge/web start        # http://127.0.0.1:3000
+pnpm --filter @milktea/web build        # 应通过 10 条路由 + 类型检查
+pnpm --filter @milktea/web start        # http://127.0.0.1:3000
 ```
 
 - 七个页面都 200，且首屏不报错；

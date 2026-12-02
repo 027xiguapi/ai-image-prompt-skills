@@ -237,7 +237,7 @@ export async function composeLayoutPoster(opts: PosterOptions): Promise<PosterRe
   ${rule}
   ${pointBlocks.join("")}
   <rect x="0" y="${footY}" width="${W}" height="${H - footY}" fill="url(#band)"/>
-  <text x="${padX}" y="${footY + Math.round((H - footY) * 0.58)}" font-family='${FONT}' font-size="${Math.round(30 * k)}" font-weight="700" fill="#ffffff">${esc(opts.footer ?? "MediaForge · 本机版式合成")}</text>
+  <text x="${padX}" y="${footY + Math.round((H - footY) * 0.58)}" font-family='${FONT}' font-size="${Math.round(30 * k)}" font-weight="700" fill="#ffffff">${esc(opts.footer ?? "MilkTea · 本机版式合成")}</text>
   <text x="${W - padX}" y="${footY + Math.round((H - footY) * 0.58)}" text-anchor="end" font-family='${FONT}' font-size="${Math.round(20 * k)}" fill="#ffffff" opacity="0.78">${esc(opts.note ?? "")}</text>`;
 
   const svgWrap = (inner: string) =>

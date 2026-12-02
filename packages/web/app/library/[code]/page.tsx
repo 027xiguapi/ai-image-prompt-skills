@@ -14,7 +14,7 @@ const KIND_LABEL: Record<LibEntry["kind"], string> = {
   case: "案例",
 };
 
-const COMPOSE = 'node "$HOME/.workbuddy-ai/skills/mediaforge-image/bin/compose.mjs" build';
+const COMPOSE = 'node "$HOME/.workbuddy-ai/skills/milktea-image/bin/compose.mjs" build';
 
 type Props = { params: Promise<{ code: string }> };
 

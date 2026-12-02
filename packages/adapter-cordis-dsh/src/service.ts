@@ -4,8 +4,8 @@
  * 这里同样不 import cordis：Context 由宿主注入，便于在非 DSH 环境下单测。
  * 真实接入时把 register 改成 ctx.plugin({ name, apply })，其余逻辑不用动。
  */
-import type { Domain, Selection } from "@mediaforge/gateway";
-import { createGateway } from "@mediaforge/gateway";
+import type { Domain, Selection } from "@milktea/gateway";
+import { createGateway } from "@milktea/gateway";
 import { createBridge, type BridgeDeps } from "./bridge.ts";
 
 export interface CordisContextLike {
@@ -17,7 +17,7 @@ export interface CordisContextLike {
 
 export type ServiceOptions = Omit<BridgeDeps, "gateway">;
 
-export function createMediaForgeService(ctx: CordisContextLike, options: ServiceOptions) {
+export function createMilkTeaService(ctx: CordisContextLike, options: ServiceOptions) {
   const gateway = createGateway();
 
   for (const [domain, entry] of gateway.entries) {
@@ -28,10 +28,10 @@ export function createMediaForgeService(ctx: CordisContextLike, options: Service
 
   const bridge = createBridge({ gateway, ...options });
 
-  ctx.register("MediaForge", () => ({ gateway, generate: bridge.generate }));
+  ctx.register("MilkTea", () => ({ gateway, generate: bridge.generate }));
 
   ctx.tool?.({
-    name: "mediaforge_generate",
+    name: "milktea_generate",
     description: "选号 → 校验 → 编排 → 调用宿主已有的出图 / 出片能力。参数用编号，不要自己写提示词。",
     handler: (args) =>
       bridge.generate(args as unknown as Selection, (args.domain as Domain | undefined) ?? "image"),
@@ -40,7 +40,7 @@ export function createMediaForgeService(ctx: CordisContextLike, options: Service
   ctx.on?.("session:start", () => {
     const stats = gateway.stats();
     ctx.logger?.info(
-      `MediaForge: image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} actions`,
+      `MilkTea: image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} actions`,
     );
   });
 

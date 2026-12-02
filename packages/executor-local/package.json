@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/executor-local",
+  "name": "@milktea/executor-local",
   "version": "0.2.0",
   "type": "module",
   "description": "本地图像工具执行器：压缩 / 改尺寸 / 转格式 / 放大 / 抠图 / 文字识别，不联网、不花钱",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mediaforge/kernel": "workspace:*",
+    "@milktea/kernel": "workspace:*",
     "@tesseract.js-data/chi_sim": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "sharp": "^0.35.6",

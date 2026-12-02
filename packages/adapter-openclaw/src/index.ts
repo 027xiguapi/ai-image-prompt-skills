@@ -4,8 +4,8 @@
  * 刻意不 import 任何 OpenClaw SDK：宿主在激活时把 api 注入进来。
  * 同一份代码可以挂到任何提供 registerTool 的平台（Codex / WorkBuddy / Claude Code 插件）。
  */
-import type { Domain, Gateway, Selection } from "@mediaforge/gateway";
-import { createGateway } from "@mediaforge/gateway";
+import type { Domain, Gateway, Selection } from "@milktea/gateway";
+import { createGateway } from "@milktea/gateway";
 
 export interface ToolSpec {
   name: string;
@@ -42,7 +42,7 @@ export function activate(api: PluginApi, options: { gateway?: Gateway } = {}): v
   const gw = options.gateway ?? createGateway();
 
   api.registerTool({
-    name: "mediaforge_compose",
+    name: "milktea_compose",
     description:
       "把图片 / 视频 / 音频的编号组合编译成通过规则校验的模型请求体；只做编排，不出图。校验失败时返回 errors，不要吞掉。",
     parameters: { type: "object", properties: SELECTION_PROPS },
@@ -50,8 +50,8 @@ export function activate(api: PluginApi, options: { gateway?: Gateway } = {}): v
   });
 
   api.registerTool({
-    name: "mediaforge_search",
-    description: "自然语言检索候选编号组合（可跨三个域）；先把候选给用户确认，再调用 mediaforge_compose。",
+    name: "milktea_search",
+    description: "自然语言检索候选编号组合（可跨三个域）；先把候选给用户确认，再调用 milktea_compose。",
     parameters: {
       type: "object",
       properties: {
@@ -69,7 +69,7 @@ export function activate(api: PluginApi, options: { gateway?: Gateway } = {}): v
   });
 
   api.registerTool({
-    name: "mediaforge_domains",
+    name: "milktea_domains",
     description: "列出当前加载的三个媒体域与各自的编号统计，用来确认宿主的编排能力边界。",
     parameters: { type: "object", properties: {} },
     handler: () => ({ domains: gw.domains, stats: gw.stats() }),
@@ -77,7 +77,7 @@ export function activate(api: PluginApi, options: { gateway?: Gateway } = {}): v
 
   const stats = gw.stats();
   api.log?.(
-    `MediaForge 已就绪：image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} 个动作`,
+    `MilkTea 已就绪：image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} 个动作`,
   );
 }
 

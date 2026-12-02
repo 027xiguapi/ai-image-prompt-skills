@@ -14,18 +14,18 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Domain, Selection } from "@mediaforge/gateway";
-import { createGateway } from "@mediaforge/gateway";
-import type { ExecutionResult, GeneratedAsset, GalleryEntry, Issue, Timeline } from "@mediaforge/kernel";
-import { CapabilityRegistry, canvasToTimeline } from "@mediaforge/kernel";
-import { Studio } from "@mediaforge/studio";
+import type { Domain, Selection } from "@milktea/gateway";
+import { createGateway } from "@milktea/gateway";
+import type { ExecutionResult, GeneratedAsset, GalleryEntry, Issue, Timeline } from "@milktea/kernel";
+import { CapabilityRegistry, canvasToTimeline } from "@milktea/kernel";
+import { Studio } from "@milktea/studio";
 
-const SERVER_INFO = { name: "MediaForge", version: "0.4.0" };
+const SERVER_INFO = { name: "MilkTea", version: "0.4.0" };
 /** 支持的协议版本，从新到旧；initialize 时按客户端请求协商 */
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-/** 源码入口按文件位置推算；自包含 bundle 由启动器显式注入 MEDIAFORGE_REPO_ROOT */
-const REPO_ROOT = process.env.MEDIAFORGE_REPO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const STUDIO_DIR = process.env.MEDIAFORGE_STUDIO_DIR ?? join(REPO_ROOT, "studio");
+/** 源码入口按文件位置推算；自包含 bundle 由启动器显式注入 MILKTEA_REPO_ROOT */
+const REPO_ROOT = process.env.MILKTEA_REPO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const STUDIO_DIR = process.env.MILKTEA_STUDIO_DIR ?? join(REPO_ROOT, "studio");
 
 /**
  * MCP 客户端（豆包自定义连接器 / Codex / Claude Code）拉起子进程时的 cwd 不可控，
@@ -54,10 +54,10 @@ function normalizeSelection(args: Record<string, unknown>): Selection {
 /** 配置查找顺序：显式参数 → 环境变量 → 仓库根 → cwd；找不到就让网关自己回退 mock */
 function resolveConfigPath(value: unknown): string | undefined {
   if (typeof value === "string" && value) return locatePath(value);
-  if (process.env.MEDIAFORGE_CONFIG) return locatePath(process.env.MEDIAFORGE_CONFIG);
-  const repoConfig = resolve(REPO_ROOT, "mediaforge.config.json");
+  if (process.env.MILKTEA_CONFIG) return locatePath(process.env.MILKTEA_CONFIG);
+  const repoConfig = resolve(REPO_ROOT, "milktea.config.json");
   if (existsSync(repoConfig)) return repoConfig;
-  const cwdConfig = resolve(process.cwd(), "mediaforge.config.json");
+  const cwdConfig = resolve(process.cwd(), "milktea.config.json");
   return existsSync(cwdConfig) ? cwdConfig : undefined;
 }
 
@@ -93,12 +93,12 @@ const SELECTION_PROPS = {
 
 const TOOLS = [
   {
-    name: "mediaforge_domains",
+    name: "milktea_domains",
     description: "列出已加载的三个媒体域与编号统计。先看能力边界，再决定用哪个编号体系。",
     inputSchema: { type: "object", properties: {} },
   },
   {
-    name: "mediaforge_search",
+    name: "milktea_search",
     description: "自然语言检索候选编号组合（自动路由到图片 / 视频 / 音频域）。先把候选给用户确认。",
     inputSchema: {
       type: "object",
@@ -107,18 +107,18 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_compose",
+    name: "milktea_compose",
     description: `把编号组合编译成通过规则校验的模型请求体，只做编排不出图。${assetsNote}。`,
     inputSchema: { type: "object", properties: SELECTION_PROPS },
   },
   {
-    name: "mediaforge_run",
+    name: "milktea_run",
     description: `编排并执行，返回 MCP 图片内容与画廊条目。执行器由配置决定；没有可用执行器会明确报 NO_EXECUTOR。${assetsNote}。`,
     inputSchema: {
       type: "object",
       properties: {
         ...SELECTION_PROPS,
-        configPath: { type: "string", description: "配置文件路径，默认 ./mediaforge.config.json" },
+        configPath: { type: "string", description: "配置文件路径，默认 ./milktea.config.json" },
         saveToGallery: { type: "boolean", description: "是否把产物写入工作室画廊，默认 true" },
         returnInlineImage: {
           type: "boolean",
@@ -132,7 +132,7 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_gallery",
+    name: "milktea_gallery",
     description: "工作室画廊：列出 / 查看已入库资产（sha 去重、派生链、带来源动作与参数）。素材重试、找历史产物时用。",
     inputSchema: {
       type: "object",
@@ -148,7 +148,7 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_ops",
+    name: "milktea_ops",
     description: "对画廊资产做原子编辑（缩放 / 裁切 / 调色 / 文字 / 擦除）与撤销重做。编辑可重放，不是就地改文件。",
     inputSchema: {
       type: "object",
@@ -186,7 +186,7 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_timeline",
+    name: "milktea_timeline",
     description: "把时间轴编译成帧计划，并校验每个镜头的执行目标是否支持序列。出视频前必须先过这一步。",
     inputSchema: {
       type: "object",
@@ -236,7 +236,7 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_snapshot",
+    name: "milktea_snapshot",
     description: "会话快照：保存当前画布指针 + 画廊指针 + 编辑栈，或列出、还原某个快照。",
     inputSchema: {
       type: "object",
@@ -252,7 +252,7 @@ const TOOLS = [
     },
   },
   {
-    name: "mediaforge_capabilities",
+    name: "milktea_capabilities",
     description: "能力表：11 个执行目标的媒体、蒙版、序列、画布、凭据要求。发请求前先确认目标能不能接。",
     inputSchema: {
       type: "object",
@@ -304,7 +304,7 @@ function stripAssets(execution: ExecutionResult | undefined): unknown[] {
 
 // ---------------------------------------------------------------- 工作室
 
-const galleryUri = (id: string): string => `mediaforge://gallery/${id}`;
+const galleryUri = (id: string): string => `milktea://gallery/${id}`;
 
 /** 协议级错误：带上 JSON-RPC error code，避免和工具级失败混在一起 */
 class McpError extends Error {
@@ -317,7 +317,7 @@ class McpError extends Error {
 }
 
 function galleryIdOf(uri: string): string | undefined {
-  const prefix = "mediaforge://gallery/";
+  const prefix = "milktea://gallery/";
   return uri.startsWith(prefix) ? uri.slice(prefix.length) : undefined;
 }
 
@@ -519,7 +519,7 @@ async function listResources(): Promise<unknown> {
 
 async function readResource(uri: string): Promise<unknown> {
   const id = galleryIdOf(uri);
-  if (!id) throw new McpError(-32002, `不认识的资源 URI: ${uri}（目前只支持 mediaforge://gallery/<id>`);
+  if (!id) throw new McpError(-32002, `不认识的资源 URI: ${uri}（目前只支持 milktea://gallery/<id>`);
   const st = await studio();
   const entry = await st.store.find(id);
   if (!entry) throw new McpError(-32002, `资源不存在: ${id}`);
@@ -546,7 +546,7 @@ async function handle(msg: Record<string, unknown>): Promise<void> {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "MediaForge 工具链：mediaforge_domains 看能力边界 → mediaforge_search 找编号 → mediaforge_compose 出请求体 → mediaforge_run 执行。执行后用 mediaforge_gallery 查历史产物、mediaforge_ops 做原子编辑、mediaforge_snapshot 保存/还原会话、mediaforge_timeline 编排视频帧计划、mediaforge_capabilities 确认执行目标能力。图片用 referenceImage 传本地路径或 URL。",
+          "MilkTea 工具链：milktea_domains 看能力边界 → milktea_search 找编号 → milktea_compose 出请求体 → milktea_run 执行。执行后用 milktea_gallery 查历史产物、milktea_ops 做原子编辑、milktea_snapshot 保存/还原会话、milktea_timeline 编排视频帧计划、milktea_capabilities 确认执行目标能力。图片用 referenceImage 传本地路径或 URL。",
       });
       return;
     }
@@ -597,11 +597,11 @@ async function handle(msg: Record<string, unknown>): Promise<void> {
       const args = (params?.arguments ?? {}) as Record<string, unknown>;
       const domain = args.domain as Domain | undefined;
       try {
-        if (name === "mediaforge_domains") {
+        if (name === "milktea_domains") {
           send(id, { content: [text({ domains: gw.domains, stats: gw.stats(), studioDir: STUDIO_DIR, studioReady: Boolean(studioPromise) })] });
           return;
         }
-        if (name === "mediaforge_search") {
+        if (name === "milktea_search") {
           const query = String(args.query ?? "").trim();
           if (!query) throw new Error("query 不能为空，请给出要找的内容");
           const hits = gw.search(query, {
@@ -611,33 +611,33 @@ async function handle(msg: Record<string, unknown>): Promise<void> {
           send(id, { content: [text(hits)] });
           return;
         }
-        if (name === "mediaforge_compose") {
+        if (name === "milktea_compose") {
           const result = gw.compose(normalizeSelection(args), domain ? { domain } : {});
           send(id, { content: [text(result)], isError: !result.ok });
           return;
         }
-        if (name === "mediaforge_run") {
+        if (name === "milktea_run") {
           const out = await callRun(args);
           send(id, out);
           return;
         }
-        if (name === "mediaforge_gallery") {
+        if (name === "milktea_gallery") {
           send(id, { content: [text(await callGallery(args))] });
           return;
         }
-        if (name === "mediaforge_ops") {
+        if (name === "milktea_ops") {
           send(id, { content: [text(await callOps(args))] });
           return;
         }
-        if (name === "mediaforge_timeline") {
+        if (name === "milktea_timeline") {
           send(id, { content: [text(await callTimeline(args))] });
           return;
         }
-        if (name === "mediaforge_snapshot") {
+        if (name === "milktea_snapshot") {
           send(id, { content: [text(await callSnapshot(args))] });
           return;
         }
-        if (name === "mediaforge_capabilities") {
+        if (name === "milktea_capabilities") {
           send(id, { content: [text(callCapabilities(args))] });
           return;
         }
@@ -685,5 +685,5 @@ rl.on("line", enqueue);
 
 const stats = gw.stats();
 console.error(
-  `MediaForge mcp ready — image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} actions · studio ${existsSync(STUDIO_DIR) ? STUDIO_DIR : `${STUDIO_DIR}(待建)`}`,
+  `MilkTea mcp ready — image ${stats.image.actions} / video ${stats.video.actions} / audio ${stats.audio.actions} actions · studio ${existsSync(STUDIO_DIR) ? STUDIO_DIR : `${STUDIO_DIR}(待建)`}`,
 );

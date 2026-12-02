@@ -1,6 +1,6 @@
 /** 音频域 builder */
-import type { BuildContext, ModelPayload } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext, ModelPayload } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 type Params = Record<string, unknown>;
 

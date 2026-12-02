@@ -2,7 +2,7 @@
  * 桥接层单测：验证"正常出图"、"缺预处理执行器"、"非法编号"三条路径。
  *   node packages/adapter-cordis-dsh/test/bridge-test.ts
  */
-import { createGateway } from "@mediaforge/gateway";
+import { createGateway } from "@milktea/gateway";
 import { createBridge } from "../src/bridge.ts";
 
 const gateway = createGateway();

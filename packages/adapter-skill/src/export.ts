@@ -4,7 +4,7 @@
  * 这一层必须保持"薄"：只调用网关，不携带任何业务规则。
  * 业务规则一旦写进适配器，就会在各个分发形态之间产生版本漂移。
  */
-import { createGateway } from "@mediaforge/gateway";
+import { createGateway } from "@milktea/gateway";
 
 const outDir = process.argv[2] ?? "dist";
 const gw = createGateway();

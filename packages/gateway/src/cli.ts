@@ -12,8 +12,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Domain, Selection } from "@mediaforge/kernel";
-import { Studio } from "@mediaforge/studio";
+import type { Domain, Selection } from "@milktea/kernel";
+import { Studio } from "@milktea/studio";
 import { createGateway } from "./index.ts";
 import {
   applyAssetFlags,
@@ -258,7 +258,7 @@ async function main(argv: string[]): Promise<void> {
         process.exitCode = 1;
         return;
       }
-      const video = await import("@mediaforge/executor-video");
+      const video = await import("@milktea/executor-video");
       const board = video.resolveMotion(video.applyMode(await video.loadStoryboard(path, undefined), video.normalizeMode(modeFlag.value)));
       const issues = video.lintStoryboard(board);
       const stats = video.storyboardStats(board);

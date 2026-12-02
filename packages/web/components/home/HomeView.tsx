@@ -262,7 +262,7 @@ export function HomeView() {
     <section className="home">
       <div className="hero">
         <div className="hero-main">
-          <div className="kicker">MEDIAFORGE · 发现 / 创作 / 交流</div>
+          <div className="kicker">MILKTEA · 发现 / 创作 / 交流</div>
           <h1>看见灵感，做出自己的图片。</h1>
           <p className="hero-sub">从模板与案例里找到方向，填上你要的主体，一键生成同款。</p>
         </div>

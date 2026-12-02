@@ -269,7 +269,7 @@ const qrPlugin: DesignPlugin = {
       group: "insert",
       order: 51,
       onSelect: async ({ editor, prompt, notify }) => {
-        const text = await prompt("条形码内容", "MEDIAFORGE-001");
+        const text = await prompt("条形码内容", "MILKTEA-001");
         if (!text) return;
         await addBarcode(editor, text);
         notify("条形码已插入");

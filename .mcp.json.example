@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "mediaforge": {
+    "milktea": {
       "command": "node",
-      "args": ["<解压目录绝对路径>/dist/mediaforge-mcp/bin/mediaforge-mcp.mjs"],
+      "args": ["<解压目录绝对路径>/dist/milktea-mcp/bin/milktea-mcp.mjs"],
       "env": {
-        "MEDIAFORGE_STUDIO_DIR": "<解压目录绝对路径>/dist/mediaforge-mcp/studio"
+        "MILKTEA_STUDIO_DIR": "<解压目录绝对路径>/dist/milktea-mcp/studio"
       }
     }
   }

@@ -1,19 +1,19 @@
 {
-  "name": "@mediaforge/adapter-mcp",
+  "name": "@milktea/adapter-mcp",
   "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "形态 D：MCP stdio server（三域编排 + v0.4 画廊 / 时间轴 / 原子编辑 / 快照 / 能力表）",
   "bin": {
-    "mediaforge-mcp": "./bin/mediaforge-mcp.mjs"
+    "milktea-mcp": "./bin/milktea-mcp.mjs"
   },
-  "main": "./bin/mediaforge-mcp.mjs",
+  "main": "./bin/milktea-mcp.mjs",
   "scripts": {
-    "start": "node ./bin/mediaforge-mcp.mjs"
+    "start": "node ./bin/milktea-mcp.mjs"
   },
   "dependencies": {
-    "@mediaforge/gateway": "workspace:*",
-    "@mediaforge/kernel": "workspace:*",
-    "@mediaforge/studio": "workspace:*"
+    "@milktea/gateway": "workspace:*",
+    "@milktea/kernel": "workspace:*",
+    "@milktea/studio": "workspace:*"
   }
 }

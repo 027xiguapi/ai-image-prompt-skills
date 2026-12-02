@@ -189,7 +189,7 @@ test("镜头：push 改变画面且只作用于内容，页头页脚不动", () 
   assert.ok(!still.includes(`<g transform="translate`), "static 不该包镜头组");
   assert.ok(/<g transform="translate\([\d.]+ [\d.]+\) scale\(1\.0/.test(pushed), "push 应有缩放组");
   // 页脚在镜头组之后单独画，两层都在
-  assert.ok(pushed.includes("MediaForge · 白板讲解"));
+  assert.ok(pushed.includes("MilkTea · 白板讲解"));
   assert.ok(!pushed.includes("NaN"));
 });
 

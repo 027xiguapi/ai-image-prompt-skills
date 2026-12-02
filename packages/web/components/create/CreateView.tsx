@@ -1004,7 +1004,7 @@ export function CreateView() {
                   <div className="errbox">
                     <b>没生成成功</b>
                     <p>{result.error?.message || result.errors?.map((e) => e.message).join("；") || "执行器未返回结果"}</p>
-                    <p className="hint">检查 mediaforge.config.json 里的执行器配置（未接模型时会落到 mock）。</p>
+                    <p className="hint">检查 milktea.config.json 里的执行器配置（未接模型时会落到 mock）。</p>
                   </div>
                 ) : (
                   <div className="genplaceholder">

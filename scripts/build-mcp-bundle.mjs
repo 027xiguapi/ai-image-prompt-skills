@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 构建自包含的 MCP stdio server：dist/mediaforge-mcp/bin/mediaforge-mcp.mjs
+ * 构建自包含的 MCP stdio server：dist/milktea-mcp/bin/milktea-mcp.mjs
  *
  * 与源码入口（packages/adapter-mcp/bin/）的区别：
  *   - 源码入口依赖整个仓库 + node_modules + Node ≥22.18 的类型剥离
@@ -9,9 +9,9 @@
  *
  * 两个关键处理：
  *   1. catalog 内联：gateway 默认从磁盘读域目录 JSON，bundle 后路径会失效。
- *      用虚拟模块把 @mediaforge/gateway 换成注入 catalog 的 shim。
+ *      用虚拟模块把 @milktea/gateway 换成注入 catalog 的 shim。
  *   2. 安装根注入：server 原本按 import.meta.url 上溯三层推算仓库根，bundle 后
- *      位置不同。启动器写入 MEDIAFORGE_REPO_ROOT，server 优先读它。
+ *      位置不同。启动器写入 MILKTEA_REPO_ROOT，server 优先读它。
  *
  * 软依赖：sharp / tesseract.js 不进 bundle，只有用到 LocalImageExecutor 的
  * 本地动作（压缩 / OCR / 放大等）才需要，缺失时不影响其余工具。
@@ -38,7 +38,7 @@ import { audioModule, audioCatalogDir } from "../packages/domain-audio/src/index
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..");
-const outDir = join(repoRoot, "dist", "mediaforge-mcp");
+const outDir = join(repoRoot, "dist", "milktea-mcp");
 
 function gitFingerprint() {
   try {
@@ -73,7 +73,7 @@ const gatewayShim = `
 import { createGatewayCore } from ${JSON.stringify(asImport(join(repoRoot, "packages/gateway/src/core.ts")))};
 import { hydrateCatalog } from ${JSON.stringify(asImport(join(repoRoot, "packages/kernel/src/catalog.ts")))};
 import { LocalImageExecutor } from ${JSON.stringify(asImport(join(repoRoot, "packages/executor-local/src/index.ts")))};
-import { CATALOGS } from "#mediaforge-catalogs";
+import { CATALOGS } from "#milktea-catalogs";
 
 const loaded = {};
 for (const plain of CATALOGS) loaded[plain.domain] = hydrateCatalog(plain);
@@ -97,18 +97,18 @@ import { fileURLToPath } from "node:url";
 
 const selfPath = fileURLToPath(import.meta.url);
 const installRoot = join(dirname(selfPath), "..");
-process.env.MEDIAFORGE_REPO_ROOT ??= installRoot;
-process.env.MEDIAFORGE_STUDIO_DIR ??= join(installRoot, "studio");
+process.env.MILKTEA_REPO_ROOT ??= installRoot;
+process.env.MILKTEA_STUDIO_DIR ??= join(installRoot, "studio");
 
 const argv = process.argv.slice(2);
 if (argv.includes("--help") || argv.includes("-h")) {
   process.stdout.write([
-    "MediaForge MCP server (stdio, self-contained)",
+    "MilkTea MCP server (stdio, self-contained)",
     "",
     "在 MCP 客户端里这样配置：",
     "  command: node",
     "  args:    [" + JSON.stringify(selfPath) + "]",
-    "  env:     MEDIAFORGE_STUDIO_DIR=" + join(installRoot, "studio"),
+    "  env:     MILKTEA_STUDIO_DIR=" + join(installRoot, "studio"),
     "",
     "stdout 只输出 JSON-RPC 帧，日志走 stderr。",
     "",
@@ -135,7 +135,7 @@ function load() {
   try {
     real = nodeRequire("sharp");
   } catch {
-    throw new Error("[mediaforge] 本地图像动作（压缩/尺寸/放大/抠图/OCR 等）需要 sharp。请在安装目录执行 npm install sharp 后重试；其余工具不受影响。");
+    throw new Error("[milktea] 本地图像动作（压缩/尺寸/放大/抠图/OCR 等）需要 sharp。请在安装目录执行 npm install sharp 后重试；其余工具不受影响。");
   }
   return real;
 }
@@ -144,14 +144,14 @@ export default function sharp(...args) { return load()(...args); }
 
 function bundlePlugin() {
   return {
-    name: "mediaforge-mcp-bundle",
+    name: "milktea-mcp-bundle",
     setup(b) {
-      b.onResolve({ filter: /^#mediaforge-catalogs$/ }, () => ({ path: "catalogs", namespace: "mf" }));
+      b.onResolve({ filter: /^#milktea-catalogs$/ }, () => ({ path: "catalogs", namespace: "mf" }));
       b.onLoad({ filter: /^catalogs$/, namespace: "mf" }, () => ({
         contents: `export const CATALOGS = ${JSON.stringify(plains)};`,
         loader: "js",
       }));
-      b.onResolve({ filter: /^@mediaforge\/gateway$/ }, () => ({ path: "gateway-shim", namespace: "mf" }));
+      b.onResolve({ filter: /^@milktea\/gateway$/ }, () => ({ path: "gateway-shim", namespace: "mf" }));
       b.onLoad({ filter: /^gateway-shim$/, namespace: "mf" }, () => ({ contents: gatewayShim, loader: "js", resolveDir: repoRoot }));
       b.onResolve({ filter: /^sharp$/ }, () => ({ path: "sharp-shim", namespace: "mf" }));
       b.onLoad({ filter: /^sharp-shim$/, namespace: "mf" }, () => ({ contents: sharpShim, loader: "js" }));
@@ -171,7 +171,7 @@ let result;
 try {
   result = await build({
     entryPoints: [tempEntry],
-    outfile: join(outDir, "bin", "mediaforge-mcp.mjs"),
+    outfile: join(outDir, "bin", "milktea-mcp.mjs"),
     bundle: true,
     platform: "node",
     format: "esm",
@@ -180,9 +180,9 @@ try {
     charset: "utf8",
     external: ["tesseract.js"],
     plugins: [bundlePlugin()],
-    define: { __MF_VERSION__: JSON.stringify(version) },
+    define: { __MT_VERSION__: JSON.stringify(version) },
     banner: {
-      js: `#!/usr/bin/env node\n// MediaForge MCP self-contained bundle ${version}+${sha} — 由 scripts/build-mcp-bundle.mjs 生成，勿手改。`,
+      js: `#!/usr/bin/env node\n// MilkTea MCP self-contained bundle ${version}+${sha} — 由 scripts/build-mcp-bundle.mjs 生成，勿手改。`,
     },
     metafile: true,
     logLevel: "warning",
@@ -191,21 +191,21 @@ try {
   rmSync(tempEntry, { force: true });
 }
 
-const file = join(outDir, "bin", "mediaforge-mcp.mjs");
+const file = join(outDir, "bin", "milktea-mcp.mjs");
 const bytes = statSync(file).size;
 const contentHash = createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 12);
 
-const readme = `# MediaForge MCP（自包含）
+const readme = `# MilkTea MCP（自包含）
 
 单文件 stdio server，不需要 node_modules，不需要仓库源码。
 
 \`\`\`json
 {
   "mcpServers": {
-    "mediaforge": {
+    "milktea": {
       "command": "node",
-      "args": ["<本目录>/bin/mediaforge-mcp.mjs"],
-      "env": { "MEDIAFORGE_STUDIO_DIR": "<本目录>/studio" }
+      "args": ["<本目录>/bin/milktea-mcp.mjs"],
+      "env": { "MILKTEA_STUDIO_DIR": "<本目录>/studio" }
     }
   }
 }
@@ -218,7 +218,7 @@ const readme = `# MediaForge MCP（自包含）
 - \`run\` 的本地动作（压缩 / 放大 / 抠图等）需要在本目录 \`npm install sharp\`；
   OCR 另外需要 \`npm install tesseract.js\`。两者都是懒加载，不装也能启动，
   只是用到对应工具时才报错；其余编排与模型执行目标完全不受影响
-- 画廊与快照写在 MEDIAFORGE_STUDIO_DIR，默认本包下的 studio/
+- 画廊与快照写在 MILKTEA_STUDIO_DIR，默认本包下的 studio/
 `;
 writeFileSync(join(outDir, "README.md"), readme);
 
@@ -226,7 +226,7 @@ const meta = {
   version,
   git: sha,
   builtAt: new Date().toISOString(),
-  bundle: "bin/mediaforge-mcp.mjs",
+  bundle: "bin/milktea-mcp.mjs",
   bytes,
   sha256_12: contentHash,
   inputs: Object.keys(result.metafile.inputs).length,

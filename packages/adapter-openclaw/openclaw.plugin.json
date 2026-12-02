@@ -1,12 +1,12 @@
 {
-  "name": "mediaforge",
+  "name": "milktea",
   "version": "0.2.0",
   "description": "结构化媒体编排：图片 / 视频 / 音频编号组合 → 校验 → 模型请求体",
   "entry": "./src/index.ts",
   "tools": [
-    "mediaforge_compose",
-    "mediaforge_search",
-    "mediaforge_domains"
+    "milktea_compose",
+    "milktea_search",
+    "milktea_domains"
   ],
   "supports": {
     "customPrompt": true,

@@ -21,7 +21,7 @@ function card(payload: ModelPayload, w: number, h: number, body: string): string
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <rect width="100%" height="100%" fill="#f7f6f2"/>
   <rect x="${w * 0.04}" y="${h * 0.04}" width="${w * 0.92}" height="${h * 0.92}" fill="none" stroke="#dcd8cf" stroke-width="2"/>
-  <text x="${w * 0.06}" y="${h * 0.12}" font-size="${Math.round(w * 0.032)}" fill="#1c1c1e" font-weight="600">MediaForge · mock · ${payload.domain}</text>
+  <text x="${w * 0.06}" y="${h * 0.12}" font-size="${Math.round(w * 0.032)}" fill="#1c1c1e" font-weight="600">MilkTea · mock · ${payload.domain}</text>
   <text x="${w * 0.06}" y="${h * 0.17}" font-size="${Math.round(w * 0.02)}" fill="#8e8e93">${payload.meta.actionId} → ${payload.target} · ${(payload.meta.styleIds || []).join(",") || "no style"}</text>
   ${body}
 </svg>`;

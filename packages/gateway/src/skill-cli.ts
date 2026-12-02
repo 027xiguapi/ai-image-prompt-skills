@@ -9,11 +9,11 @@
  *
  * 代码来源仍是 core.ts + argv.ts，与仓库 CLI 同一份实现，不另写一套。
  */
-declare const __MF_VERSION__: string;
-declare const __MF_SHA__: string;
+declare const __MT_VERSION__: string;
+declare const __MT_SHA__: string;
 
-import type { Catalog, Domain } from "@mediaforge/kernel";
-import { hydrateCatalog } from "@mediaforge/kernel";
+import type { Catalog, Domain } from "@milktea/kernel";
+import { hydrateCatalog } from "@milktea/kernel";
 import { createGatewayCore } from "./core.ts";
 import {
   applyAssetFlags,
@@ -27,16 +27,16 @@ import {
 
 // esbuild 在构建时把这个模块替换成内联的 catalog 快照（见 scripts/build-skill-bundle.mjs）
 // @ts-expect-error —— 该模块只存在于 bundle 里
-import { CATALOGS } from "#mediaforge-catalogs";
+import { CATALOGS } from "#milktea-catalogs";
 
 const loaded: Partial<Record<Domain, Catalog>> = {};
 for (const plain of CATALOGS) loaded[plain.domain as Domain] = hydrateCatalog(plain);
 
 const gw = createGatewayCore({ catalogs: loaded, extraExecutors: [] });
 
-const VERSION = `${__MF_VERSION__}+${__MF_SHA__}`;
+const VERSION = `${__MT_VERSION__}+${__MT_SHA__}`;
 
-const USAGE = `MediaForge SKILL bundle ${VERSION}
+const USAGE = `MilkTea SKILL bundle ${VERSION}
 
 只读编排入口，不联网、不写盘、不发请求。
 
@@ -47,7 +47,7 @@ const USAGE = `MediaForge SKILL bundle ${VERSION}
   build "B-01 | 描述" [--domain image|video|audio] [--target dsh-images] [--ref url] [--first f] [--last l]
   search "把照片做成动漫短视频" [--domain video] [--limit 3]
 
-执行（run）不在这里：接 MCP 用 mediaforge_run，或回仓库跑 cli.ts run。`;
+执行（run）不在这里：接 MCP 用 milktea_run，或回仓库跑 cli.ts run。`;
 
 function main(argv: string[]): void {
   const [command, ...rest] = argv;
@@ -146,7 +146,7 @@ function main(argv: string[]): void {
       print({
         ok: false,
         code: "READ_ONLY_BUNDLE",
-        message: `SKILL 包内 bundle 只做编排，不执行 "${command}"。发请求 / 写盘请接 MCP（mediaforge_run），或在仓库里跑 packages/gateway/src/cli.ts。`,
+        message: `SKILL 包内 bundle 只做编排，不执行 "${command}"。发请求 / 写盘请接 MCP（milktea_run），或在仓库里跑 packages/gateway/src/cli.ts。`,
       });
       process.exitCode = 1;
       return;

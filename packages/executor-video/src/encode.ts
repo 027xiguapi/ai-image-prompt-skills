@@ -1,7 +1,7 @@
 /**
  * 编码：帧序列 + 音轨 → mp4。
  *
- * 只用 ffmpeg 可执行文件，不打包二进制：先看 MEDIAFORGE_FFMPEG，
+ * 只用 ffmpeg 可执行文件，不打包二进制：先看 MILKTEA_FFMPEG，
  * 再看 PATH 里的 ffmpeg，最后找 node_modules/ffmpeg-static。
  */
 import { spawn } from "node:child_process";
@@ -32,7 +32,7 @@ let cachedFfmpeg: string | undefined;
 
 export function resolveFfmpeg(): string {
   if (cachedFfmpeg) return cachedFfmpeg;
-  const envPath = process.env.MEDIAFORGE_FFMPEG;
+  const envPath = process.env.MILKTEA_FFMPEG;
   if (envPath && existsSync(envPath)) {
     cachedFfmpeg = envPath;
     return envPath;

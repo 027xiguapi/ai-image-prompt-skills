@@ -4,7 +4,7 @@
  * 只做「文本 → Selection」的解析，不含任何业务规则；
  * 校验与渲染一律交给 kernel，避免两个入口各自解释一遍编号。
  */
-import type { Domain, Selection } from "@mediaforge/kernel";
+import type { Domain, Selection } from "@milktea/kernel";
 
 export const ID_RE = /(?:^|[^A-Za-z0-9])((?:VSP|VK|VB|VA|VS|VP|ASP|AK|AB|AU|AV|AP|SP|K|B|A|S|P|C)-\d{1,3})/g;
 export const DOMAIN_RE = /^image|video|audio$/;

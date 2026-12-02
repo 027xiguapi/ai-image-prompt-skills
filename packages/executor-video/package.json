@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/executor-video",
+  "name": "@milktea/executor-video",
   "version": "0.1.0",
   "type": "module",
   "description": "本地白板讲解执行器：分镜 → 逐笔绘帧 → 逐句配音 → ffmpeg 出片，不联网也能跑",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mediaforge/kernel": "workspace:*",
+    "@milktea/kernel": "workspace:*",
     "sharp": "^0.35.6"
   }
 }

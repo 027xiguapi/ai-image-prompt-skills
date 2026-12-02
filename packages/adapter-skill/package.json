@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/adapter-skill",
+  "name": "@milktea/adapter-skill",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,6 @@
     "export": "node ./src/export.ts"
   },
   "dependencies": {
-    "@mediaforge/gateway": "workspace:*"
+    "@milktea/gateway": "workspace:*"
   }
 }

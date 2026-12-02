@@ -1,7 +1,7 @@
 /** 图片域模块定义 */
 import { resolve as resolvePath, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DomainModule, DomainPrefixes } from "@mediaforge/kernel";
+import type { DomainModule, DomainPrefixes } from "@milktea/kernel";
 import { buildImagePayload } from "./builders/index.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));

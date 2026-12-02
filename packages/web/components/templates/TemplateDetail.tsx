@@ -145,7 +145,7 @@ export function TemplateDetail() {
               </button>
             </div>
             <p className="hint" style={{ marginTop: 10 }}>
-              带编号组合可直接贴给 WorkBuddy / Codex 的 mediaforge skill 走校验入口。
+              带编号组合可直接贴给 WorkBuddy / Codex 的 milktea skill 走校验入口。
             </p>
           </div>
 

@@ -22,7 +22,7 @@ export type PromptDialogData = {
   onRemix?: () => void;
 };
 
-const COMPOSE = 'node "$HOME/.workbuddy-ai/skills/mediaforge-image/bin/compose.mjs" build';
+const COMPOSE = 'node "$HOME/.workbuddy-ai/skills/milktea-image/bin/compose.mjs" build';
 
 /** 把正文压成一行并截断，避免命令块被换行撑爆 */
 function oneLine(text: string, limit = 400): string {

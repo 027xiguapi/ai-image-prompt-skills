@@ -11,9 +11,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { MediaExecutor } from "@mediaforge/kernel";
-import { LocalImageExecutor } from "@mediaforge/executor-local";
-import { LocalVideoExecutor } from "@mediaforge/executor-video";
+import type { MediaExecutor } from "@milktea/kernel";
+import { LocalImageExecutor } from "@milktea/executor-local";
+import { LocalVideoExecutor } from "@milktea/executor-video";
 import { createGatewayCore } from "./core.ts";
 import type { Gateway, GatewayOptions } from "./core.ts";
 
@@ -47,6 +47,6 @@ export function createGateway(options: GatewayOptions & { extraExecutors?: Media
 
 export type { Gateway, GatewayOptions, DomainEntry } from "./core.ts";
 export { DOMAINS } from "./core.ts";
-export type { Domain } from "@mediaforge/kernel";
+export type { Domain } from "@milktea/kernel";
 export type { ComposeResult, ModelPayload, SearchHit, Selection } from "./core.ts";
 export { releaseVersion as version, skillBundleDir as bundleDir };

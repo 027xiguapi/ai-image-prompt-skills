@@ -53,7 +53,7 @@ function run(command: string, args: string[], timeoutMs = 60000): Promise<RunRes
   });
 }
 
-const PYTHON_CANDIDATES = () => [process.env.MEDIAFORGE_PYTHON, "python", "python3", "py"].filter(Boolean) as string[];
+const PYTHON_CANDIDATES = () => [process.env.MILKTEA_PYTHON, "python", "python3", "py"].filter(Boolean) as string[];
 
 let edgeProbe: Promise<string | undefined> | undefined;
 
@@ -90,10 +90,10 @@ async function synthEdge(python: string, req: TtsRequest): Promise<TtsResult> {
 }
 
 async function synthHttp(req: TtsRequest): Promise<TtsResult> {
-  const url = process.env.MEDIAFORGE_TTS_URL;
-  if (!url) return { ok: false, backend: "http", error: "没有配置 MEDIAFORGE_TTS_URL" };
-  const key = process.env.MEDIAFORGE_TTS_KEY;
-  const model = process.env.MEDIAFORGE_TTS_MODEL ?? "tts-1";
+  const url = process.env.MILKTEA_TTS_URL;
+  if (!url) return { ok: false, backend: "http", error: "没有配置 MILKTEA_TTS_URL" };
+  const key = process.env.MILKTEA_TTS_KEY;
+  const model = process.env.MILKTEA_TTS_MODEL ?? "tts-1";
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -104,7 +104,7 @@ async function synthHttp(req: TtsRequest): Promise<TtsResult> {
       body: JSON.stringify({
         model,
         input: req.text,
-        voice: process.env.MEDIAFORGE_TTS_VOICE ?? req.voice,
+        voice: process.env.MILKTEA_TTS_VOICE ?? req.voice,
         response_format: "mp3",
       }),
     });
@@ -138,7 +138,7 @@ export async function synthesize(req: TtsRequest): Promise<TtsResult> {
   }
   const http = await synthHttp(req);
   if (http.ok) return http;
-  return { ok: false, backend: "none", error: "没有可用的 TTS 后端（edge-tts / MEDIAFORGE_TTS_URL 都没有）" };
+  return { ok: false, backend: "none", error: "没有可用的 TTS 后端（edge-tts / MILKTEA_TTS_URL 都没有）" };
 }
 
 export async function readText(path: string): Promise<string> {

@@ -1,6 +1,6 @@
 /** 视频域 builder：语义片段 → 各家视频模型请求体 */
-import type { BuildContext, ModelPayload } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext, ModelPayload } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 type Params = Record<string, unknown>;
 

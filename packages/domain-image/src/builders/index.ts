@@ -1,5 +1,5 @@
 /** 图片域 builder 分派 */
-import type { BuildContext, ModelPayload } from "@mediaforge/kernel";
+import type { BuildContext, ModelPayload } from "@milktea/kernel";
 import { buildSd } from "./sd.ts";
 import { buildFlux } from "./flux.ts";
 import { buildMidjourney } from "./midjourney.ts";

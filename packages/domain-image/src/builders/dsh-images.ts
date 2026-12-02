@@ -1,6 +1,6 @@
 /** dsh-images 插件 generate_image 入参映射 */
-import type { BuildContext } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 export function buildDshImages(ctx: BuildContext) {
   const src = ctx.params;

@@ -285,7 +285,7 @@ function galleryHtml(data) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MediaForge 图库 · ${data.items.length} 条</title>
+<title>MilkTea 图库 · ${data.items.length} 条</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -326,7 +326,7 @@ function galleryHtml(data) {
 </style>
 </head>
 <body>
-<h1>MediaForge 图库</h1>
+<h1>MilkTea 图库</h1>
 <div class="sub">版式 · 模板 · 案例 三库合一，共 <span id="total"></span> 条。点卡片看详情，复制编号交给 Agent。</div>
 <div class="bar">
   <input id="q" placeholder="搜编号 / 标题 / 关键词 / 分类">
@@ -427,14 +427,14 @@ function skillMd(entries) {
   const sampleTemplates = templates.filter((e) => e.fromSample);
 
   return `---
-name: mediaforge-library
-display_name: MediaForge 图库
-display_name_en: MediaForge Visual Library
+name: milktea-library
+display_name: MilkTea 图库
+display_name_en: MilkTea Visual Library
 description: 用户要找图库素材、参考图、海报案例、版式灵感或提示词模板时使用。内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板），按编号取详情、经只读入口校验后编译成模型请求体；不自己写提示词。
 description_zh: 用户要找图库素材、参考图、海报案例、版式灵感或提示词模板时使用。内置 ${entries.length} 条视觉资产（${layouts.length} 版式 + ${templates.length} 提示词模板），按编号取详情、经只读入口校验后编译成模型请求体；不自己写提示词。
 description_en: Use when the user wants visual references, poster cases, layout ideas or reusable prompt templates. ${entries.length} indexed assets (${layouts.length} layouts, ${templates.length} prompt templates). Pick an ID, validate and compile it with the bundled read-only entry instead of free-writing prompts.
 version: ${version}
-author: mediaforge
+author: milktea
 examples_zh:
   - "找几个秋天奶茶海报的模板，列出来让我挑"
   - "有没有适合小红书的社媒卡版式"
@@ -446,7 +446,7 @@ examples_en:
   - "SC-001 image-top text-bottom social card, theme: first milk tea of autumn"
 ---
 
-# MediaForge 图库（版式 / 模板）
+# MilkTea 图库（版式 / 模板）
 
 **共 ${entries.length} 条**，每条一个稳定编号。你的职责是「选号 → 调入口 → 交付 payload」，
 不是自由发挥写提示词。
@@ -523,9 +523,9 @@ node "<本 skill 目录>/bin/compose.mjs" build "A-002 SP-02 | 以这张老照�
 \`\`\`
 
 3. \`ok:true\` 才把 \`payload\` 交给用户；\`ok:false\` 把 \`errors\` 原样给出，别改编号硬凑。
-4. 需要真出图时，把 payload 交给宿主的生图工具，或接 MCP 的 \`mediaforge_run\`；本包只做编排，不发请求。
+4. 需要真出图时，把 payload 交给宿主的生图工具，或接 MCP 的 \`milktea_run\`；本包只做编排，不发请求。
 
-**注意**：\`bin/compose.mjs\` 只认 MediaForge 的动作/风格/规格/参数/约束编号，**不认图库编号**。
+**注意**：\`bin/compose.mjs\` 只认 MilkTea 的动作/风格/规格/参数/约束编号，**不认图库编号**。
 图库编号先换成 \`actionId + specId\` 再进入口，这是两层编号，别混。
 
 ## 图库浏览

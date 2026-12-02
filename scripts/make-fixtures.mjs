@@ -14,12 +14,12 @@ const circle = `<svg width="600" height="600" xmlns="http://www.w3.org/2000/svg"
   <rect width="600" height="600" fill="#ffffff"/>
   <circle cx="300" cy="290" r="170" fill="#e8a13a"/>
   <circle cx="240" cy="240" r="42" fill="#ffffff" opacity="0.85"/>
-  <text x="300" y="470" font-family="Arial" font-size="40" fill="#333333" text-anchor="middle">MediaForge</text>
+  <text x="300" y="470" font-family="Arial" font-size="40" fill="#333333" text-anchor="middle">MilkTea</text>
 </svg>`;
 
 const text = `<svg width="800" height="240" xmlns="http://www.w3.org/2000/svg">
   <rect width="800" height="240" fill="#ffffff"/>
-  <text x="40" y="80" font-family="Arial" font-size="44" fill="#111111">MEDIAFORGE OCR TEST</text>
+  <text x="40" y="80" font-family="Arial" font-size="44" fill="#111111">MILKTEA OCR TEST</text>
   <text x="40" y="160" font-family="Arial" font-size="36" fill="#222222">Order No: 2026-1130</text>
 </svg>`;
 

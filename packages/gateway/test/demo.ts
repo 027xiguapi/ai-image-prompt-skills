@@ -5,8 +5,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Domain, Selection } from "@mediaforge/kernel";
-import { MockExecutor } from "@mediaforge/kernel";
+import type { Domain, Selection } from "@milktea/kernel";
+import { MockExecutor } from "@milktea/kernel";
 import { createGateway } from "../src/index.ts";
 
 const gw = createGateway();

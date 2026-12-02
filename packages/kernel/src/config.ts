@@ -1,6 +1,6 @@
 /**
  * 配置：把"用哪个执行器"变成数据。
- * 查找顺序：显式路径 → MEDIAFORGE_CONFIG → ./mediaforge.config.json → 仅 mock。
+ * 查找顺序：显式路径 → MILKTEA_CONFIG → ./milktea.config.json → 仅 mock。
  */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,7 +12,7 @@ export type ExecutorConfig =
   | { type: "mock"; id?: string }
   | ({ type: "http" } & HttpExecutorConfig);
 
-export interface MediaForgeConfig {
+export interface MilkTeaConfig {
   executors?: ExecutorConfig[];
   defaults?: {
     rawImageTarget?: string;
@@ -21,14 +21,14 @@ export interface MediaForgeConfig {
 }
 
 export interface LoadedConfig {
-  config: MediaForgeConfig;
+  config: MilkTeaConfig;
   source: string;
   warnings: string[];
 }
 
 export function loadConfig(explicitPath?: string): LoadedConfig {
   const warnings: string[] = [];
-  const candidate = explicitPath ?? process.env.MEDIAFORGE_CONFIG ?? resolve(process.cwd(), "mediaforge.config.json");
+  const candidate = explicitPath ?? process.env.MILKTEA_CONFIG ?? resolve(process.cwd(), "milktea.config.json");
 
   if (!existsSync(/* turbopackIgnore: true */ candidate)) {
     if (explicitPath) warnings.push(`配置文件不存在: ${explicitPath}，回退到 mock`);
@@ -36,7 +36,7 @@ export function loadConfig(explicitPath?: string): LoadedConfig {
   }
 
   try {
-    const raw = JSON.parse(readFileSync(/* turbopackIgnore: true */ candidate, "utf8")) as MediaForgeConfig;
+    const raw = JSON.parse(readFileSync(/* turbopackIgnore: true */ candidate, "utf8")) as MilkTeaConfig;
     if (!raw.executors || raw.executors.length === 0) {
       warnings.push("配置里没有 executors，回退到 mock");
       return { config: { executors: [{ type: "mock" }] }, source: candidate, warnings };
@@ -60,7 +60,7 @@ function resolveSecret(value?: string): string | undefined {
   return value;
 }
 
-export function buildExecutors(config: MediaForgeConfig): { executors: MediaExecutor[]; errors: string[] } {
+export function buildExecutors(config: MilkTeaConfig): { executors: MediaExecutor[]; errors: string[] } {
   const executors: MediaExecutor[] = [];
   const errors: string[] = [];
 

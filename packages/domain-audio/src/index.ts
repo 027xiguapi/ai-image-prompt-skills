@@ -1,7 +1,7 @@
 /** 音频域模块定义：音色放 voices 目录，前缀 AV- */
 import { resolve as resolvePath, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DomainModule, DomainPrefixes } from "@mediaforge/kernel";
+import type { DomainModule, DomainPrefixes } from "@milktea/kernel";
 import { buildAudioPayload } from "./builders/index.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));

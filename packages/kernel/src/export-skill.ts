@@ -165,7 +165,7 @@ node packages/gateway/src/cli.ts run "VB-04" --script ./storyboard.md --transiti
 1. **先体检再渲染**。\`lint\` 报 \`LONG_NARRATION\` / \`TOO_MANY_BULLETS\` / \`MONOTONE_PAGES\` 先改稿，渲完再返工最贵。
 2. **先写分镜再渲染**。没有分镜稿不要开工；一页 2～3 句，全片 ≤ 12 页。
 3. **先出静音粗片**（\`VP-08\`）看构图，再配音出正式版。
-4. 配音后端按 \`edge-tts\` → \`MEDIAFORGE_TTS_URL\` → 静音 依次降级，**降级了要告诉用户**，不要声称配好了音。
+4. 配音后端按 \`edge-tts\` → \`MILKTEA_TTS_URL\` → 静音 依次降级，**降级了要告诉用户**，不要声称配好了音。
 5. 分镜里的口播就是字幕，改文案要改分镜，不要事后改 srt。
 `;
 }
@@ -183,14 +183,14 @@ function skillMd(catalog: Catalog, module: DomainModule, options: { version: str
     : "宿主不能跑命令时，按下面的动作表与预设包手动组 3 条候选，并注明「没经过校验」。";
 
   return `---
-name: mediaforge-${catalog.domain}
+name: milktea-${catalog.domain}
 description: ${label}结构化编排。用户要做${DOMAIN_TASK[catalog.domain]}时使用；按编号组合输出通过校验的模型请求体，而不是自由发挥写提示词。
 version: ${options.version}
 examples_zh:
 ${DOMAIN_EXAMPLES[catalog.domain].map((e) => `  - "${e}"`).join("\n")}
 ---
 
-# MediaForge ${label}编排 Skill
+# MilkTea ${label}编排 Skill
 
 ## 核心原则
 
@@ -317,14 +317,14 @@ node "<本 skill 目录>/bin/compose.mjs" search "把照片做成动漫短视频
 
 1. 出 payload 必须来自这个入口的输出，原样转述，不要加工字段。
 2. 入口返回 \`ok:false\` 时，把 \`errors\` 原样给用户，别改编号重试后当作成功。
-3. 入口只做编排：真要出图 / 出片 / 出声，交给宿主的媒体工具，或接 MCP 的 \`mediaforge_run\`。
+3. 入口只做编排：真要出图 / 出片 / 出声，交给宿主的媒体工具，或接 MCP 的 \`milktea_run\`。
 
 宿主不允许执行命令时，只能给编号组合本身，并明确说明"没有经过校验"。
 `
     : `## 怎么跑
 
 本包没带只读入口，只能按上面的编号表回答"该怎么选号"。要拿经过校验的 payload，
-请接 MCP（\`mediaforge_compose\`），或回仓库跑 \`node packages/gateway/src/cli.ts build\`。
+请接 MCP（\`milktea_compose\`），或回仓库跑 \`node packages/gateway/src/cli.ts build\`。
 `
 }
 
@@ -489,7 +489,7 @@ node packages/gateway/src/cli.ts lint ./storyboard.md --json   # 机读
 
 - 每页时长 = 该页配音音频时长 + \`holdSec\`（默认 0.4s），首尾另加 0.5s / 0.8s 呼吸。
 - 没有可用 TTS 时按「4.6 字/秒」估时长，静音出片，字幕照旧。
-- 配音后端优先级：\`edge-tts\`（\`python -m edge_tts\`）→ \`MEDIAFORGE_TTS_URL\`（OpenAI 兼容 \`/audio/speech\`）→ 静音。
+- 配音后端优先级：\`edge-tts\`（\`python -m edge_tts\`）→ \`MILKTEA_TTS_URL\`（OpenAI 兼容 \`/audio/speech\`）→ 静音。
 
 ## 五、产物
 
@@ -507,8 +507,8 @@ node packages/gateway/src/cli.ts lint ./storyboard.md --json   # 机读
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| \`NO_FFMPEG\` | 没有 ffmpeg | 装到 PATH，或设 \`MEDIAFORGE_FFMPEG\` |
-| 片子没声音 | 没有 TTS 后端 | 装 \`edge-tts\`（\`pip install edge-tts\`）或配 \`MEDIAFORGE_TTS_URL\` |
+| \`NO_FFMPEG\` | 没有 ffmpeg | 装到 PATH，或设 \`MILKTEA_FFMPEG\` |
+| 片子没声音 | 没有 TTS 后端 | 装 \`edge-tts\`（\`pip install edge-tts\`）或配 \`MILKTEA_TTS_URL\` |
 | 中文变方块 | 缺中文字体 | 装「霞鹜文楷」或「思源黑体」，Windows 自带雅黑也可 |
 | 某页字太多挤出画面 | 单页口播 / 条目过长 | 拆成两页，一页 2～3 句、≤5 条 |
 | 字幕与画面重复 | 纯口播页 | 这是有意为之：该页把口播当正文写出来，不再压字幕 |
@@ -555,7 +555,7 @@ function galleryHtml(catalog: Catalog): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MediaForge ${label}编号图鉴</title>
+<title>MilkTea ${label}编号图鉴</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -578,7 +578,7 @@ function galleryHtml(catalog: Catalog): string {
 </style>
 </head>
 <body>
-<h1>MediaForge · ${label}</h1>
+<h1>MilkTea · ${label}</h1>
 <div class="sub">点卡片复制编号，拼起来发给 Agent。</div>
 <div class="bar">
   <input id="q" placeholder="搜索编号 / 名称 / 标签">

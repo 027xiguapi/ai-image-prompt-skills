@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/studio",
+  "name": "@milktea/studio",
   "version": "0.4.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mediaforge/executor-local": "workspace:*",
-    "@mediaforge/kernel": "workspace:*"
+    "@milktea/executor-local": "workspace:*",
+    "@milktea/kernel": "workspace:*"
   }
 }

@@ -355,7 +355,7 @@ ${gridLayer(geo, pal, p)}
 </g>
 ${bodyGroup}
 ${caption}
-<text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(22 * s)}" fill="${pal.sub}" opacity="0.55" letter-spacing="1">MediaForge · 程序动画</text>
+<text x="${geo.margin}" y="${geo.footerY}" font-size="${Math.round(22 * s)}" fill="${pal.sub}" opacity="0.55" letter-spacing="1">MilkTea · 程序动画</text>
 </svg>`;
 }
 

@@ -1,6 +1,6 @@
 /** Flux 系请求体 */
-import type { BuildContext } from "@mediaforge/kernel";
-import { basePayload } from "@mediaforge/kernel";
+import type { BuildContext } from "@milktea/kernel";
+import { basePayload } from "@milktea/kernel";
 
 export function buildFlux(ctx: BuildContext) {
   const src = ctx.params;

@@ -1,5 +1,5 @@
 {
-  "name": "@mediaforge/domain-audio",
+  "name": "@milktea/domain-audio",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mediaforge/kernel": "workspace:*"
+    "@milktea/kernel": "workspace:*"
   }
 }

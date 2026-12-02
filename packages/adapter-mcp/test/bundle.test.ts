@@ -22,7 +22,7 @@ import sharp from "sharp";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..", "..");
-const bundleSrc = join(repoRoot, "dist", "mediaforge-mcp", "bin", "mediaforge-mcp.mjs");
+const bundleSrc = join(repoRoot, "dist", "milktea-mcp", "bin", "milktea-mcp.mjs");
 
 let child: ChildProcessWithoutNullStreams;
 let outsideDir: string;
@@ -46,13 +46,13 @@ function textOf(res: Record<string, unknown>): string {
 
 before(async () => {
   if (!existsSync(bundleSrc)) {
-    throw new Error("缺少 dist/mediaforge-mcp/bin/mediaforge-mcp.mjs，先跑 pnpm build:mcp");
+    throw new Error("缺少 dist/milktea-mcp/bin/milktea-mcp.mjs，先跑 pnpm build:mcp");
   }
-  outsideDir = await mkdtemp(join(tmpdir(), "mediaforge-bundle-"));
+  outsideDir = await mkdtemp(join(tmpdir(), "milktea-bundle-"));
   const binDir = join(outsideDir, "bin");
   const { mkdir } = await import("node:fs/promises");
   await mkdir(binDir, { recursive: true });
-  const bundleDst = join(binDir, "mediaforge-mcp.mjs");
+  const bundleDst = join(binDir, "milktea-mcp.mjs");
   await copyFile(bundleSrc, bundleDst);
 
   fixture = join(outsideDir, "fixture.png");
@@ -65,7 +65,7 @@ before(async () => {
     env: {
       ...process.env,
       NODE_PATH: join(repoRoot, "node_modules"),
-      MEDIAFORGE_STUDIO_DIR: join(outsideDir, "studio"),
+      MILKTEA_STUDIO_DIR: join(outsideDir, "studio"),
     },
   });
 
@@ -100,7 +100,7 @@ test("bundle 脱离仓库目录仍能握手并暴露九个工具", async () => {
 });
 
 test("bundle 的 catalog 内联，脱离仓库也能加载三域", async () => {
-  const res = await call("tools/call", { name: "mediaforge_domains", arguments: {} });
+  const res = await call("tools/call", { name: "milktea_domains", arguments: {} });
   const data = JSON.parse(textOf(res)) as { domains: string[]; stats: Record<string, { loadErrors: number }> };
   assert.deepEqual(data.domains, ["image", "video", "audio"]);
   for (const domain of ["image", "video", "audio"]) {
@@ -110,7 +110,7 @@ test("bundle 的 catalog 内联，脱离仓库也能加载三域", async () => {
 
 test("bundle 的 run 走真实 LocalImageExecutor，不是 mock", async () => {
   const res = await call("tools/call", {
-    name: "mediaforge_run",
+    name: "milktea_run",
     arguments: {
       actionId: "A-008",
       referenceImage: fixture,

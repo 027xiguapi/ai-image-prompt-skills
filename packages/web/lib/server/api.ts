@@ -1,5 +1,5 @@
 /**
- * MediaForge API 内核（Fetch API：Request → Response）。
+ * MilkTea API 内核（Fetch API：Request → Response）。
  *
  * 全部接口就在这一个文件里，由 app/api/[...path]/route.ts 直接调用：
  * 页面、接口、执行器都跑在同一个 Next 进程里，没有独立后端进程。
@@ -9,12 +9,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
-import { createGateway } from "@mediaforge/gateway";
-import type { Domain, Selection } from "@mediaforge/kernel";
-import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "@mediaforge/kernel";
-import type { CanvasDoc, Timeline } from "@mediaforge/kernel";
-import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@mediaforge/executor-local";
-import { Studio } from "@mediaforge/studio";
+import { createGateway } from "@milktea/gateway";
+import type { Domain, Selection } from "@milktea/kernel";
+import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "@milktea/kernel";
+import type { CanvasDoc, Timeline } from "@milktea/kernel";
+import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@milktea/executor-local";
+import { Studio } from "@milktea/studio";
 import { handleUserApi } from "./user-api";
 import { handleWalletApi } from "./wallet-api";
 import { sessionUser } from "./users";
@@ -49,8 +49,8 @@ function findRepoRoot(start = process.cwd()): string {
 
 const REPO_ROOT = findRepoRoot();
 const REFS_DIR = join(REPO_ROOT, "references");
-const STUDIO_DIR = process.env.MEDIAFORGE_STUDIO_DIR ?? join(REPO_ROOT, "studio");
-const CONFIG_PATH = process.env.MEDIAFORGE_CONFIG ?? join(REPO_ROOT, "mediaforge.config.json");
+const STUDIO_DIR = process.env.MILKTEA_STUDIO_DIR ?? join(REPO_ROOT, "studio");
+const CONFIG_PATH = process.env.MILKTEA_CONFIG ?? join(REPO_ROOT, "milktea.config.json");
 
 const gw = createGateway();
 const loaded = loadConfig(existsSync(/* turbopackIgnore: true */ CONFIG_PATH) ? CONFIG_PATH : undefined);
@@ -104,7 +104,7 @@ function redirect(status: number, location: string, setCookies: string[] = []): 
 
 /**
  * 生成类接口成功后扣积分；未登录不扣（保持匿名可用）。返回 null 表示可以继续。
- * 扣费优先级：账号密码登录（mf_session → PG 钱包）> QQ 登录（mf_qq_session → 本地积分）。
+ * 扣费优先级：账号密码登录（mt_session → PG 钱包）> QQ 登录（mt_qq_session → 本地积分）。
  */
 async function chargeFor(request: Request, route: string, ref?: string): Promise<Response | null> {
   const cost = COSTS[route] ?? 0;
@@ -815,7 +815,7 @@ export async function handleApi(request: Request): Promise<Response> {
   try {
     /* ---------------- QQ 登录与积分 ----------------
      * 注意：/auth/* 由并行的用户系统（handleUserApi）接管，QQ 这套统一用 /qq/* 前缀，
-     * 会话 cookie 也用独立名字 mf_qq_session，两套登录互不干扰。
+     * 会话 cookie 也用独立名字 mt_qq_session，两套登录互不干扰。
      */
     if (method === "GET" && pathname === "/qq/status") {
       return json(200, authStatus());

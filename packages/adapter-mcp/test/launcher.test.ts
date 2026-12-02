@@ -19,7 +19,7 @@ import sharp from "sharp";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..", "..");
-const launcher = join(repoRoot, "packages", "adapter-mcp", "bin", "mediaforge-mcp.mjs");
+const launcher = join(repoRoot, "packages", "adapter-mcp", "bin", "milktea-mcp.mjs");
 
 let child: ChildProcessWithoutNullStreams;
 let outsideCwd: string;
@@ -41,7 +41,7 @@ function call(method: string, params?: Record<string, unknown>): Promise<Record<
 
 before(async () => {
   // 刻意选一个和仓库毫无关系的 cwd
-  outsideCwd = await mkdtemp(join(tmpdir(), "mediaforge-outside-"));
+  outsideCwd = await mkdtemp(join(tmpdir(), "milktea-outside-"));
   externalFixture = join(outsideCwd, "outside.png");
   await sharp({ create: { width: 48, height: 48, channels: 3, background: { r: 40, g: 160, b: 200 } } })
     .png()
@@ -53,7 +53,7 @@ before(async () => {
 
   child = spawn(process.execPath, [launcher], {
     cwd: outsideCwd,
-    env: { ...process.env, MEDIAFORGE_STUDIO_DIR: join(outsideCwd, "studio") },
+    env: { ...process.env, MILKTEA_STUDIO_DIR: join(outsideCwd, "studio") },
   });
 
   createInterface({ input: child.stdout }).on("line", (line) => {
@@ -94,7 +94,7 @@ test("从仓库外的 cwd 启动，仍能看到九个工具", async () => {
 
 test("相对仓库根的参考图路径能被兜底解析", async () => {
   const res = await call("tools/call", {
-    name: "mediaforge_run",
+    name: "milktea_run",
     arguments: {
       actionId: "A-008",
       referenceImage: relFixture,
@@ -115,7 +115,7 @@ test("相对仓库根的参考图路径能被兜底解析", async () => {
 
 test("客户端 cwd 下的绝对路径同样可用", async () => {
   const res = await call("tools/call", {
-    name: "mediaforge_run",
+    name: "milktea_run",
     arguments: { actionId: "A-008", referenceImage: externalFixture, target: "local", saveToGallery: false },
   });
   const result = res.result as { content: Array<Record<string, unknown>>; isError?: boolean };
@@ -123,9 +123,9 @@ test("客户端 cwd 下的绝对路径同样可用", async () => {
   assert.equal(result.content.filter((c) => c.type === "image").length, 1);
 });
 
-test("package.json 的 bin 指向 bin/mediaforge-mcp.mjs", async () => {
+test("package.json 的 bin 指向 bin/milktea-mcp.mjs", async () => {
   const raw = await readFile(join(repoRoot, "packages", "adapter-mcp", "package.json"), "utf8");
   const pkg = JSON.parse(raw) as { bin: Record<string, string> };
-  assert.equal(pkg.bin["mediaforge-mcp"], "./bin/mediaforge-mcp.mjs");
-  assert.ok(existsSync(join(repoRoot, "packages", "adapter-mcp", pkg.bin["mediaforge-mcp"])), "bin 文件应存在");
+  assert.equal(pkg.bin["milktea-mcp"], "./bin/milktea-mcp.mjs");
+  assert.ok(existsSync(join(repoRoot, "packages", "adapter-mcp", pkg.bin["milktea-mcp"])), "bin 文件应存在");
 });

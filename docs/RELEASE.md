@@ -1,6 +1,6 @@
 # Release v0.4.0 — Milk Tea Circle
 
-> Repo: `ai-image-prompt-skills` · Engine: `mediaforge` · Requires Node.js ≥ 22.18
+> Repo: `ai-image-prompt-skills` · Engine: `milktea` · Requires Node.js ≥ 22.18
 
 Copy the section below into the GitHub Release body.
 
@@ -25,7 +25,7 @@ This release turns the project into a complete cross-agent media orchestration s
 curl -fsSL https://raw.githubusercontent.com/027xiguapi/ai-image-prompt-skills/main/scripts/install.mjs | node
 ```
 
-The installer downloads this release, copies skills into `~/.workbuddy-ai/skills/`, installs the MCP bundle into `~/.workbuddy-ai/mcp/`, and merges the `mediaforge` MCP entry into `~/.workbuddy-ai/mcp.json`. Restart your WorkBuddy session afterwards; on the connector page, click **Trust** for the MCP server.
+The installer downloads this release, copies skills into `~/.workbuddy-ai/skills/`, installs the MCP bundle into `~/.workbuddy-ai/mcp/`, and merges the `milktea` MCP entry into `~/.workbuddy-ai/mcp.json`. Restart your WorkBuddy session afterwards; on the connector page, click **Trust** for the MCP server.
 
 **From source (full workbench):**
 
@@ -34,22 +34,22 @@ git clone https://github.com/027xiguapi/ai-image-prompt-skills.git
 cd ai-image-prompt-skills
 pnpm install
 pnpm test
-pnpm --filter @mediaforge/web dev     # http://localhost:3000
+pnpm --filter @milktea/web dev     # http://localhost:3000
 ```
 
 ## Assets in this release
 
 | File | What it is |
 | --- | --- |
-| `mediaforge-workbuddy-v0.4.0.zip` | One-click WorkBuddy bundle: 12 skills + self-contained MCP + config template (~63 MB) |
-| `mediaforge-0.4.0.zip` | Full source archive (no `node_modules`) |
+| `milktea-workbuddy-v0.4.0.zip` | One-click WorkBuddy bundle: 12 skills + self-contained MCP + config template (~63 MB) |
+| `milktea-0.4.0.zip` | Full source archive (no `node_modules`) |
 
 Rebuild locally with `pnpm build:workbuddy` / `pnpm build:all`. Run `pnpm audit:release` before publishing — exit code 2 means local paths, private keys, tokens or video files leaked into the artifact.
 
 ## Verify the install
 
 - Ask your agent: **"B-01 是什么组合？"** — it should report the action, style, spec, params and constraints.
-- Call MCP tool `mediaforge_domains` — expect `image` / `video` / `audio`, `loadErrors: 0`, and 9 tools.
+- Call MCP tool `milktea_domains` — expect `image` / `video` / `audio`, `loadErrors: 0`, and 9 tools.
 - Open `http://localhost:3000` — the gallery should render with the Milk Tea Circle mascot in the top bar.
 
 ## Known limits

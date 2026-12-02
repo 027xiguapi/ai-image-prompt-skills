@@ -22,5 +22,5 @@
     "draw"
   ],
   "status": "active",
-  "note": "画面由代码逐笔绘制，确定性可复现；执行器 packages/executor-video，需要 ffmpeg（PATH 或 MEDIAFORGE_FFMPEG），配音可选 edge-tts / HTTP TTS，都没有时退回静音+字幕"
+  "note": "画面由代码逐笔绘制，确定性可复现；执行器 packages/executor-video，需要 ffmpeg（PATH 或 MILKTEA_FFMPEG），配音可选 edge-tts / HTTP TTS，都没有时退回静音+字幕"
 }
