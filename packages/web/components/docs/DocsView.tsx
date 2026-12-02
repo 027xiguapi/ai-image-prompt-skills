@@ -77,7 +77,7 @@ env = { MEDIAFORGE_STUDIO_DIR = "${studio}" }`;
           <div className="docnavfoot">
             <b>完整版</b>
             <span>仓库里的接入指南覆盖五种分发形态与全部宿主差异。</span>
-            <a href="https://github.com/027xiguapi/mediaforge" target="_blank" rel="noreferrer">
+            <a href="https://github.com/027xiguapi/ai-image-prompt-skills" target="_blank" rel="noreferrer">
               去 GitHub 看源码 ↗
             </a>
           </div>
@@ -102,8 +102,8 @@ env = { MEDIAFORGE_STUDIO_DIR = "${studio}" }`;
 
             <CodeBlock
               name="构建命令"
-              text={`git clone https://github.com/027xiguapi/mediaforge.git
-cd mediaforge
+              text={`git clone https://github.com/027xiguapi/ai-image-prompt-skills.git
+cd ai-image-prompt-skills
 pnpm install
 pnpm build:all        # 三域 skill + MCP + 图库 + 工作流，末尾自动跑 3 个 verify`}
               onCopy={copy}
@@ -443,7 +443,7 @@ node ${entry} --help       # 打印可直接复制的 command / args / env`}
           <div className="docend">
             需要更细的宿主差异（DSH 桥接、千文降级、自研小程序直连内核）？
             <Link href="/providers">先看能力表</Link>，或到
-            <a href="https://github.com/027xiguapi/mediaforge/blob/main/docs/01-%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97.md" target="_blank" rel="noreferrer">
+            <a href="https://github.com/027xiguapi/ai-image-prompt-skills/blob/main/docs/01-%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97.md" target="_blank" rel="noreferrer">
               仓库的接入指南 ↗
             </a>
             看完整版。
