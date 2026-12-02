@@ -307,6 +307,16 @@ export function LibraryView() {
               }
               actions={
                 <>
+                  {x.kind === "tpl" && (
+                    <Link
+                      className="actbtn"
+                      title="打开模板详情页（可分享链接）"
+                      href={`/templates/${encodeURIComponent(x.code)}`}
+                      onClick={(ev) => ev.stopPropagation()}
+                    >
+                      详情
+                    </Link>
+                  )}
                   <button
                     className="actbtn pdbtn"
                     title="看这条的提示词与用法"
