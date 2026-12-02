@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { api, assetUrl, codeOf, fmtBytes, isImageEntry } from "@/lib/api";
+import { api, assetUrl, codeOf, fmtBytes, isImageEntry, localAssetUrl } from "@/lib/api";
 import type { GalleryDoc, GalleryEntry, LightboxItem, ToolResult } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
 import { OpsPanel } from "@/components/ops/OpsPanel";
@@ -285,7 +285,7 @@ export function ToolsView({ id, ids }: { id: string | null; ids?: string | null 
 
   const download = async (target: GalleryEntry) => {
     try {
-      const res = await fetch(assetUrl(target.id));
+      const res = await fetch(localAssetUrl(target.id));
       if (!res.ok) throw new Error(`下载失败：HTTP ${res.status}`);
       const blob = await res.blob();
       const ext = /jpe?g/.test(target.mime)

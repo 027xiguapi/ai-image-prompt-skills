@@ -23,7 +23,7 @@ import {
   Undo2,
   Waves,
 } from "lucide-react";
-import { api, assetUrl } from "@/lib/api";
+import { api, localAssetUrl } from "@/lib/api";
 import type { GalleryDoc, GalleryEntry } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import {
@@ -220,7 +220,7 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
         title = designDoc.name || title;
       } else if (assetEntry) {
         const full = Boolean(assetEntry.width && assetEntry.height);
-        const img = await addImageFromUrl(localEd, assetUrl(assetEntry.id), assetEntry.note || "图片", full ? { fullBleed: true } : undefined);
+        const img = await addImageFromUrl(localEd, localAssetUrl(assetEntry.id), assetEntry.note || "图片", full ? { fullBleed: true } : undefined);
         if (!full) {
           localEd.workareaHandler.setSize({ width: img.width, height: img.height });
           img.set({ left: 0, top: 0, scaleX: 1, scaleY: 1 });
@@ -464,7 +464,7 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
   async function insertAsset(entry: GalleryEntry) {
     if (!editor) return;
     try {
-      await addImageFromUrl(editor, assetUrl(entry.id), entry.note || "图片");
+      await addImageFromUrl(editor, localAssetUrl(entry.id), entry.note || "图片");
       bump();
     } catch (e) {
       notify((e as Error).message, true);

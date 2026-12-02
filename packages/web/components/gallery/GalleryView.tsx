@@ -223,6 +223,22 @@ export function GalleryView() {
                     ⤢ 放大
                   </button>
                   <ReactionButtons kind="asset" id={e.id} />
+                  {e.oss?.status === "ok" && e.oss.url && (
+                    <button
+                      className="actbtn"
+                      title="复制七牛 CDN 外链"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        const link = e.oss?.url ?? "";
+                        void navigator.clipboard
+                          .writeText(link)
+                          .then(() => toast("已复制七牛外链"))
+                          .catch(() => toast("复制失败：浏览器未授权剪贴板", true));
+                      }}
+                    >
+                      ⧉ 外链
+                    </button>
+                  )}
                 </div>
               )}
             </div>

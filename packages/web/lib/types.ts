@@ -17,6 +17,15 @@ export interface GalleryEntry {
   durationSec?: number;
   text?: string;
   note?: string;
+  /** 对象存储（七牛云）副本；上传成功时 url 就是 CDN 地址 */
+  oss?: {
+    provider: string;
+    key: string;
+    url: string;
+    status: "ok" | "failed";
+    uploadedAt: string;
+    error?: string;
+  };
 }
 
 export interface GalleryStats {

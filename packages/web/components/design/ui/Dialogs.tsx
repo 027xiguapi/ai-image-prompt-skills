@@ -61,7 +61,7 @@ export function ExportDialog({
         const doc = buildDesignDoc(editor, name);
         const entry = await saveBlobToGallery(blob, { note: `${name || "设计稿"} · ${format.toUpperCase()}`, width: doc.width, height: doc.height });
         onSaved(entry);
-        notify(`已保存到画廊：${entry.id}`);
+        notify(entry.oss?.status === "ok" ? `已保存到画廊并同步七牛：${entry.id}` : `已保存到画廊：${entry.id}`);
         onClose();
       }
     } catch (e) {

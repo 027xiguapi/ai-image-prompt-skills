@@ -11,8 +11,16 @@ import { readFile, readdir } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { createGateway } from "@milktea/gateway";
 import type { Domain, Selection } from "@milktea/kernel";
-import { CapabilityRegistry, buildExecutors, loadConfig, ExecutorRouter } from "@milktea/kernel";
-import type { CanvasDoc, Timeline } from "@milktea/kernel";
+import {
+  CapabilityRegistry,
+  buildExecutors,
+  loadConfig,
+  ExecutorRouter,
+  isRemoteMedia,
+  loadStorage,
+  type StorageStatus,
+} from "@milktea/kernel";
+import type { CanvasDoc, GalleryEntry, Timeline } from "@milktea/kernel";
 import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@milktea/executor-local";
 import { Studio } from "@milktea/studio";
 import { handleUserApi } from "./user-api";
@@ -60,7 +68,16 @@ const capabilities = new CapabilityRegistry();
 const localExecutor = new LocalImageExecutor();
 
 let studioPromise: Promise<Studio> | undefined;
-const studio = (): Promise<Studio> => (studioPromise ??= Studio.open({ dir: STUDIO_DIR }));
+// 对象存储（七牛云）：QINIU_* 环境变量优先，其次 milktea.config.json 的 storage / oss 段；都没配就走纯本地
+const storageLoaded = loadStorage(CONFIG_PATH);
+const storageStatus: StorageStatus = storageLoaded.status;
+/** 前端展示可以直接吃 CDN；画布编辑走本地代理，避免跨域把 canvas 染脏（MF_ASSET_CDN=0 可整体关掉） */
+const ASSET_CDN = process.env.MF_ASSET_CDN !== "0" && storageStatus.enabled;
+const studio = (): Promise<Studio> =>
+  (studioPromise ??= Studio.open({
+    dir: STUDIO_DIR,
+    ...(storageLoaded.storage ? { storage: storageLoaded.storage } : {}),
+  }));
 
 const credits = new CreditsStore(STUDIO_DIR);
 
@@ -153,10 +170,24 @@ async function readJson(request: Request, maxBytes = 4 * 1024 * 1024): Promise<R
   return JSON.parse(text) as Record<string, unknown>;
 }
 
-async function sendAsset(id: string): Promise<Response> {
+async function sendAsset(id: string, opts: { local?: boolean } = {}): Promise<Response> {
   const st = await studio();
   const entry = await st.store.find(id);
   if (!entry) return json(404, { error: `资产不存在: ${id}` });
+  // 已在七牛的对象直接 302 到 CDN，省掉本机流量；画布编辑用 ?local=1 走本地，避免跨域污染 canvas
+  const storage = st.store.storage;
+  const remote =
+    entry.oss?.status === "ok"
+      ? storage?.private && entry.oss.key
+        ? storage.urlFor(entry.oss.key, 3600) // 私有空间现签，避免用上传时那份过期地址
+        : entry.oss.url
+      : "";
+  if (remote && ASSET_CDN && !opts.local) {
+    return new Response(null, {
+      status: 302,
+      headers: { location: remote, "cache-control": "public, max-age=31536000, immutable", ...CORS },
+    });
+  }
   try {
     const buffer = await st.store.get(entry);
     return new Response(new Uint8Array(buffer), {
@@ -887,7 +918,36 @@ export async function handleApi(request: Request): Promise<Response> {
         configSource: loaded.source,
         configWarnings: [...loaded.warnings, ...built.errors],
         providers: capabilities.list().map((p) => ({ id: p.id, media: p.media, local: Boolean(p.local) })),
+        storage: { ...storageStatus, cdnRedirect: ASSET_CDN },
       });
+    }
+
+    if (method === "GET" && pathname === "/storage") {
+      const st = await studio();
+      return json(200, {
+        ok: storageStatus.enabled,
+        ...storageStatus,
+        cdnRedirect: ASSET_CDN,
+        pendingUploads: storageStatus.enabled
+          ? (await st.store.list()).filter((e) => e.oss?.status !== "ok" && isRemoteMedia(e.mime, e.media)).length
+          : 0,
+      });
+    }
+
+    /** 把配置七牛之前产生的存量图片补传上去；一次最多 200 条，避免打满带宽 */
+    if (method === "POST" && pathname === "/storage/sync") {
+      const st = await studio();
+      if (!st.store.storage) {
+        return json(409, {
+          ok: false,
+          error: "没有可用的对象存储：请配置 QINIU_ACCESS_KEY / QINIU_SECRET_KEY / QINIU_BUCKET / QINIU_DOMAIN 后重启服务",
+        });
+      }
+      const body = await readJson(request).catch(() => ({}) as Record<string, unknown>);
+      const raw = Number(body.limit ?? url.searchParams.get("limit") ?? 20);
+      const limit = Number.isFinite(raw) ? Math.min(Math.max(1, Math.trunc(raw)), 200) : 20;
+      const result = await st.store.syncRemote(limit);
+      return json(200, { ok: true, limit, ...result });
     }
 
     if (method === "GET" && pathname === "/domains") return json(200, { domains: gw.domains });
@@ -1113,10 +1173,18 @@ export async function handleApi(request: Request): Promise<Response> {
 
     if (method === "GET" && pathname === "/gallery") {
       const st = await studio();
+      // 私有空间：列表里给出的地址现签一小时，避免数据库里那份过期
+      const fresh = (list: GalleryEntry[]): GalleryEntry[] => {
+        const storage = st.store.storage;
+        if (!storage?.private) return list;
+        return list.map((e) =>
+          e.oss?.status === "ok" && e.oss.key ? { ...e, oss: { ...e.oss, url: storage.urlFor(e.oss.key, 3600) } } : e,
+        );
+      };
       const id = url.searchParams.get("id");
       if (id) {
         const entry = await st.store.find(id);
-        return entry ? json(200, { entry }) : json(404, { error: `资产不存在: ${id}` });
+        return entry ? json(200, { entry: fresh([entry])[0] }) : json(404, { error: `资产不存在: ${id}` });
       }
       const entries = await st.gallery({
         ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" | "design" } : {}),
@@ -1124,7 +1192,7 @@ export async function handleApi(request: Request): Promise<Response> {
         ...(url.searchParams.get("actionId") ? { actionId: url.searchParams.get("actionId") as string } : {}),
         limit: Number(url.searchParams.get("limit") ?? 40),
       });
-      return json(200, { count: entries.length, entries, stats: await st.stats() });
+      return json(200, { count: entries.length, entries: fresh(entries), stats: await st.stats() });
     }
 
     if (method === "POST" && pathname === "/gallery") {
@@ -1267,7 +1335,9 @@ export async function handleApi(request: Request): Promise<Response> {
       return json(200, await st.manifest());
     }
 
-    if (method === "GET" && pathname === "/asset") return sendAsset(url.searchParams.get("id") ?? "");
+    if (method === "GET" && pathname === "/asset") {
+      return sendAsset(url.searchParams.get("id") ?? "", { local: url.searchParams.get("local") === "1" });
+    }
 
     if (method === "GET" && pathname === "/cases") {
       try {

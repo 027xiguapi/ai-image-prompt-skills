@@ -24,6 +24,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const assetUrl = (id: string) => `${API}/asset?id=${encodeURIComponent(id)}`;
+/** 强制走本地画廊读文件：画布编辑、下载这类需要同源/CORS 的场景用它 */
+export const localAssetUrl = (id: string) => `${assetUrl(id)}&local=1`;
+/** 条目对外地址：七牛 CDN 优先，没上传成功就退回本地代理 */
+export const entryUrl = (entry: { id: string; oss?: { url?: string; status?: string } }) =>
+  entry.oss?.status === "ok" && entry.oss.url ? entry.oss.url : assetUrl(entry.id);
 export const refUrl = (file: string) => `${API}/refs/${file.replace(/^\/+/, "")}`;
 
 export const fmtBytes = (n: number) =>

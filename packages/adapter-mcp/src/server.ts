@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import type { Domain, Selection } from "@milktea/gateway";
 import { createGateway } from "@milktea/gateway";
 import type { ExecutionResult, GeneratedAsset, GalleryEntry, Issue, Timeline } from "@milktea/kernel";
-import { CapabilityRegistry, canvasToTimeline } from "@milktea/kernel";
+import { CapabilityRegistry, canvasToTimeline, loadStorage } from "@milktea/kernel";
 import { Studio } from "@milktea/studio";
 
 const SERVER_INFO = { name: "MilkTea", version: "0.4.0" };
@@ -64,7 +64,10 @@ function resolveConfigPath(value: unknown): string | undefined {
 const gw = createGateway();
 const caps = new CapabilityRegistry();
 let studioPromise: Promise<Studio> | undefined;
-const studio = (): Promise<Studio> => (studioPromise ??= Studio.open({ dir: STUDIO_DIR }));
+// MCP 侧产出的图也进七牛：QINIU_* 环境变量或 milktea.config.json 的 storage 段
+const storageLoaded = loadStorage(resolveConfigPath(undefined));
+const studio = (): Promise<Studio> =>
+  (studioPromise ??= Studio.open({ dir: STUDIO_DIR, ...(storageLoaded.storage ? { storage: storageLoaded.storage } : {}) }));
 
 const assetsNote = "图片用 referenceImage；视频用 firstFrame / lastFrame；音频用 referenceAudio";
 /** 执行器可能挂起；超时只拦 run，不动其他本地工具，避免串行队列被单个调用堵死 */

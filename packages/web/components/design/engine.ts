@@ -27,7 +27,7 @@ import {
   loadSVGFromString,
   util,
 } from "fabric";
-import { api, assetUrl } from "@/lib/api";
+import { api, localAssetUrl } from "@/lib/api";
 import type { GalleryEntry } from "@/lib/types";
 
 export const DESIGN_CANVAS_ID = "mf-design-canvas";
@@ -765,7 +765,7 @@ export async function saveDesign(editor: Editor, name: string): Promise<GalleryE
 export async function loadDesign(id: string): Promise<DesignDoc> {
   const entry = await api<{ entry: GalleryEntry }>(`/gallery?id=${encodeURIComponent(id)}`);
   if (entry.entry.text) return JSON.parse(entry.entry.text) as DesignDoc;
-  const res = await fetch(assetUrl(id));
+  const res = await fetch(localAssetUrl(id));
   if (!res.ok) throw new Error(`设计稿读取失败：HTTP ${res.status}`);
   return (await res.json()) as DesignDoc;
 }
@@ -860,7 +860,7 @@ export async function uploadDataUrl(dataUrl: string, note: string, mime = "image
     method: "POST",
     body: JSON.stringify({ b64, mime, media: "image", tags: ["design-upload"], note }),
   });
-  return { entry: res.entry, url: assetUrl(res.entry.id) };
+  return { entry: res.entry, url: localAssetUrl(res.entry.id) };
 }
 
 /** 读取 SVG 文本文件 */
