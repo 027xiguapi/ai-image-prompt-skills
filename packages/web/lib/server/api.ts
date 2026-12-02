@@ -96,14 +96,35 @@ const openaiModels: ImageModel[] = (() => {
   const fallback = loaded.config.defaults?.rawImageTarget;
   if (fallback) targets.add(fallback);
 
+  // 上游自己的模型名（如 MiniMax-H3-Image）也当别名，调用方可以直接照供应商文档写
+  const aliasOf = (target: string): string[] => {
+    const out: string[] = [];
+    for (const e of loaded.config.executors ?? []) {
+      if (e.type !== "http") continue;
+      const t = (e as { targets?: string[] }).targets;
+      const model = (e as { model?: string }).model;
+      if (model && (!t || t.includes(target))) out.push(model);
+    }
+    return out;
+  };
+
   const out: ImageModel[] = [];
   for (const target of targets) {
     const executor = router.pick("image", target);
     if (!executor || executor.id === "mock") continue;
-    out.push({ id: target, label: capabilities.find(target)?.label ?? executor.id, target });
+    out.push({ id: target, label: capabilities.find(target)?.label ?? executor.id, target, aliases: aliasOf(target) });
   }
   return out;
 })();
+
+/** 上游能接受的像素尺寸：256–4096 之间，格式 WxH */
+function rawSizeOk(size: string | undefined): boolean {
+  const m = (size ?? "").trim().match(/^(\d{2,5})x(\d{2,5})$/);
+  if (!m) return false;
+  const w = Number(m[1]);
+  const h = Number(m[2]);
+  return w >= 256 && w <= 4096 && h >= 256 && h <= 4096;
+}
 
 const openaiDeps: OpenAIDeps = {
   models: openaiModels,
@@ -135,7 +156,11 @@ const openaiDeps: OpenAIDeps = {
         ...(sel.referenceImages?.length ? { referenceImage: sel.referenceImages[0] } : {}),
         ...(sel.referenceImages?.length ? { referenceImages: sel.referenceImages } : {}),
       },
-      { executors: built.executors },
+      {
+        executors: built.executors,
+        // 上游（MiniMax 等）吃自定义尺寸（2720x1536…），specId 只保证比例与格式，原样 size 再透传一层
+        ...(rawSizeOk(sel.size) ? { params: { size: sel.size! } } : {}),
+      },
     );
     // 只挂 mock 时宁可报错，也不要拿 SVG 占位图当成品返回给 API 调用方
     if (result.executorId === "mock") {

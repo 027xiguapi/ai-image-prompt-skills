@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authenticateKey } from "./api-keys";
 
-export type ImageModel = { id: string; label: string; target: string };
+export type ImageModel = { id: string; label: string; target: string; aliases?: string[] };
 
 type RunOutcome = {
   ok: boolean;
@@ -23,7 +23,7 @@ type RunOutcome = {
 
 export interface OpenAIDeps {
   models: ImageModel[];
-  runImage: (sel: { target: string; actionId: string; specId?: string; prompt: string; referenceImages?: string[] }) => Promise<RunOutcome>;
+  runImage: (sel: { target: string; actionId: string; specId?: string; size?: string; prompt: string; referenceImages?: string[] }) => Promise<RunOutcome>;
   saveAsset: (
     buffer: Buffer,
     mime: string,
@@ -93,15 +93,21 @@ export function specForSize(raw: string | undefined): { specId: string; size: st
 /** 常见 OpenAI 模型名 → 平台执行器；没命中就当执行器 id 用 */
 const MODEL_ALIASES = ["gpt-image-1", "dall-e-3", "dall-e-2", "image-1", "default"];
 
+/** 只留字母数字再比，兼容 MiniMax-H3-Image / minimax_h3_image 这类写法差异 */
+const squash = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
 function resolveModel(name: string | undefined, deps: OpenAIDeps): ImageModel | undefined {
   const wanted = (name ?? "").trim();
   const lower = wanted.toLowerCase();
-  const direct = deps.models.find((m) => m.id.toLowerCase() === lower);
+  const hit = squash(lower);
+  const direct = deps.models.find(
+    (m) => m.id.toLowerCase() === lower || squash(m.id) === hit || (m.aliases ?? []).some((a) => a.toLowerCase() === lower || squash(a) === hit),
+  );
   if (direct) return direct;
   if (!wanted || MODEL_ALIASES.includes(lower)) return deps.models[0];
   // 允许带供应商前缀的写法，如 openai:gpt-image-1
   const tail = lower.split("/").pop() ?? lower;
-  const byTail = deps.models.find((m) => m.id.toLowerCase() === tail);
+  const byTail = deps.models.find((m) => m.id.toLowerCase() === tail || squash(m.id) === squash(tail));
   if (byTail) return byTail;
   if (MODEL_ALIASES.includes(tail)) return deps.models[0];
   return undefined;
@@ -196,7 +202,7 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
 
   const data: Array<Record<string, unknown>> = [];
   for (let i = 0; i < n; i++) {
-    const outcome = await deps.runImage({ target: resolved.target, actionId: "A-001", specId, prompt });
+    const outcome = await deps.runImage({ target: resolved.target, actionId: "A-001", specId, size, prompt });
     if (!outcome.ok) {
       if (!data.length) {
         const message = outcome.error?.message ?? "生成失败";
@@ -243,9 +249,10 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
     );
   }
 
-  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: resolved.id });
-}
-
+  // 回显调用方传入的模型名（MiniMax-H3-Image 这类别名），对齐上游响应形状
+  const requestedModel = String(body.model ?? "").trim() || resolved.id;
+  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedModel });
+} 
 async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
   let form: FormData;
   try {
@@ -294,6 +301,7 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
         target: resolved.target,
         actionId: "A-002",
         specId,
+        size,
         prompt,
         referenceImages: files.map((f) => f.path),
       });
@@ -342,7 +350,8 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
 
-  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: resolved.id });
+  const requestedEditModel = String(form.get("model") ?? "").trim() || resolved.id;
+  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedEditModel });
 }
 
 /** 返回 undefined 表示这条路径不归 /v1 处理 */

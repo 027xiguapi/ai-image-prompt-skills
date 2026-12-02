@@ -41,6 +41,24 @@ curl https://站点/v1/images/generations \
 
 支持的请求字段：`prompt`（必填，≤4000 字）、`model`、`n`（1–4）、`size`、`response_format`（`url` 默认 / `b64_json`）。`quality`、`style`、`user` 接受但不影响出图。
 
+照上游官方文档原样调用也行，模型名、尺寸、参数名都对得上：
+
+```bash
+curl --request POST \
+  --url https://站点/v1/images/generations \
+  --header 'Authorization: Bearer sk-mt-你的密钥' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "MiniMax-H3-Image",
+    "prompt": "一只橘猫趴在窗台上晒太阳，午后暖光，胶片质感",
+    "size": "2720x1536",
+    "n": 2,
+    "response_format": "url"
+  }'
+```
+
+响应里 `model` 回显请求写的名字，`data` 数组长度等于 `n`。
+
 ## 3. 图生图
 
 ```bash
@@ -55,9 +73,10 @@ curl https://站点/v1/images/edits \
 
 ## 4. 模型与尺寸
 
-- 模型名：请求里写执行器目标（如 `minimax-h3`），`GET /v1/models` 列出当前真正接上的那些。
+- 模型名：`GET /v1/models` 列的是执行器目标（如 `minimax-h3`）；也可以直接写配置里 `model` 字段的厂商名（如 `MiniMax-H3-Image`），大小写、`-`/`_`/空格差异都能对上。
 - 兼容写法：`dall-e-3`、`gpt-image-1`、`dall-e-2`、`image-1`、`default` 自动落到默认执行器。
-- 尺寸：任意 `宽x高` 会按宽高比落到内置规格 —— `1024x1024`→SP-01、`1024x1536`→SP-02、`1024x1280`→SP-05、`1024x1792`/`1080x1920`→SP-03、`1536x1024`/`1920x1080`→SP-04。
+- 尺寸：任意 `宽x高` 会按宽高比落到内置规格 —— `1024x1024`→SP-01、`1024x1536`→SP-02、`1024x1280`→SP-05、`1024x1792`/`1080x1920`→SP-03、`1536x1024`/`1920x1080`→SP-04。256–4096 之间的合法 `宽x高`（如 `2720x1536`）会原样透传给上游，规格只用来定比例与格式。
+- `n`：当前实现是按 `n` 循环调上游 n 次（上游单次总是取 1 张），所以出图数、耗时、扣费都随 `n` 线性增长。
 
 ## 5. 计费
 

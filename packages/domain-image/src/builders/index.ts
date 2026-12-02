@@ -21,7 +21,7 @@ export function buildImagePayload(ctx: BuildContext, target: string): ModelPaylo
       return buildLocal(ctx);
     case "dsh-images":
     default:
-      return buildDshImages(ctx);
+      return buildDshImages(ctx, target);
   }
 }
 

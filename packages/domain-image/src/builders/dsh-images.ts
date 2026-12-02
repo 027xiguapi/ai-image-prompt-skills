@@ -1,8 +1,8 @@
-/** dsh-images 插件 generate_image 入参映射 */
+/** dsh-images 插件 generate_image 入参映射（同一套格式也用于 minimax / generic 等 HTTP 上游） */
 import type { BuildContext } from "@milktea/kernel";
 import { basePayload } from "@milktea/kernel";
 
-export function buildDshImages(ctx: BuildContext) {
+export function buildDshImages(ctx: BuildContext, target = "dsh-images") {
   const src = ctx.params;
   const params: Record<string, unknown> = {
     prompt: ctx.positive.join(", "),
@@ -16,7 +16,7 @@ export function buildDshImages(ctx: BuildContext) {
   if (typeof src.iw === "number") params.image_weight = src.iw;
   if (ctx.params.task) params.task = ctx.params.task;
 
-  return basePayload(ctx, "image", "dsh-images", {
+  return basePayload(ctx, "image", target, {
     positive: String(params.prompt),
     negative: String(params.negative_prompt),
     params,
