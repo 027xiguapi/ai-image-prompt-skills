@@ -1,16 +1,19 @@
 /**
- * PostgreSQL 用户系统底座：连接池 / 表结构 / 密码哈希 / 会话 / 审计。
+ * PostgreSQL 用户系统底座：密码哈希 / 会话 / 审计。
  *
- * 连接串只从 DATABASE_URL 读取（Next 会自动加载 packages/web/.env.local），
- * 源码里不放任何账号密码；未配置时只有用户相关接口报错，其余工作台接口照常可用。
+ * 表结构与迁移由 drizzle-kit 负责（见 lib/server/schema.ts 与 drizzle/），
+ * 这里只做查询。连接串只从 DATABASE_URL 读取，未配置时只有用户相关接口报错。
  */
 import { createHash, randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import pg from "pg";
-import type { Pool } from "pg";
+import { and, desc, eq, or, sql, type SQL } from "drizzle-orm";
+import { getDb, getPool, ensureSchemaReady } from "./db";
+import { UserError } from "./errors";
+import { appUsers, userAuditLog, userSessions, type AppUserRow } from "./schema";
+
+export { UserError };
 
 const scrypt = promisify(scryptCb);
-const { Pool: PgPool } = pg;
 
 export type Role = "admin" | "user";
 export type UserStatus = "active" | "disabled";
@@ -27,125 +30,25 @@ export type PublicUser = {
   lastLoginAt: string | null;
 };
 
-type UserRow = {
-  id: string;
-  username: string;
-  email: string;
-  display_name: string;
-  role: Role;
-  status: UserStatus;
-  created_at: Date;
-  updated_at: Date;
-  last_login_at: Date | null;
-};
-
-export class UserError extends Error {
-  status: number;
-  constructor(message: string, status = 400) {
-    super(message);
-    this.name = "UserError";
-    this.status = status;
-  }
-}
-
-const SESSION_COOKIE = "mf_session";
+const SESSION_COOKIE = "mt_session";
 const SESSION_DAYS = 7;
 
-let poolPromise: Promise<Pool> | undefined;
-
-function databaseUrl(): string {
-  const url = process.env.DATABASE_URL?.trim();
-  if (!url) throw new UserError("未配置 DATABASE_URL，请在 packages/web/.env.local 填写 PostgreSQL 连接串", 503);
-  return url;
-}
-
-export function userPool(): Promise<Pool> {
-  return (poolPromise ??= (async () => {
-    const pool = new PgPool({
-      connectionString: databaseUrl(),
-      max: 10,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
-    });
-    pool.on("error", () => {
-      // 单个连接异常不应让整个进程退出；查询侧会拿到错误并返回 503
-    });
-    return pool;
-  })());
-}
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS app_users (
-  id            uuid PRIMARY KEY,
-  username      varchar(32)  NOT NULL UNIQUE,
-  email         varchar(255) NOT NULL UNIQUE,
-  password_hash text         NOT NULL,
-  display_name  varchar(64)  NOT NULL DEFAULT '',
-  role          text         NOT NULL DEFAULT 'user'  CHECK (role IN ('admin','user')),
-  status        text         NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
-  created_at    timestamptz  NOT NULL DEFAULT now(),
-  updated_at    timestamptz  NOT NULL DEFAULT now(),
-  last_login_at timestamptz
-);
-CREATE TABLE IF NOT EXISTS user_sessions (
-  token_hash   text PRIMARY KEY,
-  user_id      uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  expires_at   timestamptz NOT NULL,
-  created_at   timestamptz NOT NULL DEFAULT now(),
-  last_seen_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
-CREATE TABLE IF NOT EXISTS user_audit_log (
-  id         bigserial PRIMARY KEY,
-  actor_id   uuid,
-  action     text NOT NULL,
-  target_id  uuid,
-  detail     jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_user_audit_created ON user_audit_log(created_at DESC);
-`;
-
-let schemaPromise: Promise<void> | undefined;
-
-/** 建表是幂等的，且只在第一次访问用户接口时执行 */
-export function ensureSchema(): Promise<void> {
-  return (schemaPromise ??= (async () => {
-    const pool = await userPool();
-    await pool.query(SCHEMA);
-  })().catch((e) => {
-    schemaPromise = undefined;
-    throw e;
-  }));
-}
-
-export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16).toString("hex");
-  const derived = (await scrypt(password, salt, 64)) as Buffer;
-  return `scrypt$${salt}$${derived.toString("hex")}`;
-}
-
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [scheme, salt, hex] = stored.split("$");
-  if (scheme !== "scrypt" || !salt || !hex) return false;
-  const expected = Buffer.from(hex, "hex");
-  const actual = (await scrypt(password, salt, expected.length)) as Buffer;
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
-}
+/** 兼容旧调用方（credits 模块已改用 getDb/getPool），统一走同一套连接池 */
+export const userPool = getPool;
 
 const iso = (d: Date | null): string | null => (d ? new Date(d).toISOString() : null);
 
-export function publicUser(row: UserRow): PublicUser {
+export function publicUser(row: AppUserRow): PublicUser {
   return {
     id: row.id,
     username: row.username,
     email: row.email,
-    displayName: row.display_name,
-    role: row.role,
-    status: row.status,
-    createdAt: iso(row.created_at)!,
-    updatedAt: iso(row.updated_at)!,
-    lastLoginAt: iso(row.last_login_at),
+    displayName: row.displayName,
+    role: row.role as Role,
+    status: row.status as UserStatus,
+    createdAt: iso(row.createdAt)!,
+    updatedAt: iso(row.updatedAt)!,
+    lastLoginAt: iso(row.lastLoginAt),
   };
 }
 
@@ -211,10 +114,24 @@ export function normalizeUserInput(body: Record<string, unknown>, partial = fals
   return out;
 }
 
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString("hex");
+  const derived = (await scrypt(password, salt, 64)) as Buffer;
+  return `scrypt$${salt}$${derived.toString("hex")}`;
+}
+
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [scheme, salt, hex] = String(stored ?? "").split("$");
+  if (scheme !== "scrypt" || !salt || !hex) return false;
+  const expected = Buffer.from(hex, "hex");
+  const actual = (await scrypt(password, salt, expected.length)) as Buffer;
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
 function uniqueError(e: unknown): Error {
   const code = (e as { code?: string }).code;
   if (code === "23505") {
-    const detail = String((e as { detail?: string }).detail ?? "");
+    const detail = `${String((e as { detail?: string }).detail ?? "")} ${String((e as { constraint?: string }).constraint ?? "")}`;
     if (detail.includes("email")) return new UserError("邮箱已被使用", 409);
     if (detail.includes("username")) return new UserError("用户名已被使用", 409);
     return new UserError("用户名或邮箱已被使用", 409);
@@ -225,39 +142,47 @@ function uniqueError(e: unknown): Error {
 
 /** 创建用户：库里还没有人时，第一位自动成为管理员 */
 export async function createUser(input: UserInput): Promise<PublicUser> {
-  await ensureSchema();
-  const pool = await userPool();
+  await ensureSchemaReady();
+  const db = await getDb();
   try {
-    const first = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM app_users");
-    const role: Role = first.rows[0]?.n === 0 ? "admin" : (input.role ?? "user");
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(appUsers);
+    const role: Role = n === 0 ? "admin" : (input.role ?? "user");
     const hash = await hashPassword(input.password);
-    const result = await pool.query<UserRow>(
-      `INSERT INTO app_users (id, username, email, password_hash, display_name, role, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-      [randomUUID(), input.username, input.email, hash, input.displayName ?? "", role, input.status ?? "active"],
-    );
-    return publicUser(result.rows[0]);
+    const [row] = await db
+      .insert(appUsers)
+      .values({
+        id: randomUUID(),
+        username: input.username,
+        email: input.email,
+        passwordHash: hash,
+        displayName: input.displayName ?? "",
+        role,
+        status: input.status ?? "active",
+      })
+      .returning();
+    return publicUser(row);
   } catch (e) {
     throw uniqueError(e);
   }
 }
 
-export async function findByLogin(login: string): Promise<(UserRow & { password_hash: string }) | undefined> {
-  await ensureSchema();
-  const pool = await userPool();
-  const result = await pool.query<UserRow & { password_hash: string }>(
-    "SELECT * FROM app_users WHERE username = $1 OR lower(email) = lower($1) LIMIT 1",
-    [login],
-  );
-  return result.rows[0];
+export async function findByLogin(login: string): Promise<AppUserRow | undefined> {
+  await ensureSchemaReady();
+  const db = await getDb();
+  const [row] = await db
+    .select()
+    .from(appUsers)
+    .where(or(eq(appUsers.username, login), sql`lower(${appUsers.email}) = lower(${login})`))
+    .limit(1);
+  return row;
 }
 
 export async function findById(id: string): Promise<PublicUser | undefined> {
   assertUuid(id);
-  await ensureSchema();
-  const pool = await userPool();
-  const result = await pool.query<UserRow>("SELECT * FROM app_users WHERE id = $1", [id]);
-  return result.rows[0] ? publicUser(result.rows[0]) : undefined;
+  await ensureSchemaReady();
+  const db = await getDb();
+  const [row] = await db.select().from(appUsers).where(eq(appUsers.id, id));
+  return row ? publicUser(row) : undefined;
 }
 
 export async function listUsers(opts: {
@@ -267,38 +192,36 @@ export async function listUsers(opts: {
   limit: number;
   offset: number;
 }): Promise<{ users: PublicUser[]; total: number; admins: number; disabled: number }> {
-  await ensureSchema();
-  const pool = await userPool();
-  const where: string[] = [];
-  const args: unknown[] = [];
+  await ensureSchemaReady();
+  const db = await getDb();
+
+  const filters: SQL[] = [];
   if (opts.q) {
-    args.push(`%${opts.q}%`);
-    where.push(`(username ILIKE $${args.length} OR email ILIKE $${args.length} OR display_name ILIKE $${args.length})`);
+    const like = `%${opts.q}%`;
+    filters.push(
+      or(
+        sql`${appUsers.username} ilike ${like}`,
+        sql`${appUsers.email} ilike ${like}`,
+        sql`${appUsers.displayName} ilike ${like}`,
+      )!,
+    );
   }
-  if (opts.role) {
-    args.push(opts.role);
-    where.push(`role = $${args.length}`);
-  }
-  if (opts.status) {
-    args.push(opts.status);
-    where.push(`status = $${args.length}`);
-  }
-  const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const [rows, total, admins, disabled] = await Promise.all([
-    pool.query<UserRow>(`SELECT * FROM app_users ${clause} ORDER BY created_at DESC LIMIT $${args.length + 1} OFFSET $${args.length + 2}`, [
-      ...args,
-      opts.limit,
-      opts.offset,
-    ]),
-    pool.query<{ n: number }>(`SELECT count(*)::int AS n FROM app_users ${clause}`, args),
-    pool.query<{ n: number }>("SELECT count(*)::int AS n FROM app_users WHERE role = 'admin'"),
-    pool.query<{ n: number }>("SELECT count(*)::int AS n FROM app_users WHERE status = 'disabled'"),
+  if (opts.role) filters.push(eq(appUsers.role, opts.role));
+  if (opts.status) filters.push(eq(appUsers.status, opts.status));
+  const where = filters.length ? and(...filters) : undefined;
+
+  const [rows, [totalRow], [adminsRow], [disabledRow]] = await Promise.all([
+    db.select().from(appUsers).where(where).orderBy(desc(appUsers.createdAt)).limit(opts.limit).offset(opts.offset),
+    db.select({ n: sql<number>`count(*)::int` }).from(appUsers).where(where),
+    db.select({ n: sql<number>`count(*)::int` }).from(appUsers).where(eq(appUsers.role, "admin")),
+    db.select({ n: sql<number>`count(*)::int` }).from(appUsers).where(eq(appUsers.status, "disabled")),
   ]);
+
   return {
-    users: rows.rows.map(publicUser),
-    total: total.rows[0]?.n ?? 0,
-    admins: admins.rows[0]?.n ?? 0,
-    disabled: disabled.rows[0]?.n ?? 0,
+    users: rows.map(publicUser),
+    total: totalRow?.n ?? 0,
+    admins: adminsRow?.n ?? 0,
+    disabled: disabledRow?.n ?? 0,
   };
 }
 
@@ -308,29 +231,26 @@ export async function updateUser(
   actorId: string,
 ): Promise<PublicUser> {
   assertUuid(id);
-  await ensureSchema();
-  const pool = await userPool();
-  const sets: string[] = [];
-  const args: unknown[] = [];
-  const add = (column: string, value: unknown) => {
-    args.push(value);
-    sets.push(`${column} = $${args.length}`);
-  };
-  if (patch.username !== undefined) add("username", patch.username);
-  if (patch.email !== undefined) add("email", patch.email);
-  if (patch.displayName !== undefined) add("display_name", patch.displayName);
-  if (patch.role !== undefined) add("role", patch.role);
-  if (patch.status !== undefined) add("status", patch.status);
-  if (patch.password !== undefined) add("password_hash", await hashPassword(patch.password));
-  if (!sets.length) throw new UserError("没有需要更新的字段", 400);
-  args.push(id);
+  await ensureSchemaReady();
+  const db = await getDb();
+
+  const values: Partial<typeof appUsers.$inferInsert> = {};
+  if (patch.username !== undefined) values.username = patch.username;
+  if (patch.email !== undefined) values.email = patch.email;
+  if (patch.displayName !== undefined) values.displayName = patch.displayName;
+  if (patch.role !== undefined) values.role = patch.role;
+  if (patch.status !== undefined) values.status = patch.status;
+  if (patch.password !== undefined) values.passwordHash = await hashPassword(patch.password);
+  if (!Object.keys(values).length) throw new UserError("没有需要更新的字段", 400);
+
   try {
-    const result = await pool.query<UserRow>(
-      `UPDATE app_users SET ${sets.join(", ")}, updated_at = now() WHERE id = $${args.length} RETURNING *`,
-      args,
-    );
-    if (!result.rows[0]) throw new UserError("用户不存在", 404);
-    const user = publicUser(result.rows[0]);
+    const [row] = await db
+      .update(appUsers)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(appUsers.id, id))
+      .returning();
+    if (!row) throw new UserError("用户不存在", 404);
+    const user = publicUser(row);
     await logAction(actorId, "update", id, Object.keys(patch));
     return user;
   } catch (e) {
@@ -340,40 +260,43 @@ export async function updateUser(
 
 export async function deleteUser(id: string, actorId: string): Promise<void> {
   assertUuid(id);
-  await ensureSchema();
-  const pool = await userPool();
-  const result = await pool.query("DELETE FROM app_users WHERE id = $1", [id]);
-  if (!result.rowCount) throw new UserError("用户不存在", 404);
+  await ensureSchemaReady();
+  const db = await getDb();
+  const rows = await db.delete(appUsers).where(eq(appUsers.id, id)).returning({ id: appUsers.id });
+  if (!rows.length) throw new UserError("用户不存在", 404);
   await logAction(actorId, "delete", id, {});
 }
 
 export async function touchLogin(id: string): Promise<void> {
-  const pool = await userPool();
-  await pool.query("UPDATE app_users SET last_login_at = now() WHERE id = $1", [id]);
+  const db = await getDb();
+  await db.update(appUsers).set({ lastLoginAt: new Date() }).where(eq(appUsers.id, id));
 }
 
 export async function logAction(actorId: string | null, action: string, targetId: string | null, detail: unknown): Promise<void> {
-  const pool = await userPool();
-  await pool.query(
-    "INSERT INTO user_audit_log (actor_id, action, target_id, detail) VALUES ($1,$2,$3,$4::jsonb)",
-    [actorId, action, targetId, JSON.stringify(detail ?? {})],
-  );
+  const db = await getDb();
+  await db.insert(userAuditLog).values({
+    actorId,
+    action,
+    targetId,
+    detail: (detail ?? {}) as Record<string, unknown>,
+  });
 }
 
 export async function listAudit(limit: number): Promise<Array<{ id: string; action: string; actorId: string | null; targetId: string | null; detail: unknown; createdAt: string }>> {
-  await ensureSchema();
-  const pool = await userPool();
-  const result = await pool.query<{ id: string; action: string; actor_id: string | null; target_id: string | null; detail: unknown; created_at: Date }>(
-    "SELECT * FROM user_audit_log ORDER BY created_at DESC LIMIT $1",
-    [Math.min(Math.max(limit, 1), 100)],
-  );
-  return result.rows.map((r) => ({
+  await ensureSchemaReady();
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(userAuditLog)
+    .orderBy(desc(userAuditLog.createdAt))
+    .limit(Math.min(Math.max(limit, 1), 100));
+  return rows.map((r) => ({
     id: String(r.id),
     action: r.action,
-    actorId: r.actor_id,
-    targetId: r.target_id,
+    actorId: r.actorId,
+    targetId: r.targetId,
     detail: r.detail,
-    createdAt: iso(r.created_at)!,
+    createdAt: iso(r.createdAt)!,
   }));
 }
 
@@ -381,7 +304,7 @@ const hashToken = (token: string): string => createHash("sha256").update(token).
 
 export function readSessionToken(request: Request): string | undefined {
   const cookie = request.headers.get("cookie") ?? "";
-  const match = cookie.match(/(?:^|;\s*)mf_session=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)mt_session=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
@@ -391,37 +314,47 @@ export function sessionCookie(token: string, maxAge: number): string {
 }
 
 export async function createSession(userId: string): Promise<string> {
-  await ensureSchema();
-  const pool = await userPool();
+  await ensureSchemaReady();
+  const db = await getDb();
   const token = randomBytes(32).toString("base64url");
   const maxAge = SESSION_DAYS * 24 * 60 * 60;
-  await pool.query(
-    `INSERT INTO user_sessions (token_hash, user_id, expires_at) VALUES ($1,$2, now() + interval '${maxAge} seconds')`,
-    [hashToken(token), userId],
-  );
+  await db.insert(userSessions).values({
+    tokenHash: hashToken(token),
+    userId,
+    expiresAt: new Date(Date.now() + maxAge * 1000),
+  });
   return token;
 }
 
 export async function sessionUser(request: Request): Promise<PublicUser | undefined> {
   const token = readSessionToken(request);
   if (!token) return undefined;
-  await ensureSchema();
-  const pool = await userPool();
-  const result = await pool.query<UserRow>(
-    `SELECT u.* FROM user_sessions s JOIN app_users u ON u.id = s.user_id
-     WHERE s.token_hash = $1 AND s.expires_at > now() AND u.status = 'active'`,
-    [hashToken(token)],
-  );
-  if (!result.rows[0]) return undefined;
-  pool.query("UPDATE user_sessions SET last_seen_at = now() WHERE token_hash = $1", [hashToken(token)]).catch(() => {});
-  return publicUser(result.rows[0]);
+  await ensureSchemaReady();
+  const db = await getDb();
+  const [row] = await db
+    .select({ user: appUsers })
+    .from(userSessions)
+    .innerJoin(appUsers, eq(appUsers.id, userSessions.userId))
+    .where(
+      and(
+        eq(userSessions.tokenHash, hashToken(token)),
+        sql`${userSessions.expiresAt} > now()`,
+        eq(appUsers.status, "active"),
+      ),
+    );
+  if (!row) return undefined;
+  db.update(userSessions)
+    .set({ lastSeenAt: new Date() })
+    .where(eq(userSessions.tokenHash, hashToken(token)))
+    .catch(() => {});
+  return publicUser(row.user);
 }
 
 export async function deleteSession(request: Request): Promise<void> {
   const token = readSessionToken(request);
   if (!token) return;
-  const pool = await userPool();
-  await pool.query("DELETE FROM user_sessions WHERE token_hash = $1", [hashToken(token)]);
+  const db = await getDb();
+  await db.delete(userSessions).where(eq(userSessions.tokenHash, hashToken(token)));
 }
 
 export const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60;

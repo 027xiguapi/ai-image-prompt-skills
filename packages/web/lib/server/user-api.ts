@@ -95,7 +95,7 @@ export async function handleUserApi(request: Request, pathname: string, method: 
       const password = String(body.password ?? "");
       if (!login || !password) return json(400, { error: "请输入账号和密码" });
       const row = await findByLogin(login);
-      if (!row || !(await verifyPassword(password, row.password_hash))) return json(401, { error: "账号或密码错误" });
+      if (!row || !(await verifyPassword(password, row.passwordHash))) return json(401, { error: "账号或密码错误" });
       if (row.status !== "active") return json(403, { error: "账号已被停用" });
       await touchLogin(row.id);
       await ensureAccount(row.id).catch(() => undefined);
@@ -106,7 +106,7 @@ export async function handleUserApi(request: Request, pathname: string, method: 
 
     if (method === "POST" && pathname === "/auth/logout") {
       await deleteSession(request);
-      return json(200, { ok: true }, { "set-cookie": `mf_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` });
+      return json(200, { ok: true }, { "set-cookie": `mt_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` });
     }
 
     if (method === "GET" && pathname === "/auth/me") {

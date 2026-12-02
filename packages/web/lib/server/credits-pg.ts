@@ -2,67 +2,31 @@
  * PostgreSQL 积分钱包：账户 / 流水 / 积分包 / 订单。
  *
  * 与 QQ 那套 studio/accounts.json 的本地积分并存：
- *   - 账号密码登录（mf_session）走这里的 PG 积分
- *   - QQ 登录（mf_qq_session）仍走 CreditsStore
- * 余额更新全部用单条 SQL 的 CTE 原子完成，避免并发扣成负数。
+ *   - 账号密码登录（mt_session）走这里的 PG 积分
+ *   - QQ 登录（mt_qq_session）仍走 CreditsStore
+ * 余额变动保留单条 SQL 的 CTE 写法（drizzle sql 模板），保证并发下不会扣成负数。
  */
 import { randomUUID } from "node:crypto";
-import { userPool, UserError } from "./users";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { ensureSchemaReady, getDb } from "./db";
+import { UserError } from "./errors";
+import {
+  appUsers,
+  creditAccounts,
+  creditLedger,
+  creditOrders,
+  creditPackages,
+  type CreditAccountRow,
+  type CreditLedgerRow,
+  type CreditOrderRow,
+  type CreditPackageRow,
+} from "./schema";
 
 export type PackageStatus = "active" | "off";
 export type OrderStatus = "pending" | "paid" | "cancelled" | "refunded";
 
 /** 新账号注册赠送积分 */
 export const INITIAL_CREDITS = 100;
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS credit_accounts (
-  user_id     uuid PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,
-  balance     integer NOT NULL DEFAULT 0 CHECK (balance >= 0),
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS credit_ledger (
-  id            bigserial PRIMARY KEY,
-  user_id       uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  delta         integer NOT NULL,
-  reason        text NOT NULL,
-  balance_after integer NOT NULL,
-  ref           text,
-  order_id      uuid UNIQUE,
-  actor_id      uuid,
-  created_at    timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_credit_ledger_user ON credit_ledger(user_id, created_at DESC);
-CREATE TABLE IF NOT EXISTS credit_packages (
-  id          uuid PRIMARY KEY,
-  code        varchar(32) NOT NULL UNIQUE,
-  name        varchar(64) NOT NULL,
-  credits     integer NOT NULL CHECK (credits > 0),
-  price_cents integer NOT NULL CHECK (price_cents >= 0),
-  description varchar(255) NOT NULL DEFAULT '',
-  status      text NOT NULL DEFAULT 'active' CHECK (status IN ('active','off')),
-  sort_order  integer NOT NULL DEFAULT 0,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS credit_orders (
-  id            uuid PRIMARY KEY,
-  order_no      varchar(32) NOT NULL UNIQUE,
-  user_id       uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  package_id    uuid NOT NULL REFERENCES credit_packages(id),
-  package_code  varchar(32) NOT NULL,
-  package_name  varchar(64) NOT NULL,
-  credits       integer NOT NULL CHECK (credits > 0),
-  price_cents   integer NOT NULL CHECK (price_cents >= 0),
-  status        text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','cancelled','refunded')),
-  payment_method text NOT NULL DEFAULT '',
-  payment_ref    text NOT NULL DEFAULT '',
-  created_at    timestamptz NOT NULL DEFAULT now(),
-  paid_at       timestamptz
-);
-CREATE INDEX IF NOT EXISTS idx_credit_orders_user ON credit_orders(user_id, created_at DESC);
-`;
 
 const SEED_PACKAGES = [
   { code: "trial", name: "体验包", credits: 100, priceCents: 990, description: "试水创作，约 50 次生成", sortOrder: 10 },
@@ -73,17 +37,15 @@ const SEED_PACKAGES = [
 
 let ready: Promise<void> | undefined;
 
+/** 探测表结构 + 幂等播种套餐（建表由 drizzle-kit 迁移负责） */
 export async function ensureCreditsSchema(): Promise<void> {
   return (ready ??= (async () => {
-    const pool = await userPool();
-    await pool.query(SCHEMA);
-    for (const p of SEED_PACKAGES) {
-      await pool.query(
-        `INSERT INTO credit_packages (id, code, name, credits, price_cents, description, sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code) DO NOTHING`,
-        [randomUUID(), p.code, p.name, p.credits, p.priceCents, p.description, p.sortOrder],
-      );
-    }
+    await ensureSchemaReady();
+    const db = await getDb();
+    await db
+      .insert(creditPackages)
+      .values(SEED_PACKAGES.map((p) => ({ id: randomUUID(), ...p })))
+      .onConflictDoNothing({ target: creditPackages.code });
   })().catch((e) => {
     ready = undefined;
     throw e;
@@ -98,32 +60,34 @@ export const formatPrice = yuan;
 
 export type Account = { userId: string; balance: number; createdAt: string; updatedAt: string };
 
+function toAccount(row: CreditAccountRow): Account {
+  return {
+    userId: row.userId,
+    balance: row.balance,
+    createdAt: iso(row.createdAt)!,
+    updatedAt: iso(row.updatedAt)!,
+  };
+}
+
 export async function accountOf(userId: string): Promise<Account | null> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<{ user_id: string; balance: number; created_at: Date; updated_at: Date }>(
-    "SELECT * FROM credit_accounts WHERE user_id = $1",
-    [userId],
-  );
-  const row = r.rows[0];
-  return row
-    ? { userId: row.user_id, balance: row.balance, createdAt: iso(row.created_at)!, updatedAt: iso(row.updated_at)! }
-    : null;
+  const db = await getDb();
+  const [row] = await db.select().from(creditAccounts).where(eq(creditAccounts.userId, userId));
+  return row ? toAccount(row) : null;
 }
 
 /** 首次访问时开户并入账赠送积分；已开户则原样返回 */
 export async function ensureAccount(userId: string): Promise<Account> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  await pool.query(
-    `WITH ins AS (
-       INSERT INTO credit_accounts (user_id, balance) VALUES ($1, $2)
-       ON CONFLICT (user_id) DO NOTHING RETURNING user_id
-     )
-     INSERT INTO credit_ledger (user_id, delta, reason, balance_after)
-     SELECT user_id, $2, '注册赠送', $2 FROM ins`,
-    [userId, INITIAL_CREDITS],
-  );
+  const db = await getDb();
+  await db.execute(sql`
+    with ins as (
+      insert into credit_accounts (user_id, balance) values (${userId}, ${INITIAL_CREDITS})
+      on conflict (user_id) do nothing returning user_id
+    )
+    insert into credit_ledger (user_id, delta, reason, balance_after)
+    select user_id, ${INITIAL_CREDITS}, '注册赠送', ${INITIAL_CREDITS} from ins
+  `);
   return (await accountOf(userId))!;
 }
 
@@ -139,50 +103,35 @@ export type LedgerItem = {
   createdAt: string;
 };
 
-type LedgerRow = {
-  id: string;
-  user_id: string;
-  delta: number;
-  reason: string;
-  balance_after: number;
-  ref: string | null;
-  order_id: string | null;
-  actor_id: string | null;
-  created_at: Date;
-};
-
-function toLedger(row: LedgerRow): LedgerItem {
+function toLedger(row: CreditLedgerRow): LedgerItem {
   return {
     id: String(row.id),
-    userId: row.user_id,
+    userId: row.userId,
     delta: row.delta,
     reason: row.reason,
-    balanceAfter: row.balance_after,
+    balanceAfter: row.balanceAfter,
     ref: row.ref,
-    orderId: row.order_id,
-    actorId: row.actor_id,
-    createdAt: iso(row.created_at)!,
+    orderId: row.orderId,
+    actorId: row.actorId,
+    createdAt: iso(row.createdAt)!,
   };
 }
 
 export async function listLedger(opts: { userId?: string; limit: number; offset: number }): Promise<{ items: LedgerItem[]; total: number }> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const args: unknown[] = [];
-  let where = "";
-  if (opts.userId) {
-    args.push(opts.userId);
-    where = "WHERE user_id = $1";
-  }
-  const [rows, count] = await Promise.all([
-    pool.query<LedgerRow>(`SELECT * FROM credit_ledger ${where} ORDER BY created_at DESC, id DESC LIMIT $${args.length + 1} OFFSET $${args.length + 2}`, [
-      ...args,
-      opts.limit,
-      opts.offset,
-    ]),
-    pool.query<{ n: number }>(`SELECT count(*)::int AS n FROM credit_ledger ${where}`, args),
+  const db = await getDb();
+  const where = opts.userId ? eq(creditLedger.userId, opts.userId) : undefined;
+  const [rows, [count]] = await Promise.all([
+    db
+      .select()
+      .from(creditLedger)
+      .where(where)
+      .orderBy(desc(creditLedger.createdAt), desc(creditLedger.id))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db.select({ n: sql<number>`count(*)::int` }).from(creditLedger).where(where),
   ]);
-  return { items: rows.rows.map(toLedger), total: count.rows[0]?.n ?? 0 };
+  return { items: rows.map(toLedger), total: count?.n ?? 0 };
 }
 
 /** 原子加减积分：delta 为负时余额不足会返回 null（不会扣成负数） */
@@ -196,20 +145,18 @@ export async function adjustCredits(opts: {
 }): Promise<Account | null> {
   await ensureCreditsSchema();
   if (!Number.isInteger(opts.delta) || opts.delta === 0) throw new UserError("积分变动必须是非零整数", 400);
-  const pool = await userPool();
-  const r = await pool.query<{ balance: number }>(
-    `WITH upd AS (
-       UPDATE credit_accounts SET balance = balance + $1, updated_at = now()
-       WHERE user_id = $2 AND balance + $1 >= 0
-       RETURNING user_id, balance
-     )
-     INSERT INTO credit_ledger (user_id, delta, reason, balance_after, ref, actor_id, order_id)
-     SELECT user_id, $1, $3, balance, $4, $5, $6 FROM upd
-     RETURNING balance_after AS balance`,
-    [opts.delta, opts.userId, opts.reason, opts.ref ?? null, opts.actorId ?? null, opts.orderId ?? null],
-  );
-  const row = r.rows[0];
-  if (!row) return null; // 余额不足或账户不存在
+  const db = await getDb();
+  const { rows } = await db.execute(sql`
+    with upd as (
+      update credit_accounts set balance = balance + ${opts.delta}, updated_at = now()
+      where user_id = ${opts.userId} and balance + ${opts.delta} >= 0
+      returning user_id, balance
+    )
+    insert into credit_ledger (user_id, delta, reason, balance_after, ref, actor_id, order_id)
+    select user_id, ${opts.delta}, ${opts.reason}, balance, ${opts.ref ?? null}, ${opts.actorId ?? null}, ${opts.orderId ?? null} from upd
+    returning balance_after as balance
+  `);
+  if (!rows.length) return null; // 余额不足或账户不存在
   return accountOf(opts.userId);
 }
 
@@ -236,49 +183,38 @@ export type CreditPackage = {
   updatedAt: string;
 };
 
-type PackageRow = {
-  id: string;
-  code: string;
-  name: string;
-  credits: number;
-  price_cents: number;
-  description: string;
-  status: PackageStatus;
-  sort_order: number;
-  created_at: Date;
-  updated_at: Date;
-};
-
-function toPackage(row: PackageRow): CreditPackage {
+function toPackage(row: CreditPackageRow): CreditPackage {
   return {
     id: row.id,
     code: row.code,
     name: row.name,
     credits: row.credits,
-    priceCents: row.price_cents,
-    priceLabel: yuan(row.price_cents),
+    priceCents: row.priceCents,
+    priceLabel: yuan(row.priceCents),
     description: row.description,
-    status: row.status,
-    sortOrder: row.sort_order,
-    createdAt: iso(row.created_at)!,
-    updatedAt: iso(row.updated_at)!,
+    status: row.status as PackageStatus,
+    sortOrder: row.sortOrder,
+    createdAt: iso(row.createdAt)!,
+    updatedAt: iso(row.updatedAt)!,
   };
 }
 
 export async function listPackages(onlyActive: boolean): Promise<CreditPackage[]> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<PackageRow>(
-    `SELECT * FROM credit_packages ${onlyActive ? "WHERE status = 'active'" : ""} ORDER BY sort_order, created_at`,
-  );
-  return r.rows.map(toPackage);
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(creditPackages)
+    .where(onlyActive ? eq(creditPackages.status, "active") : undefined)
+    .orderBy(creditPackages.sortOrder, creditPackages.createdAt);
+  return rows.map(toPackage);
 }
 
 export async function findPackage(code: string): Promise<CreditPackage | null> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<PackageRow>("SELECT * FROM credit_packages WHERE code = $1", [code]);
-  return r.rows[0] ? toPackage(r.rows[0]) : null;
+  const db = await getDb();
+  const [row] = await db.select().from(creditPackages).where(eq(creditPackages.code, code));
+  return row ? toPackage(row) : null;
 }
 
 export function normalizePackage(body: Record<string, unknown>, partial = false): Partial<Omit<CreditPackage, "id" | "priceLabel" | "createdAt" | "updatedAt">> {
@@ -333,14 +269,22 @@ export function normalizePackage(body: Record<string, unknown>, partial = false)
 
 export async function createPackage(input: ReturnType<typeof normalizePackage>): Promise<CreditPackage> {
   await ensureCreditsSchema();
-  const pool = await userPool();
+  const db = await getDb();
   try {
-    const r = await pool.query<PackageRow>(
-      `INSERT INTO credit_packages (id, code, name, credits, price_cents, description, status, sort_order)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-      [randomUUID(), input.code, input.name, input.credits, input.priceCents, input.description ?? "", input.status ?? "active", input.sortOrder ?? 0],
-    );
-    return toPackage(r.rows[0]);
+    const [row] = await db
+      .insert(creditPackages)
+      .values({
+        id: randomUUID(),
+        code: input.code!,
+        name: input.name!,
+        credits: input.credits!,
+        priceCents: input.priceCents!,
+        description: input.description ?? "",
+        status: input.status ?? "active",
+        sortOrder: input.sortOrder ?? 0,
+      })
+      .returning();
+    return toPackage(row);
   } catch (e) {
     if ((e as { code?: string }).code === "23505") throw new UserError("套餐编码已存在", 409);
     throw e;
@@ -349,29 +293,25 @@ export async function createPackage(input: ReturnType<typeof normalizePackage>):
 
 export async function updatePackage(code: string, patch: ReturnType<typeof normalizePackage>): Promise<CreditPackage> {
   await ensureCreditsSchema();
-  const sets: string[] = [];
-  const args: unknown[] = [];
-  const add = (col: string, v: unknown) => {
-    args.push(v);
-    sets.push(`${col} = $${args.length}`);
-  };
-  if (patch.code !== undefined) add("code", patch.code);
-  if (patch.name !== undefined) add("name", patch.name);
-  if (patch.credits !== undefined) add("credits", patch.credits);
-  if (patch.priceCents !== undefined) add("price_cents", patch.priceCents);
-  if (patch.description !== undefined) add("description", patch.description);
-  if (patch.status !== undefined) add("status", patch.status);
-  if (patch.sortOrder !== undefined) add("sort_order", patch.sortOrder);
-  if (!sets.length) throw new UserError("没有需要更新的字段", 400);
-  args.push(code);
-  const pool = await userPool();
+  const values: Partial<typeof creditPackages.$inferInsert> = {};
+  if (patch.code !== undefined) values.code = patch.code;
+  if (patch.name !== undefined) values.name = patch.name;
+  if (patch.credits !== undefined) values.credits = patch.credits;
+  if (patch.priceCents !== undefined) values.priceCents = patch.priceCents;
+  if (patch.description !== undefined) values.description = patch.description;
+  if (patch.status !== undefined) values.status = patch.status;
+  if (patch.sortOrder !== undefined) values.sortOrder = patch.sortOrder;
+  if (!Object.keys(values).length) throw new UserError("没有需要更新的字段", 400);
+
+  const db = await getDb();
   try {
-    const r = await pool.query<PackageRow>(
-      `UPDATE credit_packages SET ${sets.join(", ")}, updated_at = now() WHERE code = $${args.length} RETURNING *`,
-      args,
-    );
-    if (!r.rows[0]) throw new UserError("套餐不存在", 404);
-    return toPackage(r.rows[0]);
+    const [row] = await db
+      .update(creditPackages)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(creditPackages.code, code))
+      .returning();
+    if (!row) throw new UserError("套餐不存在", 404);
+    return toPackage(row);
   } catch (e) {
     if ((e as { code?: string }).code === "23505") throw new UserError("套餐编码已存在", 409);
     throw e;
@@ -397,7 +337,8 @@ export type Order = {
   paidAt: string | null;
 };
 
-type OrderRow = {
+/** db.execute 走原生 SQL，列名是 snake_case，单独一条映射 */
+type OrderRaw = {
   id: string;
   order_no: string;
   user_id: string;
@@ -413,7 +354,26 @@ type OrderRow = {
   paid_at: Date | null;
 };
 
-function toOrder(row: OrderRow): Order {
+function toOrder(row: CreditOrderRow): Order {
+  return {
+    id: row.id,
+    orderNo: row.orderNo,
+    userId: row.userId,
+    packageId: row.packageId,
+    packageCode: row.packageCode,
+    packageName: row.packageName,
+    credits: row.credits,
+    priceCents: row.priceCents,
+    priceLabel: yuan(row.priceCents),
+    status: row.status as OrderStatus,
+    paymentMethod: row.paymentMethod,
+    paymentRef: row.paymentRef,
+    createdAt: iso(row.createdAt)!,
+    paidAt: iso(row.paidAt),
+  };
+}
+
+function toOrderRaw(row: OrderRaw): Order {
   return {
     id: row.id,
     orderNo: row.order_no,
@@ -435,135 +395,147 @@ function toOrder(row: OrderRow): Order {
 function orderNo(): string {
   const d = new Date();
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  return `MF${stamp}${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+  return `MT${stamp}${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
 }
 
 export async function createOrder(userId: string, packageCode: string): Promise<Order> {
   await ensureCreditsSchema();
   const pkg = await findPackage(packageCode);
   if (!pkg || pkg.status !== "active") throw new UserError("套餐不存在或已下架", 404);
-  const pool = await userPool();
-  const r = await pool.query<OrderRow>(
-    `INSERT INTO credit_orders (id, order_no, user_id, package_id, package_code, package_name, credits, price_cents)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-    [randomUUID(), orderNo(), userId, pkg.id, pkg.code, pkg.name, pkg.credits, pkg.priceCents],
-  );
-  return toOrder(r.rows[0]);
+  const db = await getDb();
+  const [row] = await db
+    .insert(creditOrders)
+    .values({
+      id: randomUUID(),
+      orderNo: orderNo(),
+      userId,
+      packageId: pkg.id,
+      packageCode: pkg.code,
+      packageName: pkg.name,
+      credits: pkg.credits,
+      priceCents: pkg.priceCents,
+    })
+    .returning();
+  return toOrder(row);
 }
 
 export async function findOrder(id: string): Promise<Order | null> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<OrderRow>("SELECT * FROM credit_orders WHERE id = $1", [id]);
-  return r.rows[0] ? toOrder(r.rows[0]) : null;
+  const db = await getDb();
+  const [row] = await db.select().from(creditOrders).where(eq(creditOrders.id, id));
+  return row ? toOrder(row) : null;
 }
 
 /** 支付回调只带商户订单号（out_trade_no），按订单号反查 */
 export async function findOrderByNo(orderNo: string): Promise<Order | null> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<OrderRow>("SELECT * FROM credit_orders WHERE order_no = $1", [orderNo]);
-  return r.rows[0] ? toOrder(r.rows[0]) : null;
+  const db = await getDb();
+  const [row] = await db.select().from(creditOrders).where(eq(creditOrders.orderNo, orderNo));
+  return row ? toOrder(row) : null;
 }
 
 export async function listOrders(opts: { userId?: string; limit: number; offset: number }): Promise<{ items: Order[]; total: number }> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const args: unknown[] = [];
-  let where = "";
-  if (opts.userId) {
-    args.push(opts.userId);
-    where = "WHERE user_id = $1";
-  }
-  const [rows, count] = await Promise.all([
-    pool.query<OrderRow>(`SELECT * FROM credit_orders ${where} ORDER BY created_at DESC LIMIT $${args.length + 1} OFFSET $${args.length + 2}`, [
-      ...args,
-      opts.limit,
-      opts.offset,
-    ]),
-    pool.query<{ n: number }>(`SELECT count(*)::int AS n FROM credit_orders ${where}`, args),
+  const db = await getDb();
+  const where = opts.userId ? eq(creditOrders.userId, opts.userId) : undefined;
+  const [rows, [count]] = await Promise.all([
+    db
+      .select()
+      .from(creditOrders)
+      .where(where)
+      .orderBy(desc(creditOrders.createdAt))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db.select({ n: sql<number>`count(*)::int` }).from(creditOrders).where(where),
   ]);
-  return { items: rows.rows.map(toOrder), total: count.rows[0]?.n ?? 0 };
+  return { items: rows.map(toOrder), total: count?.n ?? 0 };
 }
 
 /** 确认支付：订单置为 paid 与积分入账在同一条 SQL 里完成，重复调用安全 */
 export async function payOrder(id: string, payment: { method?: string; ref?: string } = {}): Promise<Order> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<OrderRow>(
-    `WITH claim AS (
-       UPDATE credit_orders SET status = 'paid', paid_at = now(),
-              payment_method = $2, payment_ref = $3
-       WHERE id = $1 AND status = 'pending' RETURNING *
-     ),
-     upd AS (
-       UPDATE credit_accounts a SET balance = a.balance + c.credits, updated_at = now()
-       FROM claim c WHERE a.user_id = c.user_id RETURNING a.user_id, a.balance
-     ),
-     log AS (
-       INSERT INTO credit_ledger (user_id, delta, reason, balance_after, order_id, ref)
-       SELECT user_id, (SELECT credits FROM claim), '购买积分', balance, $1, $3 FROM upd RETURNING id
-     )
-     SELECT * FROM claim`,
-    [id, payment.method ?? "模拟支付", payment.ref ?? `PAY-${id.slice(0, 8)}`],
-  );
-  if (!r.rows[0]) {
-    const existing = await pool.query<OrderRow>("SELECT * FROM credit_orders WHERE id = $1", [id]);
-    if (!existing.rows[0]) throw new UserError("订单不存在", 404);
-    throw new UserError(`订单状态为 ${existing.rows[0].status}，无法重复支付`, 409);
+  const db = await getDb();
+  const { rows } = await db.execute(sql`
+    with claim as (
+      update credit_orders set status = 'paid', paid_at = now(),
+             payment_method = ${payment.method ?? "模拟支付"}, payment_ref = ${payment.ref ?? `PAY-${id.slice(0, 8)}`}
+      where id = ${id} and status = 'pending' returning *
+    ),
+    upd as (
+      update credit_accounts a set balance = a.balance + c.credits, updated_at = now()
+      from claim c where a.user_id = c.user_id returning a.user_id, a.balance
+    ),
+    log as (
+      insert into credit_ledger (user_id, delta, reason, balance_after, order_id, ref)
+      select user_id, (select credits from claim), '购买积分', balance, ${id}, ${payment.ref ?? `PAY-${id.slice(0, 8)}`} from upd returning id
+    )
+    select * from claim
+  `);
+  const row = rows[0] as unknown as OrderRaw | undefined;
+  if (!row) {
+    const [existing] = await db.select().from(creditOrders).where(eq(creditOrders.id, id));
+    if (!existing) throw new UserError("订单不存在", 404);
+    throw new UserError(`订单状态为 ${existing.status}，无法重复支付`, 409);
   }
-  return toOrder(r.rows[0]);
+  return toOrderRaw(row);
 }
 
 export async function cancelOrder(id: string): Promise<Order> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<OrderRow>(
-    "UPDATE credit_orders SET status = 'cancelled' WHERE id = $1 AND status = 'pending' RETURNING *",
-    [id],
-  );
-  if (!r.rows[0]) throw new UserError("订单不存在或已处理", 409);
-  return toOrder(r.rows[0]);
+  const db = await getDb();
+  const [row] = await db
+    .update(creditOrders)
+    .set({ status: "cancelled" })
+    .where(and(eq(creditOrders.id, id), eq(creditOrders.status, "pending")))
+    .returning();
+  if (!row) throw new UserError("订单不存在或已处理", 409);
+  return toOrder(row);
 }
 
 // ---------------- 管理视图 ----------------
 
 export async function listAccounts(opts: { limit: number; offset: number }): Promise<{ items: Array<Account & { username: string; email: string; displayName: string }>; total: number }> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const [rows, count] = await Promise.all([
-    pool.query<{ user_id: string; balance: number; created_at: Date; updated_at: Date; username: string; email: string; display_name: string }>(
-      `SELECT a.*, u.username, u.email, u.display_name FROM credit_accounts a
-       JOIN app_users u ON u.id = a.user_id ORDER BY a.balance DESC LIMIT $1 OFFSET $2`,
-      [opts.limit, opts.offset],
-    ),
-    pool.query<{ n: number }>("SELECT count(*)::int AS n FROM credit_accounts"),
+  const db = await getDb();
+  const [rows, [count]] = await Promise.all([
+    db
+      .select({
+        account: creditAccounts,
+        username: appUsers.username,
+        email: appUsers.email,
+        displayName: appUsers.displayName,
+      })
+      .from(creditAccounts)
+      .innerJoin(appUsers, eq(appUsers.id, creditAccounts.userId))
+      .orderBy(desc(creditAccounts.balance))
+      .limit(opts.limit)
+      .offset(opts.offset),
+    db.select({ n: sql<number>`count(*)::int` }).from(creditAccounts),
   ]);
   return {
-    items: rows.rows.map((r) => ({
-      userId: r.user_id,
-      balance: r.balance,
-      createdAt: iso(r.created_at)!,
-      updatedAt: iso(r.updated_at)!,
+    items: rows.map((r) => ({
+      ...toAccount(r.account),
       username: r.username,
       email: r.email,
-      displayName: r.display_name,
+      displayName: r.displayName,
     })),
-    total: count.rows[0]?.n ?? 0,
+    total: count?.n ?? 0,
   };
 }
 
 export async function walletStats(): Promise<{ accounts: number; totalBalance: number; paidOrders: number; pendingOrders: number; revenueCents: number }> {
   await ensureCreditsSchema();
-  const pool = await userPool();
-  const r = await pool.query<{ accounts: number; total_balance: number; paid_orders: number; pending_orders: number; revenue_cents: number }>(
-    `SELECT (SELECT count(*)::int FROM credit_accounts) AS accounts,
-            (SELECT coalesce(sum(balance),0)::int FROM credit_accounts) AS total_balance,
-            (SELECT count(*)::int FROM credit_orders WHERE status='paid') AS paid_orders,
-            (SELECT count(*)::int FROM credit_orders WHERE status='pending') AS pending_orders,
-            (SELECT coalesce(sum(price_cents),0)::int FROM credit_orders WHERE status='paid') AS revenue_cents`,
-  );
-  const row = r.rows[0];
+  const db = await getDb();
+  const { rows } = await db.execute(sql`
+    select (select count(*)::int from credit_accounts) as accounts,
+           (select coalesce(sum(balance),0)::int from credit_accounts) as total_balance,
+           (select count(*)::int from credit_orders where status = 'paid') as paid_orders,
+           (select count(*)::int from credit_orders where status = 'pending') as pending_orders,
+           (select coalesce(sum(price_cents),0)::int from credit_orders where status = 'paid') as revenue_cents
+  `);
+  const row = rows[0] as
+    | { accounts: number; total_balance: number; paid_orders: number; pending_orders: number; revenue_cents: number }
+    | undefined;
   return {
     accounts: row?.accounts ?? 0,
     totalBalance: row?.total_balance ?? 0,

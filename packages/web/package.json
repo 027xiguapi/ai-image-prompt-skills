@@ -11,7 +11,11 @@
     "next:dev": "next dev -p 3000",
     "next:build": "next build",
     "next:start": "next start -p 3000",
-    "db:init": "node scripts/init-db.mjs"
+    "db:init": "node scripts/init-db.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@milktea/executor-local": "workspace:*",
@@ -20,6 +24,7 @@
     "@milktea/studio": "workspace:*",
     "@webtoon/psd": "^0.4.0",
     "@ydesign/core": "0.4.4",
+    "drizzle-orm": "^0.45.4",
     "fabric": "^6.9.1",
     "jsbarcode": "^3.12.3",
     "lucide-react": "^1.84.0",
@@ -39,6 +44,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.6.0",
     "vite": "^8.4.0"

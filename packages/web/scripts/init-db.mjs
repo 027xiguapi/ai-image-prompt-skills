@@ -1,15 +1,16 @@
 /**
- * 一键初始化 MediaForge 用户系统的 PostgreSQL 环境：
- *   1. 用管理员连接创建 mediaforge 角色与数据库（已存在则跳过）
- *   2. 建表（幂等）
- *   3. 写入 packages/web/.env.local 的 DATABASE_URL
- *   4. 播种首个管理员（未指定密码时随机生成，只打印一次）
+ * 一键初始化 MilkTea 的 PostgreSQL 环境：
+ *   1. 用管理员连接创建 milktea 角色与数据库（已存在则跳过）
+ *   2. 写入 packages/web/.env.local 的 DATABASE_URL
+ *   3. 跑 drizzle-kit 迁移建表（表结构真源在 lib/server/schema.ts）
+ *   4. 播种积分套餐与首个管理员（未指定密码时随机生成，只打印一次）
  *
- * 用法：pnpm --filter @mediaforge/web db:init
- *   MF_ADMIN_DATABASE_URL=postgresql://postgres:PASS@127.0.0.1:5432/postgres
- *   DATABASE_URL=postgresql://mediaforge:PASS@127.0.0.1:5432/mediaforge   # 可选，覆盖自动生成
- *   MF_ADMIN_EMAIL / MF_ADMIN_PASSWORD / MF_ADMIN_USERNAME               # 可选
+ * 用法：pnpm --filter @milktea/web db:init
+ *   MT_ADMIN_DATABASE_URL=postgresql://postgres:PASS@127.0.0.1:5432/postgres
+ *   DATABASE_URL=postgresql://milktea:PASS@127.0.0.1:5432/milktea   # 可选，覆盖自动生成
+ *   MT_ADMIN_EMAIL / MT_ADMIN_PASSWORD / MT_ADMIN_USERNAME                # 可选
  */
+import { spawnSync } from "node:child_process";
 import { randomBytes, randomUUID, scrypt as scryptCb } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -22,93 +23,13 @@ const { Client } = pg;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = resolve(HERE, "..");
 const ENV_FILE = join(WEB_DIR, ".env.local");
+const DRIZZLE_KIT = join(WEB_DIR, "node_modules", "drizzle-kit", "bin.cjs");
 
-const ADMIN_URL = process.env.MF_ADMIN_DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
-const DB_NAME = process.env.MF_DB_NAME || "mediaforge";
-const DB_USER = process.env.MF_DB_USER || "mediaforge";
-const DB_PASS = process.env.MF_DB_PASSWORD || "mediaforge";
+const ADMIN_URL = process.env.MT_ADMIN_DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
+const DB_NAME = process.env.MT_DB_NAME || "milktea";
+const DB_USER = process.env.MT_DB_USER || "milktea";
+const DB_PASS = process.env.MT_DB_PASSWORD || "milktea";
 const TARGET_URL = process.env.DATABASE_URL || `postgresql://${DB_USER}:${encodeURIComponent(DB_PASS)}@127.0.0.1:5432/${DB_NAME}`;
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS app_users (
-  id            uuid PRIMARY KEY,
-  username      varchar(32)  NOT NULL UNIQUE,
-  email         varchar(255) NOT NULL UNIQUE,
-  password_hash text         NOT NULL,
-  display_name  varchar(64)  NOT NULL DEFAULT '',
-  role          text         NOT NULL DEFAULT 'user'  CHECK (role IN ('admin','user')),
-  status        text         NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
-  created_at    timestamptz  NOT NULL DEFAULT now(),
-  updated_at    timestamptz  NOT NULL DEFAULT now(),
-  last_login_at timestamptz
-);
-CREATE TABLE IF NOT EXISTS user_sessions (
-  token_hash   text PRIMARY KEY,
-  user_id      uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  expires_at   timestamptz NOT NULL,
-  created_at   timestamptz NOT NULL DEFAULT now(),
-  last_seen_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
-CREATE TABLE IF NOT EXISTS user_audit_log (
-  id         bigserial PRIMARY KEY,
-  actor_id   uuid,
-  action     text NOT NULL,
-  target_id  uuid,
-  detail     jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_user_audit_created ON user_audit_log(created_at DESC);
-`;
-
-const CREDITS_SCHEMA = `
-CREATE TABLE IF NOT EXISTS credit_accounts (
-  user_id     uuid PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,
-  balance     integer NOT NULL DEFAULT 0 CHECK (balance >= 0),
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS credit_ledger (
-  id            bigserial PRIMARY KEY,
-  user_id       uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  delta         integer NOT NULL,
-  reason        text NOT NULL,
-  balance_after integer NOT NULL,
-  ref           text,
-  order_id      uuid UNIQUE,
-  actor_id      uuid,
-  created_at    timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_credit_ledger_user ON credit_ledger(user_id, created_at DESC);
-CREATE TABLE IF NOT EXISTS credit_packages (
-  id          uuid PRIMARY KEY,
-  code        varchar(32) NOT NULL UNIQUE,
-  name        varchar(64) NOT NULL,
-  credits     integer NOT NULL CHECK (credits > 0),
-  price_cents integer NOT NULL CHECK (price_cents >= 0),
-  description varchar(255) NOT NULL DEFAULT '',
-  status      text NOT NULL DEFAULT 'active' CHECK (status IN ('active','off')),
-  sort_order  integer NOT NULL DEFAULT 0,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS credit_orders (
-  id             uuid PRIMARY KEY,
-  order_no       varchar(32) NOT NULL UNIQUE,
-  user_id        uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  package_id     uuid NOT NULL REFERENCES credit_packages(id),
-  package_code   varchar(32) NOT NULL,
-  package_name   varchar(64) NOT NULL,
-  credits        integer NOT NULL CHECK (credits > 0),
-  price_cents    integer NOT NULL CHECK (price_cents >= 0),
-  status         text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','cancelled','refunded')),
-  payment_method text NOT NULL DEFAULT '',
-  payment_ref    text NOT NULL DEFAULT '',
-  created_at     timestamptz NOT NULL DEFAULT now(),
-  paid_at        timestamptz
-);
-CREATE INDEX IF NOT EXISTS idx_credit_orders_user ON credit_orders(user_id, created_at DESC);
-`;
 
 const SEED_PACKAGES = [
   ["trial", "体验包", 100, 990, "试水创作，约 50 次生成", 10],
@@ -156,14 +77,27 @@ function writeEnv() {
   console.log(`✓ 写入 ${ENV_FILE}`);
 }
 
+/** 跑 drizzle-kit migrate，把 drizzle/ 下的迁移应用到当前库 */
+function runMigrations() {
+  const res = spawnSync(process.execPath, [DRIZZLE_KIT, "migrate"], {
+    cwd: WEB_DIR,
+    env: { ...process.env, DATABASE_URL: TARGET_URL },
+    encoding: "utf8",
+  });
+  const output = `${res.stdout ?? ""}${res.stderr ?? ""}`.trim();
+  if (res.status !== 0) throw new Error(`drizzle-kit migrate 失败：\n${output}`);
+  if (output) console.log(output);
+  console.log("✓ 数据库表结构已按 drizzle 迁移对齐");
+}
+
 async function main() {
   await ensureRoleAndDb();
   writeEnv();
+  runMigrations();
+
   const client = new Client({ connectionString: TARGET_URL });
   try {
     await client.connect();
-    await client.query(SCHEMA);
-    await client.query(CREDITS_SCHEMA);
     for (const [code, name, credits, priceCents, description, sortOrder] of SEED_PACKAGES) {
       await client.query(
         `INSERT INTO credit_packages (id, code, name, credits, price_cents, description, sort_order)
@@ -171,13 +105,13 @@ async function main() {
         [randomUUID(), code, name, credits, priceCents, description, sortOrder],
       );
     }
-    console.log("✓ 用户表 / 会话表 / 审计表 / 积分钱包表已就绪");
+    console.log("✓ 积分套餐已就绪");
 
-    const email = (process.env.MF_ADMIN_EMAIL || "admin@mediaforge.local").toLowerCase();
-    const username = process.env.MF_ADMIN_USERNAME || "admin";
+    const email = (process.env.MT_ADMIN_EMAIL || "admin@milktea.local").toLowerCase();
+    const username = process.env.MT_ADMIN_USERNAME || "admin";
     const exists = await client.query("SELECT 1 FROM app_users WHERE email = $1 OR username = $2", [email, username]);
     if (!exists.rowCount) {
-      const password = process.env.MF_ADMIN_PASSWORD || randomBytes(9).toString("base64url");
+      const password = process.env.MT_ADMIN_PASSWORD || randomBytes(9).toString("base64url");
       await client.query(
         `INSERT INTO app_users (id, username, email, password_hash, display_name, role, status)
          VALUES ($1,$2,$3,$4,$5,'admin','active')`,
@@ -196,7 +130,7 @@ async function main() {
   } finally {
     await client.end();
   }
-  console.log("\n完成。启动工作台：pnpm --filter @mediaforge/web dev");
+  console.log("\n完成。启动工作台：pnpm --filter @milktea/web dev");
 }
 
 main().catch((e) => {
