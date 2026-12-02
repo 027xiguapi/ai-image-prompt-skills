@@ -7,6 +7,7 @@ import { api, assetUrl, codeOf, fmtBytes, refUrl } from "@/lib/api";
 import type { CaseItem, CasesDoc, GalleryDoc, GalleryEntry, LightboxItem, RefsDoc, TplItem, TplsDoc } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
 import { MediaCard } from "@/components/MediaCard";
+import { TemplateCover } from "@/components/library/TemplateCover";
 import { ReactionButtons } from "@/components/ReactionButtons";
 import { useToast } from "@/components/Toast";
 
@@ -133,17 +134,20 @@ export function HomeView() {
 
   const tplCards = useMemo<Card[]>(
     () =>
-      tpls.items.map((t) => ({
-        kind: "tpl",
-        key: `tpl-${t.code}`,
-        code: t.code,
-        title: t.title,
-        desc: t.desc,
-        img: (t.thumbs && t.thumbs[0]) || (t.image ? refUrl(t.image) : ""),
-        aspect: t.aspect,
-        meta: `${t.category === "case" ? "案例模板" : t.category} · ${t.aspect} · ${t.actionId}`,
-        tpl: t,
-      })),
+      // CS 系列是从案例派生的同图模板，已经由「案例」tab 展示；这里只留真正手写的提示词模板
+      tpls.items
+        .filter((t) => t.category !== "case")
+        .map((t) => ({
+          kind: "tpl",
+          key: `tpl-${t.code}`,
+          code: t.code,
+          title: t.title,
+          desc: t.desc,
+          img: (t.thumbs && t.thumbs[0]) || (t.image ? refUrl(t.image) : ""),
+          aspect: t.aspect,
+          meta: `${t.category} · ${t.aspect} · ${t.actionId}`,
+          tpl: t,
+        })),
     [tpls.items],
   );
 
@@ -333,6 +337,17 @@ export function HomeView() {
             code={c.code}
             title={c.title}
             img={c.img}
+            cover={
+              c.kind === "tpl" ? (
+                <TemplateCover
+                  code={c.code}
+                  title={c.title}
+                  structure={c.tpl?.structure}
+                  light={c.tpl?.light}
+                  palette={c.tpl?.palette}
+                />
+              ) : undefined
+            }
             aspect={c.aspect}
             meta={c.meta}
             tagLabel={c.kind === "tpl" ? "模板" : c.kind === "case" ? "案例" : c.kind === "ref" ? "版式" : "我的"}

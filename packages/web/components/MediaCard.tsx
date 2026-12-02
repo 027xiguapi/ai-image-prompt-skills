@@ -14,6 +14,8 @@ export type MediaCardProps = {
   code: string;
   title: string;
   img?: string;
+  /** 没有图时用自定义封面代替（模板卡用文字封面，避免借案例图造成重复） */
+  cover?: ReactNode;
   /** 形如 "3:4"，决定图片框的宽高比；缺省按 1:1 */
   aspect?: string;
   /** 标题下方的副信息，如 "社媒卡 · 3:4" */
@@ -36,22 +38,23 @@ export function ratioOf(aspect?: string): number {
   return a > 0 && b > 0 ? a / b : 1;
 }
 
-export function MediaCard({ code, title, img, aspect, meta, tagLabel, tagTone, active, onCard, onOpenImage, actions }: MediaCardProps) {
+export function MediaCard({ code, title, img, cover, aspect, meta, tagLabel, tagTone, active, onCard, onOpenImage, actions }: MediaCardProps) {
+  const zoomable = Boolean(img && !cover && onOpenImage);
   return (
     <article className={`fcard${active ? " on" : ""}`} onClick={onCard}>
       <div
-        className={`fshot${img ? " hasimg" : ""}`}
+        className={`fshot${zoomable ? " hasimg" : ""}`}
         style={{ aspectRatio: String(ratioOf(aspect)) }}
         onClick={
-          img && onOpenImage
+          zoomable
             ? (ev) => {
                 ev.stopPropagation();
-                onOpenImage();
+                onOpenImage?.();
               }
             : undefined
         }
       >
-        {img ? <img src={img} alt={title} loading="lazy" /> : <span className="fph">无预览</span>}
+        {cover ?? (img ? <img src={img} alt={title} loading="lazy" /> : <span className="fph">无预览</span>)}
       </div>
       <div className="fcap">
         <div className="ftitle">

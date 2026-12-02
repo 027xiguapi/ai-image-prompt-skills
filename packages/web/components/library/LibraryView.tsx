@@ -8,6 +8,7 @@ import type { CaseItem, CaseSource, LightboxItem, RefType, TplItem } from "@/lib
 import { Lightbox } from "@/components/Lightbox";
 import { MediaCard } from "@/components/MediaCard";
 import { PromptDialog, type PromptDialogData } from "@/components/library/PromptDialog";
+import { TemplateCover } from "@/components/library/TemplateCover";
 import { ReactionButtons } from "@/components/ReactionButtons";
 import { useToast } from "@/components/Toast";
 
@@ -142,7 +143,8 @@ export function LibraryView() {
   const zoomList = useMemo<LightboxItem[]>(
     () =>
       items
-        .filter((x) => x.img)
+        // 模板卡不显示图片，也就不用进大图轮播，避免和借用的案例图串位
+        .filter((x) => x.img && x.kind !== "tpl")
         .map((x) => ({ src: x.img, caption: `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}` })),
     [items],
   );
@@ -290,6 +292,17 @@ export function LibraryView() {
               code={x.code}
               title={x.title}
               img={x.img || undefined}
+              cover={
+                x.kind === "tpl" ? (
+                  <TemplateCover
+                    code={x.code}
+                    title={x.title}
+                    structure={x.tpl?.structure}
+                    light={x.tpl?.light}
+                    palette={x.tpl?.palette}
+                  />
+                ) : undefined
+              }
               aspect={x.aspect}
               meta={`${x.catTitle || x.cat || LIB_KIND_SHORT[x.kind]} · ${x.aspect || "1:1"}`}
               tagLabel={LIB_KIND_SHORT[x.kind]}

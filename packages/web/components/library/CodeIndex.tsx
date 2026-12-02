@@ -4,7 +4,7 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** 3719 个 <a> 如果走 React 节点，dev 下的 flight 数据会膨胀到 2MB；拼成一段 HTML 只占几十 KB */
+/** 2000 多个 <a> 如果走 React 节点，dev 下的 flight 数据会膨胀到 1MB 以上；拼成一段 HTML 只占几十 KB */
 function linksOf(list: LibEntry[]): string {
   return list
     .map((e) => `<a href="/library/${esc(encodeURIComponent(e.code))}">${esc(e.code)}</a>`)

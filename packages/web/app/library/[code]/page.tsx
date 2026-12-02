@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { getLibraryData, type LibEntry } from "@/lib/server/api";
 
@@ -36,6 +36,15 @@ async function findEntry(code: string): Promise<LibEntry | undefined> {
   const { entries } = await getLibraryData();
   const key = decodeURIComponent(code).toLowerCase();
   return entries.find((e) => e.code.toLowerCase() === key);
+}
+
+/**
+ * CS 系列模板是案例的镜像（同图同正文），图库里已合并成案例条目。
+ * 老链接 /library/CS-0001 用 301 落到对应案例页，保住已经在 sitemap / 搜索结果里的地址。
+ */
+async function aliasTarget(code: string): Promise<string | undefined> {
+  const { aliases } = await getLibraryData();
+  return aliases[decodeURIComponent(code).toLowerCase()];
 }
 
 /** 相关推荐：同分类 + 关键词重叠 + 同画幅 */
@@ -96,7 +105,11 @@ export default async function EntryPage({ params }: Props) {
   const { entries } = await getLibraryData();
   const e = await findEntry(code);
 
-  if (!e) notFound();
+  if (!e) {
+    const target = await aliasTarget(code);
+    if (target) permanentRedirect(`/library/${encodeURIComponent(target)}`);
+    notFound();
+  }
 
   const kindLabel = `${KIND_LABEL[e.kind]}提示词`;
   const remix = `${e.kind}:${encodeURIComponent(e.code)}`;

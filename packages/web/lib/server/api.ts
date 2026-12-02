@@ -307,6 +307,8 @@ async function loadTemplateData(): Promise<TplPack> {
   } catch {
     /* 图库缺失时模板照常返回 */
   }
+  // 样张图全局只借一次：不然同分类的模板会反复拿到同一张案例图，列表里看着像重复条目
+  const usedThumbs = new Set<string>();
   const pickThumbs = (category: string, text: string, seed: number): string[] => {
     const arr = caseBuckets[category] ?? [];
     if (!arr.length) return [];
@@ -320,8 +322,10 @@ async function loadTemplateData(): Promise<TplPack> {
     const out: string[] = [];
     for (const s of scored) {
       if (out.length >= 2) break;
-      if (!out.includes(s.url)) out.push(s.url);
+      if (usedThumbs.has(s.url) || out.includes(s.url)) continue;
+      out.push(s.url);
     }
+    for (const u of out) usedThumbs.add(u);
     return out;
   };
   for (const file of files) {
@@ -364,7 +368,7 @@ async function buildTemplates(url: URL): Promise<Response> {
     const limit = Number(url.searchParams.get("limit") ?? 0);
     const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
 
-    let list = items;
+    let list = items.filter((x) => x.category !== "case");
     if (category && category !== "all") list = list.filter((x) => x.category === category);
     if (qs) {
       list = list.filter((x) =>
@@ -377,7 +381,8 @@ async function buildTemplates(url: URL): Promise<Response> {
     return json(200, {
       version: "0.5.0",
       note: "提示词模板改编自公开的 prompt 合集，品牌与工作室名已替换为风格描述；使用前请自行核对与调整。",
-      categories,
+      // CS 系列是案例镜像（图/正文都一样），已并入图库与首页的「案例」条目，模板库只留手写模板
+      categories: categories.filter((c) => c.id !== "case"),
       items: page,
       total,
       offset,
@@ -494,12 +499,21 @@ export type LibEntry = {
   actionId: string;
   specId: string;
   keywords: string[];
-  ref?: unknown;
+  /** 案例条目上挂的派生模板参数（结构 / 光影 / 配色 / 情绪），来自 CS 系列 */
   tpl?: unknown;
+  /** 同一张图的旧编号（CS-xxxx），独立页用它 301 到当前条目 */
+  alias?: string[];
+  ref?: unknown;
   kase?: unknown;
 };
 
-export type LibraryData = { entries: LibEntry[]; catTitles: Record<string, string>; sources: unknown[] };
+export type LibraryData = {
+  entries: LibEntry[];
+  catTitles: Record<string, string>;
+  sources: unknown[];
+  /** 旧编号 → 现行编号，小写，供 /library/[code] 做永久跳转 */
+  aliases: Record<string, string>;
+};
 
 let libCache: LibraryData | null = null;
 
@@ -517,6 +531,13 @@ export async function getLibraryData(): Promise<LibraryData> {
 
     const entries: LibEntry[] = [];
     const layouts = await loadLayouts();
+    // CS 系列模板是案例的镜像：图、标题、正文都同源，图库里再出一张卡就是同一张图重复两次。
+    // 这里按图片路径建索引，只保留案例条目并把模板参数挂上去，模板编号记进 aliases 供旧链接跳转。
+    const caseTplByImage = new Map<string, TplEntry>();
+    for (const t of tpls.items) {
+      if (t.category === "case" && typeof t.image === "string") caseTplByImage.set(t.image, t);
+    }
+    const aliases: Record<string, string> = {};
     for (const t of refs.types ?? []) {
       const cat = String(t.category ?? "");
       const file = String(t.file ?? "");
@@ -541,6 +562,8 @@ export async function getLibraryData(): Promise<LibraryData> {
       });
     }
     for (const t of tpls.items) {
+      // CS 系列（category = case）不单独出卡：下面案例条目会合并它的参数
+      if (t.category === "case") continue;
       entries.push({
         kind: "tpl",
         code: t.code,
@@ -548,7 +571,8 @@ export async function getLibraryData(): Promise<LibraryData> {
         catKey: t.category,
         catTitle: tpls.categories.find((c) => c.id === t.category)?.title ?? t.category,
         title: t.title ?? t.code,
-        img: (t.thumbs && t.thumbs[0]) || (t.image ? `/api/refs/${t.image}` : ""),
+        // 模板没有自己的图，也不再借案例样张当封面（会和案例条目撞图），前端用文字封面渲染
+        img: "",
         aspect: t.aspect ?? "",
         hay: `${t.code} ${t.title ?? ""} ${t.desc ?? ""} ${(t.keywords ?? []).join(" ")} ${t.template ?? ""}`.toLowerCase(),
         prompt: t.template ?? t.desc ?? "",
@@ -562,6 +586,9 @@ export async function getLibraryData(): Promise<LibraryData> {
       const cat = String(c.category ?? "");
       const file = String(c.file ?? "");
       const combo = CASE_COMBO[cat] ?? { actionId: "A-001", specId: "SP-01" };
+      const tpl = file ? caseTplByImage.get(file) : undefined;
+      const tplCode = tpl ? String(tpl.code) : "";
+      if (tplCode) aliases[tplCode.toLowerCase()] = String(c.id);
       entries.push({
         kind: "case",
         code: String(c.id),
@@ -571,11 +598,13 @@ export async function getLibraryData(): Promise<LibraryData> {
         title: String(c.title ?? c.id),
         img: file ? `/api/refs/${file}` : "",
         aspect: c.w && c.h ? `${c.w}:${c.h}` : "",
-        hay: `${c.id} ${c.title ?? ""} ${c.prompt ?? ""} ${c.source ?? ""}`.toLowerCase(),
+        hay: `${c.id} ${tplCode} ${c.title ?? ""} ${c.prompt ?? ""} ${c.source ?? ""}`.toLowerCase(),
         prompt: String(c.prompt ?? ""),
         actionId: combo.actionId,
         specId: combo.specId,
         keywords: [String(c.category ?? ""), String(c.source ?? "")].filter(Boolean),
+        ...(tpl ? { tpl } : {}),
+        ...(tplCode ? { alias: [tplCode] } : {}),
         kase: c,
       });
     }
@@ -584,10 +613,10 @@ export async function getLibraryData(): Promise<LibraryData> {
     for (const c of tpls.categories) catTitles[c.id] = c.title;
     for (const [k, v] of Object.entries(CASE_TITLE)) if (!catTitles[k]) catTitles[k] = v;
 
-    libCache = { entries, catTitles, sources: cases.sources ?? [] };
+    libCache = { entries, catTitles, sources: cases.sources ?? [], aliases };
     return libCache;
   } catch {
-    return { entries: [], catTitles: {}, sources: [] };
+    return { entries: [], catTitles: {}, sources: [], aliases: {} };
   }
 }
 
