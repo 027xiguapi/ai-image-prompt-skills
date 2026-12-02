@@ -1,10 +1,26 @@
 # 奶茶圈
 
-> 对外品牌叫**奶茶圈**；引擎与代码标识仍是 `mediaforge`（包名 `@mediaforge/*`、`mediaforge.config.json`、MCP / SKILL 包名）。
-> 名字只换在用户看得见的地方，仓库标识不动——这样 `import "@mediaforge/kernel"` 不会被品牌改名波及。
+> 对外品牌叫**奶茶圈**；GitHub 仓库名 `ai-image-prompt-skills`；引擎与代码标识仍是 `mediaforge`（包名 `@mediaforge/*`、`mediaforge.config.json`、MCP / SKILL 包名）。
+> 名字只换在用户看得见的地方，代码标识不动——这样 `import "@mediaforge/kernel"` 不会被品牌 / 仓库改名波及。
 
 跨 Agent 的结构化媒体编排框架：**图片 / 视频 / 音频三个领域模块 + 一套共享内核**。
 融合 [handraw-style](https://github.com/yang0/handraw-style) 的编号规约、[dsh-images](https://github.com/kadaliao/dsh-images) 的执行与画廊、[dsh-drawai](https://github.com/fourzkw/dsh-drawai) 的时间轴与画布。
+
+[English](docs/README_EN.md)
+
+![奶茶圈工作台演示](docs/assets/demo.gif)
+
+### 两条安装命令
+
+```bash
+# 一条命令装 WorkBuddy Skill 包（12 个 skill + MCP 入口）
+curl -fsSL https://raw.githubusercontent.com/027xiguapi/ai-image-prompt-skills/main/scripts/install.mjs | node
+
+# 一条命令拉起工作台（页面 + /api 同进程）
+git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills && pnpm install && pnpm --filter @mediaforge/web dev
+```
+
+安装脚本是幂等的：下载最新 WorkBuddy 发布包，把 skill 装到 `~/.workbuddy-ai/skills/`、MCP bundle 装到 `~/.workbuddy-ai/mcp/`，并合并写入 `~/.workbuddy-ai/mcp.json`，不动其他 server。手动安装见 [`docs/01-接入指南.md`](docs/01-接入指南.md)。
 
 **一句话**：不让模型自由写提示词，改成「选编号 → 校验 → 编译成模型请求体」，一套内核分发到 SKILL 包 / OpenClaw 插件 / DSH Cordis 桥接 / MCP Server / 工作台页面。
 
@@ -185,7 +201,7 @@ node packages/gateway/src/cli.ts run "VB-07" --script examples/whiteboard/island
 无需安装依赖，Node ≥ 22.18 直接运行 TS：
 
 ```bash
-cd mediaforge
+cd ai-image-prompt-skills
 
 pnpm install                    # 建立 workspace 链接（各域互相 import）
 pnpm test                       # 114 条回归（编排 26 + 执行 10 + 接线 4 + 本地图像 13 + 白板视频 13 + Studio 13 + MCP 22）
@@ -237,7 +253,7 @@ pnpm --filter @mediaforge/web dev            # 工作台（页面 + /api）：ht
 仓库遵循 handraw-style 的约定：**源码进 git，产物不进**（`dist/` 被 .gitignore）。clone 后两条命令重建全部产物：
 
 ```bash
-git clone https://github.com/027xiguapi/mediaforge.git && cd mediaforge
+git clone https://github.com/027xiguapi/ai-image-prompt-skills.git && cd ai-image-prompt-skills
 pnpm install
 pnpm audit:release      # 发布前审计：本机路径 / 私钥 / token / 视频混入（退出码 2 = 有问题）
 pnpm build:all          # 一键构建：三域 skill + MCP bundle + library + workflows + 3 个 verify
