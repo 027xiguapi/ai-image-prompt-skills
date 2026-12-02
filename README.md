@@ -10,6 +10,14 @@
 
 ![奶茶圈工作台演示](docs/assets/demo.gif)
 
+**官网**：[https://naichaquan.com/](https://naichaquan.com/)
+
+### 加入 QQ 群
+
+有问题、想提需求、想交流玩法，扫码进群：
+
+<img src="docs/assets/qq-group.jpg" width="260" alt="奶茶圈 QQ 群二维码">
+
 ### 两条安装命令
 
 ```bash
