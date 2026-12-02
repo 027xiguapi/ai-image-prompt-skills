@@ -37,6 +37,7 @@ export interface CapabilityQuery {
 export const DEFAULT_PROVIDERS: ProviderCapability[] = [
   { id: "local", label: "本机图像处理", media: ["image"], domains: ["image"], targets: ["local"], local: true, notes: "sharp + tesseract，压缩/尺寸/格式/放大/抠图/OCR" },
   { id: "dsh-images", label: "DSH 图像插件", media: ["image"], domains: ["image"], targets: ["dsh-images"], supportsMask: true, supportsCanvas: true, requiresCredential: true, notes: "单张图生图、多模型、画廊、凭据" },
+  { id: "minimax-h3", label: "MiniMax H3-Image", media: ["image"], domains: ["image"], targets: ["minimax-h3"], supportsCanvas: true, requiresCredential: true, notes: "文生图 / 参考图 / 图像编辑，最多 16 张参考图；需配置 MINIMAX_API_KEY，未配置时回退本机合成" },
   { id: "sd", label: "Stable Diffusion", media: ["image"], targets: ["sd"], supportsMask: true, requiresCredential: true },
   { id: "flux", label: "FLUX", media: ["image"], targets: ["flux"], supportsMask: true, requiresCredential: true },
   { id: "midjourney", label: "Midjourney", media: ["image"], targets: ["midjourney"], requiresCredential: true },

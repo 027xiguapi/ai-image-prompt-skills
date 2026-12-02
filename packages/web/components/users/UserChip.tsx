@@ -11,17 +11,26 @@ type Me = { id: string; username: string; displayName: string; role: "admin" | "
 export function UserChip() {
   const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
+  const [credits, setCredits] = useState<number | null>(null);
 
   const refresh = useCallback(() => {
     api<{ user: Me | null }>("/auth/me")
-      .then((r) => setMe(r.user))
-      .catch(() => setMe(null));
+      .then((r) => {
+        setMe(r.user);
+        if (r.user) api<{ account: { balance: number } }>("/wallet/me").then((w) => setCredits(w.account.balance)).catch(() => setCredits(null));
+        else setCredits(null);
+      })
+      .catch(() => { setMe(null); setCredits(null); });
   }, []);
 
   useEffect(() => {
     refresh();
     window.addEventListener("mf-auth-changed", refresh);
-    return () => window.removeEventListener("mf-auth-changed", refresh);
+    window.addEventListener("mf:credits-changed", refresh);
+    return () => {
+      window.removeEventListener("mf-auth-changed", refresh);
+      window.removeEventListener("mf:credits-changed", refresh);
+    };
   }, [refresh]);
 
   async function logout() {
@@ -39,10 +48,15 @@ export function UserChip() {
   }
 
   return (
-    <div className="userchip" title={`${me.displayName || me.username} · ${me.role === "admin" ? "管理员" : "用户"}`}>
+    <div className="userchip pg" title={`${me.displayName || me.username} · ${me.role === "admin" ? "管理员" : "用户"}`}>
       {me.role === "admin" && (
         <Link href="/users" className={`navlink${pathname.startsWith("/users") ? " on" : ""}`}>
-          用户
+          用户管理
+        </Link>
+      )}
+      {credits !== null && (
+        <Link className="walletchip" href="/wallet" title="查看积分钱包">
+          ◈ {credits}
         </Link>
       )}
       <b>{(me.displayName || me.username).slice(0, 1).toUpperCase()}</b>

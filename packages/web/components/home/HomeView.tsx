@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { api, assetUrl, codeOf, fmtBytes, refUrl } from "@/lib/api";
 import type { CaseItem, CasesDoc, GalleryDoc, GalleryEntry, LightboxItem, RefsDoc, TplItem, TplsDoc } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
+import { MediaCard } from "@/components/MediaCard";
+import { ReactionButtons } from "@/components/ReactionButtons";
 import { useToast } from "@/components/Toast";
 
 type Kind = "reco" | "latest" | "tpl" | "case" | "ref";
@@ -45,11 +47,6 @@ const CASE_CAT: Record<string, string> = {
   illustration: "插画",
   product: "产品",
   comic: "漫画",
-};
-
-const ratioOf = (aspect: string) => {
-  const [a, b] = aspect.split(":").map(Number);
-  return a > 0 && b > 0 ? a / b : 1;
 };
 
 /** 这张图能不能二次创作，以及带去创作台的 remix 参数（与图库一致） */
@@ -331,36 +328,46 @@ export function HomeView() {
 
       <div className="masonry">
         {visible.map((c) => (
-          <article key={c.key} className="fcard" onClick={() => open(c)}>
-            <div className="fshot" style={{ aspectRatio: String(ratioOf(c.aspect)) }}>
-              {c.img ? <img src={c.img} alt={c.title} loading="lazy" /> : <span className="fph">无预览</span>}
-              {c.kind === "tpl" && <span className="flaunch">用这个模板 →</span>}
-              {c.img && remixArg(c) && (
-                <button
-                  className="fremix"
-                  title="用这张图的参数做二次创作"
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    router.push(`/create?remix=${remixArg(c)}`);
-                  }}
-                >
-                  二次创作
-                </button>
-              )}
-            </div>
-            <div className="fcap">
-              <div className="ftitle">
-                <span className="fcode">{c.code}</span>
-                <span className="fname" title={c.title}>
-                  {c.title}
-                </span>
-              </div>
-              <div className="fmeta">
-                <span>{c.meta}</span>
-                {c.kind === "tpl" ? <span className="ftag">模板</span> : c.kind === "case" ? <span className="ftag case">案例</span> : c.kind === "ref" ? <span className="ftag ref">版式</span> : <span className="ftag mine">我的</span>}
-              </div>
-            </div>
-          </article>
+          <MediaCard
+            key={c.key}
+            code={c.code}
+            title={c.title}
+            img={c.img}
+            aspect={c.aspect}
+            meta={c.meta}
+            tagLabel={c.kind === "tpl" ? "模板" : c.kind === "case" ? "案例" : c.kind === "ref" ? "版式" : "我的"}
+            tagTone={c.kind === "tpl" ? "tpl" : c.kind === "asset" ? "mine" : c.kind}
+            onCard={() => open(c)}
+            onOpenImage={c.img ? () => open(c) : undefined}
+            actions={
+              <>
+                {c.img && remixArg(c) && (
+                  <button
+                    className="actbtn primary"
+                    title="用这张图的参数做二次创作"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      router.push(`/create?remix=${remixArg(c)}`);
+                    }}
+                  >
+                    二次创作
+                  </button>
+                )}
+                {c.kind === "tpl" && (
+                  <button
+                    className="actbtn"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      router.push(`/create?tpl=${encodeURIComponent(c.code)}`);
+                    }}
+                  >
+                    用模板 →
+                  </button>
+                )}
+                <ReactionButtons kind={c.kind} id={c.code} />
+              </>
+            }
+          />
         ))}
         {loading && !visible.length && <div className="empty">加载中…</div>}
         {!loading && !visible.length && <div className="empty">没有匹配的内容，换个关键词试试。</div>}

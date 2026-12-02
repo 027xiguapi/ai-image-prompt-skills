@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { api, refUrl } from "@/lib/api";
 import type { CaseItem, CaseSource, LightboxItem, RefType, TplItem } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
+import { MediaCard } from "@/components/MediaCard";
+import { PromptDialog, type PromptDialogData } from "@/components/library/PromptDialog";
+import { ReactionButtons } from "@/components/ReactionButtons";
 import { useToast } from "@/components/Toast";
 
 const REF_CAT_LABEL: Record<string, string> = {
@@ -35,6 +38,19 @@ const LIB_KIND: [string, string][] = [
 ];
 const LIB_KIND_SHORT: Record<string, string> = { ref: "版式", tpl: "模板", case: "样张" };
 
+/** 案例样张没有 actionId：按分类给默认组合，与 skill 包里的 CASE_DEFAULTS 保持一致 */
+const CASE_COMBO: Record<string, { actionId: string; specId: string }> = {
+  illustration: { actionId: "A-001", specId: "SP-01" },
+  knowledge: { actionId: "A-001", specId: "SP-03" },
+  handdrawn: { actionId: "A-001", specId: "SP-02" },
+  sticker: { actionId: "A-001", specId: "SP-01" },
+  magazine: { actionId: "A-001", specId: "SP-03" },
+  figurine: { actionId: "A-001", specId: "SP-01" },
+  photo: { actionId: "A-002", specId: "SP-02" },
+  comic: { actionId: "A-001", specId: "SP-02" },
+  product: { actionId: "A-002", specId: "SP-01" },
+};
+
 type LibItem = {
   kind: "ref" | "tpl" | "case";
   code: string;
@@ -62,6 +78,7 @@ type LibDoc = {
 
 const PAGE = 120;
 
+/** 与首页卡片一致：按图片真实比例排版，缺失比例时回退到 1:1 */
 type Selection =
   | { kind: "ref"; data: RefType }
   | { kind: "tpl"; data: TplItem }
@@ -80,6 +97,7 @@ export function LibraryView() {
   const [loading, setLoading] = useState(true);
   const [sel, setSel] = useState<Selection>(null);
   const [lb, setLb] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  const [pd, setPd] = useState<PromptDialogData | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -149,9 +167,40 @@ export function LibraryView() {
   const remix = (kind: "ref" | "tpl" | "case", code: string) =>
     router.push(`/create?remix=${kind}:${encodeURIComponent(code)}`);
 
+  /** 图片角上的「提示词」弹框：正文取模板 / 样张，版式只有组合 */
+  const pdOf = (x: LibItem): PromptDialogData => {
+    const base: PromptDialogData = {
+      code: x.code,
+      title: x.title,
+      kindLabel: LIB_KIND_SHORT[x.kind],
+      aspect: x.aspect,
+      prompt: "",
+      onRemix: () => {
+        setPd(null);
+        remix(x.kind, x.code);
+      },
+    };
+    if (x.kind === "tpl" && x.tpl) {
+      return { ...base, prompt: x.tpl.template, actionId: x.tpl.actionId, specId: x.tpl.specId };
+    }
+    if (x.kind === "case" && x.kase) {
+      const combo = CASE_COMBO[x.kase.category] ?? { actionId: "A-001", specId: "SP-01" };
+      return { ...base, code: x.kase.id, title: x.kase.title || x.kase.id, prompt: x.kase.prompt || "", ...combo };
+    }
+    if (x.kind === "ref" && x.ref) {
+      return {
+        ...base,
+        prompt: x.ref.prompt || x.ref.desc || "",
+        actionId: x.ref.actionId,
+        specId: x.ref.specId,
+      };
+    }
+    return base;
+  };
+
   const desc = query.trim()
-    ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），悬停缩略图可二次创作，点图放大，点标题看详情。`
-    : `版式参考 ${kindCount.ref || 0} 张（看结构）· 提示词模板 ${kindCount.tpl || 0} 条（看写法）· 案例样张 ${kindCount.case || 0} 张（看真实成品），混在一个网格里筛；悬停缩略图点「二次创作」即可沿用选中图的参数换自己的产品。`;
+    ? `筛出 ${total} 条（版式 ${kind === "ref" ? total : kindCount.ref || 0} · 模板 ${kind === "tpl" ? total : kindCount.tpl || 0} · 样张 ${kind === "case" ? total : kindCount.case || 0}），卡片下方点「二次创作」可沿用参数，点图放大，点标题看详情。`
+    : `版式参考 ${kindCount.ref || 0} 张（看结构）· 提示词模板 ${kindCount.tpl || 0} 条（看写法）· 案例样张 ${kindCount.case || 0} 张（看真实成品），混在一个网格里筛；卡片下方点「二次创作」即可沿用选中图的参数换自己的产品。`;
 
   return (
     <section className="page">
@@ -227,7 +276,7 @@ export function LibraryView() {
         ))}
       </div>
 
-      <div className={`grid refgrid${zoom === 2 ? " big" : ""}`} style={{ marginTop: 4 }}>
+      <div className={`masonry libmasonry${zoom === 2 ? " big" : ""}`} style={{ marginTop: 4 }}>
         {!loading && !slice.length && <div className="empty">没有匹配的条目。</div>}
         {slice.map((x) => {
           const on =
@@ -235,57 +284,67 @@ export function LibraryView() {
             (sel?.kind === "tpl" && sel.data.code === x.code && x.kind === "tpl") ||
             (sel?.kind === "case" && sel.data.id === x.code && x.kind === "case");
           return (
-            <div
+            <MediaCard
               key={`${x.kind}-${x.code}`}
-              className={`tile${on ? " on" : ""}`}
-              onClick={() => {
+              code={x.code}
+              title={x.title}
+              img={x.img || undefined}
+              aspect={x.aspect}
+              meta={`${x.catTitle || x.cat || LIB_KIND_SHORT[x.kind]} · ${x.aspect || "1:1"}`}
+              tagLabel={LIB_KIND_SHORT[x.kind]}
+              tagTone={x.kind}
+              active={on}
+              onCard={() => {
                 if (x.kind === "ref" && x.ref) setSel({ kind: "ref", data: x.ref });
                 else if (x.kind === "tpl" && x.tpl) setSel({ kind: "tpl", data: x.tpl });
                 else if (x.kind === "case" && x.kase) setSel({ kind: "case", data: x.kase });
               }}
-            >
-              <div
-                className={`shot${x.img ? " hasimg" : ""}`}
-                onClick={(ev) => {
-                  if (!x.img) return;
-                  ev.stopPropagation();
-                  openLb(x.img, zoomList, `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}`);
-                }}
-              >
-                {x.img && <img src={x.img} alt="" loading="lazy" />}
-                {x.img && (
+              onOpenImage={
+                x.img
+                  ? () => openLb(x.img, zoomList, `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}`)
+                  : undefined
+              }
+              actions={
+                <>
                   <button
-                    className="remixbtn"
-                    title="用这张图的参数做二次创作"
+                    className="actbtn pdbtn"
+                    title="看这条的提示词与用法"
                     onClick={(ev) => {
                       ev.stopPropagation();
-                      remix(x.kind, x.code);
+                      setPd(pdOf(x));
                     }}
                   >
-                    二次创作
+                    提示词
                   </button>
-                )}
-                {x.img && (
-                  <button
-                    className="zoombtn"
-                    title="放大查看"
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      openLb(x.img, zoomList, `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}`);
-                    }}
-                  >
-                    ⤢
-                  </button>
-                )}
-              </div>
-              <div className="cap">
-                <span className={`code libkind-${x.kind}`}>{LIB_KIND_SHORT[x.kind]}</span>
-                <span className="name" title={x.title}>
-                  {x.title}
-                </span>
-                <span className="sz">{x.code}</span>
-              </div>
-            </div>
+                  {x.img && (
+                    <button
+                      className="actbtn primary"
+                      title="用这张图的参数做二次创作"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        remix(x.kind, x.code);
+                      }}
+                    >
+                      二次创作
+                    </button>
+                  )}
+                  {x.img && (
+                    <button
+                      className="actbtn icon"
+                      aria-label="放大查看"
+                      title="放大查看"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        openLb(x.img, zoomList, `${LIB_KIND_SHORT[x.kind]} · ${x.code} · ${x.title}`);
+                      }}
+                    >
+                      ⤢
+                    </button>
+                  )}
+                  <ReactionButtons kind={x.kind} id={x.code} />
+                </>
+              }
+            />
           );
         })}
       </div>
@@ -460,6 +519,8 @@ export function LibraryView() {
           </div>
         </div>
       )}
+
+      {pd && <PromptDialog data={pd} onClose={() => setPd(null)} />}
 
       {lb && (
         <Lightbox items={lb.items} index={lb.index} onIndex={(i) => setLb({ ...lb, index: i })} onClose={() => setLb(null)} />

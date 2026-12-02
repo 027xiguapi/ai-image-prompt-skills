@@ -195,6 +195,8 @@ export interface Selection {
   customPrompt?: string;
   colorIds?: string[];
   referenceImage?: string;
+  /** 多张参考图（图生图二创：选中样张 + 用户产品图），按数组顺序传给模型 */
+  referenceImages?: string[];
   firstFrame?: string;
   lastFrame?: string;
   referenceAudio?: string;
@@ -214,6 +216,8 @@ export interface SemanticInstruction {
   colors: ColorItem[];
   customPrompt: string;
   referenceImage?: string;
+  /** 多张参考图，优先级高于单张 referenceImage，随 payload 下发给模型执行器 */
+  referenceImages?: string[];
   firstFrame?: string;
   lastFrame?: string;
   referenceAudio?: string;

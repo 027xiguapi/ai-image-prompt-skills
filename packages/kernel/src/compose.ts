@@ -79,6 +79,7 @@ export function composeWithDomain(module: DomainModule, catalog: Catalog, select
     colors,
     customPrompt: resolved.customPrompt,
     referenceImage: resolved.assets.referenceImage,
+    referenceImages: resolved.assets.referenceImages,
     firstFrame: resolved.assets.firstFrame,
     lastFrame: resolved.assets.lastFrame,
     referenceAudio: resolved.assets.referenceAudio,

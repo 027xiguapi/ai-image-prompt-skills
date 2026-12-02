@@ -16,6 +16,9 @@ import type { CanvasDoc, Timeline } from "@mediaforge/kernel";
 import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@mediaforge/executor-local";
 import { Studio } from "@mediaforge/studio";
 import { handleUserApi } from "./user-api";
+import { handleWalletApi } from "./wallet-api";
+import { sessionUser } from "./users";
+import { chargeGeneration } from "./credits-pg";
 import {
   authStatus,
   beginQQLogin,
@@ -99,10 +102,35 @@ function redirect(status: number, location: string, setCookies: string[] = []): 
   return new Response(null, { status, headers });
 }
 
-/** 生成类接口成功后扣积分；未登录不扣（保持匿名可用）。返回 null 表示可以继续。 */
+/**
+ * 生成类接口成功后扣积分；未登录不扣（保持匿名可用）。返回 null 表示可以继续。
+ * 扣费优先级：账号密码登录（mf_session → PG 钱包）> QQ 登录（mf_qq_session → 本地积分）。
+ */
 async function chargeFor(request: Request, route: string, ref?: string): Promise<Response | null> {
   const cost = COSTS[route] ?? 0;
   if (!cost) return null;
+
+  // 账号密码用户：PostgreSQL 积分钱包
+  try {
+    const accountUser = await sessionUser(request);
+    if (accountUser) {
+      const ok = await chargeGeneration(accountUser.id, cost, route, ref);
+      if (!ok) {
+        return json(402, {
+          ok: false,
+          error: `积分不足：本次需要 ${cost} 积分，可在「积分钱包」购买积分包。`,
+          code: "INSUFFICIENT_CREDITS",
+          required: cost,
+        });
+      }
+      return null;
+    }
+  } catch {
+    // 数据库暂时不可用时不阻断生成（匿名行为一致），错误由钱包接口自行暴露
+    return null;
+  }
+
+  // QQ 用户：沿用本地积分账户
   const session = await readSession(request, STUDIO_DIR);
   if (!session) return null; // 匿名调用不扣费、不拦截
   const ok = await credits.canCharge(session.openid, cost);
@@ -118,10 +146,10 @@ async function chargeFor(request: Request, route: string, ref?: string): Promise
   return null;
 }
 
-async function readJson(request: Request): Promise<Record<string, unknown>> {
+async function readJson(request: Request, maxBytes = 4 * 1024 * 1024): Promise<Record<string, unknown>> {
   const text = (await request.text()).trim();
   if (!text) return {};
-  if (text.length > 4 * 1024 * 1024) throw new Error("请求体超过 4MB");
+  if (text.length > maxBytes) throw new Error(`请求体超过 ${Math.round(maxBytes / 1024 / 1024)}MB`);
   return JSON.parse(text) as Record<string, unknown>;
 }
 
@@ -729,6 +757,10 @@ export async function handleApi(request: Request): Promise<Response> {
   const userRoute = await handleUserApi(request, pathname, method);
   if (userRoute) return userRoute;
 
+  // 积分钱包：PG 账号的余额 / 流水 / 积分包 / 订单与管理接口
+  const walletRoute = await handleWalletApi(request, pathname, method);
+  if (walletRoute) return walletRoute;
+
   try {
     /* ---------------- QQ 登录与积分 ----------------
      * 注意：/auth/* 由并行的用户系统（handleUserApi）接管，QQ 这套统一用 /qq/* 前缀，
@@ -899,19 +931,26 @@ export async function handleApi(request: Request): Promise<Response> {
       // 选中案例图（case 二次创作）：从 references/ 安全读出，作为视觉参考铺进本机合成
       const sourceFile = String(body.sourceFile ?? "").replace(/^\/+/, "");
       let sourceImage: Buffer | undefined;
+      let sourceImagePath: string | undefined;
       if (sourceFile) {
         const root = resolve(REFS_DIR);
         const target = resolve(root, sourceFile);
         if (target === root || target.startsWith(root + sep)) {
           sourceImage = await readFile(target).catch(() => undefined);
+          if (sourceImage) sourceImagePath = target;
         }
       }
       // 首页「最新」的已有作品作为参考图：从画廊按 id 取回原图
       const sourceAssetId = String(body.sourceAssetId ?? "");
       if (!sourceImage && sourceAssetId) {
         const refEntry = await st.store.find(sourceAssetId);
-        if (refEntry) sourceImage = await st.store.get(refEntry).catch(() => undefined);
+        if (refEntry) {
+          sourceImage = await st.store.get(refEntry).catch(() => undefined);
+          if (sourceImage) sourceImagePath = join(st.store.dir, refEntry.path);
+        }
       }
+      // 双参考图：产品图在前、选中样张在后，一并交给模型执行器（如 minimax-h3）
+      const referenceImages = [productPath, sourceImagePath].filter((p): p is string => Boolean(p));
 
       const layouts = await loadLayouts();
       const refCode = String(body.refCode ?? "");
@@ -952,6 +991,7 @@ export async function handleApi(request: Request): Promise<Response> {
             colorIds: colorIds.length ? colorIds : undefined,
             customPrompt: prompt,
             referenceImage: productPath,
+            referenceImages,
             target: (body.target as string | undefined) || undefined,
           },
           { executors: built.executors },
@@ -959,7 +999,13 @@ export async function handleApi(request: Request): Promise<Response> {
       } catch {
         modelResult = undefined;
       }
+      const requestedTarget = String(body.target ?? "").trim();
       const first = (modelResult?.execution as { assets?: { b64?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
+      // 命中真实模型才算模型出图；mock 或无执行器都退回本机合成
+      const fallbackReason =
+        requestedTarget && !(modelResult?.ok && first?.b64 && modelResult.executorId && modelResult.executorId !== "mock")
+          ? modelResult?.error?.message || `执行器 ${requestedTarget} 未配置密钥或不可用，已回退本机合成`
+          : "";
       if (modelResult?.ok && first?.b64 && modelResult.executorId && modelResult.executorId !== "mock") {
         const entry = await st.store.put(Buffer.from(first.b64, "base64"), {
           mime: first.mime ?? "image/png",
@@ -1022,7 +1068,7 @@ export async function handleApi(request: Request): Promise<Response> {
         return entry ? json(200, { entry }) : json(404, { error: `资产不存在: ${id}` });
       }
       const entries = await st.gallery({
-        ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" } : {}),
+        ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" | "design" } : {}),
         ...(url.searchParams.get("media") ? { media: url.searchParams.get("media") as "image" | "video" | "audio" } : {}),
         ...(url.searchParams.get("actionId") ? { actionId: url.searchParams.get("actionId") as string } : {}),
         limit: Number(url.searchParams.get("limit") ?? 40),
@@ -1031,19 +1077,44 @@ export async function handleApi(request: Request): Promise<Response> {
     }
 
     if (method === "POST" && pathname === "/gallery") {
-      const body = await readJson(request);
+      // 浏览器内编辑器导出的 PNG 可能很大（base64 后超过 4MB），这里单独放宽到 32MB
+      const body = await readJson(request, 32 * 1024 * 1024);
       const st = await studio();
       const b64 = body.b64 as string | undefined;
       const file = body.path as string | undefined;
       const buffer = b64 ? Buffer.from(b64, "base64") : file ? readFileSync(/* turbopackIgnore: true */ file) : undefined;
       if (!buffer) return json(400, { error: "需要 b64 或 path 之一" });
       const entry = await st.store.put(buffer, {
+        kind: body.kind as "asset" | "canvas" | "snapshot" | "text" | undefined,
         mime: (body.mime as string) ?? "image/png",
         media: (body.media as "image" | "video" | "audio") ?? "image",
         actionId: body.actionId as string | undefined,
         provider: body.provider as string | undefined,
+        parentId: body.parentId as string | undefined,
+        params: body.params as Record<string, unknown> | undefined,
+        width: typeof body.width === "number" ? body.width : undefined,
+        height: typeof body.height === "number" ? body.height : undefined,
+        durationSec: typeof body.durationSec === "number" ? body.durationSec : undefined,
         tags: (body.tags as string[]) ?? ["import"],
         note: body.note as string | undefined,
+      });
+      return json(200, { entry });
+    }
+
+    /* 设计稿（fabric.js 场景 JSON）：与时间轴用的 kind:"canvas" 隔离，避免 TimelineView 误读 */
+    if (method === "POST" && pathname === "/design") {
+      const body = await readJson(request, 16 * 1024 * 1024);
+      const design = body.design as Record<string, unknown> | undefined;
+      if (!design || typeof design !== "object") return json(400, { error: "design 必填" });
+      const st = await studio();
+      const entry = await st.store.putText(JSON.stringify(design), {
+        kind: "design",
+        mime: "application/json",
+        media: "image",
+        tags: ["design"],
+        note: (body.note as string | undefined) ?? (design.name as string | undefined) ?? "设计稿",
+        width: typeof body.width === "number" ? body.width : undefined,
+        height: typeof body.height === "number" ? body.height : undefined,
       });
       return json(200, { entry });
     }

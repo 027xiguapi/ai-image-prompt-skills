@@ -1,6 +1,6 @@
 export interface GalleryEntry {
   id: string;
-  kind: "asset" | "canvas" | "snapshot" | "text";
+  kind: "asset" | "canvas" | "snapshot" | "text" | "design";
   media: string;
   mime: string;
   sha256: string;

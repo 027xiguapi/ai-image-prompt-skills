@@ -35,4 +35,12 @@ export const isImageEntry = (e: { media: string; mime: string }) =>
   e.media === "image" && String(e.mime || "").startsWith("image/");
 
 export const groupOf = (e: { kind: string }) =>
-  e.kind === "text" ? "text" : e.kind === "canvas" ? "canvas" : e.kind === "snapshot" ? "snapshot" : "image";
+  e.kind === "text"
+    ? "text"
+    : e.kind === "canvas"
+      ? "canvas"
+      : e.kind === "snapshot"
+        ? "snapshot"
+        : e.kind === "design"
+          ? "design"
+          : "image";

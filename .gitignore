@@ -38,3 +38,6 @@ _stage*/
 .workbuddy-ai/
 scripts/.preview/
 
+
+# ZCode 本地会话/计划缓存
+.zcode/

@@ -25,6 +25,18 @@
     },
     {
       "type": "http",
+      "id": "minimax-h3",
+      "flavor": "generic",
+      "baseUrl": "https://api.minimaxi.com/v1",
+      "path": "image_generation",
+      "apiKey": "env:MINIMAX_API_KEY",
+      "model": "MiniMax-H3-Image",
+      "media": ["image"],
+      "targets": ["minimax-h3"],
+      "timeoutMs": 180000
+    },
+    {
+      "type": "http",
       "id": "seedance",
       "flavor": "generic",
       "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",

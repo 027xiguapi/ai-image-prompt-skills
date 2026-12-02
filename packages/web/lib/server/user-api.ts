@@ -26,6 +26,7 @@ import {
   type UserInput,
   type UserStatus,
 } from "./users";
+import { ensureAccount } from "./credits-pg";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -82,6 +83,8 @@ export async function handleUserApi(request: Request, pathname: string, method: 
       const input = normalizeUserInput(await readJson(request)) as UserInput;
       const user = await createUser(input);
       const token = await createSession(user.id);
+      // 开户并赠送初始积分；失败不阻断注册（首次访问钱包时会重试）
+      await ensureAccount(user.id).catch(() => undefined);
       await logAction(user.id, "register", user.id, {});
       return json(200, { ok: true, user }, { "set-cookie": sessionCookie(token, SESSION_MAX_AGE) });
     }
@@ -95,6 +98,7 @@ export async function handleUserApi(request: Request, pathname: string, method: 
       if (!row || !(await verifyPassword(password, row.password_hash))) return json(401, { error: "账号或密码错误" });
       if (row.status !== "active") return json(403, { error: "账号已被停用" });
       await touchLogin(row.id);
+      await ensureAccount(row.id).catch(() => undefined);
       const token = await createSession(row.id);
       await logAction(row.id, "login", row.id, {});
       return json(200, { ok: true, user: publicUser(row) }, { "set-cookie": sessionCookie(token, SESSION_MAX_AGE) });

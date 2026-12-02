@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import type { MediaType } from "./executors/types.ts";
 
-export type AssetKind = "asset" | "canvas" | "snapshot" | "text";
+export type AssetKind = "asset" | "canvas" | "snapshot" | "text" | "design";
 
 export interface GalleryEntry {
   id: string;

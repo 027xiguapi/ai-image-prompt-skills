@@ -186,6 +186,15 @@
   .userchip {
     @apply flex max-w-[160px] items-center gap-1.5 text-[12.5px] whitespace-nowrap text-muted;
   }
+  .userchip.pg {
+    @apply max-w-none gap-2;
+  }
+  .walletchip {
+    @apply rounded-[20px] bg-[rgba(176,57,42,.1)] px-2.5 py-[5px] font-mono text-[11.5px] whitespace-nowrap text-accent no-underline;
+  }
+  .walletchip:hover {
+    @apply bg-accent text-white;
+  }
   .userchip img {
     @apply size-[22px] rounded-full object-cover;
   }
@@ -359,6 +368,12 @@
   }
   .actbtn.react.faved:hover {
     @apply border-[#c8952f] bg-[#c8952f] text-white;
+  }
+  .reactbtns {
+    @apply inline-flex items-center gap-1;
+  }
+  .reactbtns .ricon {
+    @apply text-[13px] leading-none;
   }
 
   /* ---------- 面板 ---------- */
@@ -665,14 +680,26 @@
   .masonry {
     @apply columns-4 gap-4;
   }
+  .masonry.big {
+    @apply columns-2;
+  }
+  .masonry .empty {
+    @apply mb-4 w-full break-inside-avoid;
+  }
   .fcard {
     @apply mb-4 block cursor-pointer break-inside-avoid overflow-hidden rounded-[10px] border border-line bg-card transition-all duration-150;
   }
   .fcard:hover {
     @apply -translate-y-0.5 border-line-strong shadow-[0_12px_26px_rgba(72,52,40,.12)];
   }
+  .fcard.on {
+    @apply border-accent shadow-[0_0_0_3px_var(--color-accent-soft),0_12px_26px_rgba(161,58,43,.16)];
+  }
   .fshot {
     @apply relative grid place-items-center overflow-hidden bg-[#efe7da];
+  }
+  .fshot.hasimg {
+    @apply cursor-zoom-in;
   }
   .fshot img {
     @apply block size-full object-cover;
@@ -684,7 +711,47 @@
     @apply bg-white px-[11px] pt-[9px] pb-2.5;
   }
   .fcard .cardacts {
-    @apply flex flex-wrap items-center gap-1.5 pt-2 pb-0;
+    @apply flex flex-nowrap items-center gap-1.5 pt-2 pb-0;
+  }
+  .fcard .cardacts .actbtn {
+    @apply h-[30px] rounded-lg px-2.5 text-[11.5px] font-medium;
+  }
+  .fcard .cardacts .actbtn.primary {
+    @apply h-[30px] rounded-lg border-accent bg-accent text-white shadow-[0_3px_8px_rgba(161,58,43,.18)];
+  }
+  .fcard .cardacts .actbtn.primary:hover {
+    @apply border-accent-dark bg-accent-dark text-white;
+  }
+  /* 图标按钮：浅色圆形底，去边框，hover 才上色，减少一排小方格的碎裂感 */
+  .fcard .cardacts .actbtn.icon,
+  .fcard .cardacts .actbtn.react {
+    @apply h-[28px] w-[28px] justify-center rounded-full border-transparent bg-[rgba(244,239,231,.85)] px-0 text-[13px] text-[#6b6056];
+  }
+  .fcard .cardacts .actbtn.icon {
+    @apply ml-auto text-[15px];
+  }
+  .fcard .cardacts .actbtn.react:hover,
+  .fcard .cardacts .actbtn.icon:hover {
+    @apply border-transparent bg-accent-soft text-accent;
+  }
+  .fcard .cardacts .actbtn.react.liked {
+    @apply border-transparent bg-accent-soft text-accent;
+  }
+  .fcard .cardacts .actbtn.react.faved {
+    @apply border-transparent bg-[#faf0d8] text-[#8a6410];
+  }
+  .fcard .cardacts .actbtn.react.faved:hover {
+    @apply border-transparent bg-[#f0dfb8] text-[#8a6410];
+  }
+  .fcard .cardacts .actbtn.react .rlabel {
+    @apply hidden;
+  }
+  .fcard .cardacts .reactbtns {
+    @apply ml-0 gap-1;
+  }
+  .fcard .cardacts .actbtn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
   .ftitle {
     @apply flex min-w-0 items-baseline gap-[7px];
@@ -1087,6 +1154,791 @@
   .modal h2 {
     @apply m-0 mb-4 text-[17px];
   }
+
+  /* ---------- 设计编辑器（fabric.js） ---------- */
+  .dse {
+    @apply flex flex-col overflow-hidden bg-bg;
+    height: calc(100dvh - 62px);
+    min-height: 440px;
+  }
+  .dse-loading {
+    @apply flex h-[60vh] flex-col items-center justify-center gap-3 text-[13px] text-muted;
+  }
+  .dse-spinner {
+    @apply inline-block size-5 animate-spin rounded-full border-2 border-line-strong border-t-accent;
+  }
+  .dse-top {
+    @apply flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-1.5;
+  }
+  .dse-brand {
+    @apply flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink;
+  }
+  .dse-dot {
+    @apply inline-block size-2 rounded-full bg-accent;
+  }
+  .dse-name {
+    @apply h-8 w-[190px] max-w-[38vw] rounded-md border border-transparent bg-transparent px-2 text-[13.5px] font-medium text-ink outline-none;
+  }
+  .dse-name:hover,
+  .dse-name:focus {
+    @apply border-line-strong bg-card;
+  }
+  .dse-savedid {
+    @apply rounded bg-cream px-1.5 py-0.5 font-mono text-[10.5px] text-muted;
+  }
+  .dse-grow {
+    @apply flex-1;
+  }
+  .dse-hgroup {
+    @apply flex items-center gap-0.5 rounded-lg border border-line bg-card p-0.5;
+  }
+  .dse-iconbtn {
+    @apply inline-grid size-7 place-items-center rounded-md border-0 bg-transparent text-muted;
+  }
+  .dse-iconbtn:hover:not(:disabled) {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-iconbtn:disabled {
+    @apply opacity-35;
+  }
+  .dse-iconbtn.danger:hover {
+    @apply bg-[#fdecea] text-[#a13a2b];
+  }
+  .dse-zoomval {
+    @apply min-w-[44px] rounded-md border-0 bg-transparent px-1 font-mono text-[11.5px] text-muted;
+  }
+  .dse-zoomval:hover {
+    @apply text-accent;
+  }
+  .dse-toggle {
+    @apply rounded-md border border-line-strong bg-card px-2 py-1 text-[11.5px] text-muted;
+  }
+  .dse-toggle.on {
+    @apply border-accent bg-accent text-white;
+  }
+  .dse-lang {
+    @apply flex items-center gap-1 rounded-md border border-line-strong bg-card px-2 py-1 text-[11.5px] text-muted;
+  }
+  .dse-btn {
+    @apply flex items-center gap-1.5 rounded-md border border-line-strong bg-card px-3 py-1.5 text-[12.5px] text-ink;
+  }
+  .dse-btn:hover:not(:disabled) {
+    @apply border-accent text-accent;
+  }
+  .dse-btn.primary {
+    @apply border-accent bg-accent text-white;
+  }
+  .dse-btn.primary:hover:not(:disabled) {
+    @apply border-accent-dark bg-accent-dark text-white;
+  }
+  .dse-btn:disabled {
+    @apply opacity-45;
+  }
+  .dse-more {
+    @apply relative;
+  }
+  .dse-menu {
+    @apply absolute top-[34px] right-0 z-30 w-[190px] rounded-lg border border-line bg-panel p-1 shadow-[0_12px_32px_rgba(72,52,40,.18)];
+  }
+  .dse-menu button {
+    @apply flex w-full items-center gap-2 rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-[12.5px] text-ink;
+  }
+  .dse-menu button:hover {
+    @apply bg-accent-soft text-accent;
+  }
+
+  .dse-body {
+    @apply flex min-h-0 flex-1;
+  }
+  .dse-rail {
+    @apply flex w-[62px] flex-none flex-col gap-1 border-r border-line bg-panel py-2;
+  }
+  .dse-railbtn {
+    @apply mx-1 flex flex-col items-center gap-0.5 rounded-lg border-0 bg-transparent px-1 py-2 text-[10.5px] text-muted;
+  }
+  .dse-railbtn:hover {
+    @apply bg-cream text-accent;
+  }
+  .dse-railbtn.on {
+    @apply bg-accent-soft font-medium text-accent;
+  }
+  .dse-rail-spacer {
+    @apply flex-1;
+  }
+  .dse-rail-skeleton {
+    @apply w-[62px];
+  }
+  .dse-panel {
+    @apply flex w-[248px] flex-none flex-col overflow-hidden border-r border-line bg-paper;
+  }
+  .dse-panel-head {
+    @apply flex items-center justify-between border-b border-line px-3 py-2 text-[12.5px] font-semibold text-ink;
+  }
+  .dse-panel-body {
+    @apply min-h-0 flex-1 overflow-y-auto p-2.5;
+  }
+  .dse-label {
+    @apply mt-2 mb-1 text-[11px] font-medium tracking-wide text-muted uppercase;
+  }
+  .dse-template {
+    @apply mb-2 flex w-full items-center gap-2.5 rounded-lg border border-line bg-card p-2 text-left text-[12px] text-ink;
+  }
+  .dse-template:hover {
+    @apply border-accent;
+  }
+  .dse-template-thumb {
+    @apply grid h-12 w-16 flex-none place-items-center rounded bg-cream text-[10px] text-muted;
+  }
+  .dse-template-name {
+    @apply min-w-0 overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .dse-upload,
+  .dse-bigbtn {
+    @apply mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong bg-card px-2 py-2.5 text-[12px] text-muted;
+  }
+  .dse-upload:hover,
+  .dse-bigbtn:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-preset {
+    @apply mb-1 flex w-full items-center justify-between rounded-md border border-transparent bg-card px-2 py-2 text-[12px] text-ink;
+  }
+  .dse-preset:hover {
+    @apply border-line-strong;
+  }
+  .dse-preset em {
+    @apply font-mono text-[10.5px] text-muted not-italic;
+  }
+  .dse-shapegrid {
+    @apply grid grid-cols-3 gap-1.5;
+  }
+  .dse-shapegrid button {
+    @apply flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-line bg-card text-[10.5px] text-muted;
+  }
+  .dse-shapegrid button:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-assetgrid {
+    @apply grid grid-cols-3 gap-1.5;
+  }
+  .dse-assetgrid button {
+    @apply aspect-square overflow-hidden rounded-md border border-line bg-card p-0;
+  }
+  .dse-assetgrid button:hover {
+    @apply border-accent;
+  }
+  .dse-assetgrid img {
+    @apply block size-full object-cover;
+  }
+  .dse-presets {
+    @apply mb-2 flex flex-wrap gap-1;
+  }
+  .dse-presets button {
+    @apply rounded-md border border-line bg-card px-2 py-1 text-[10.5px] text-muted;
+  }
+  .dse-presets button.on,
+  .dse-presets button:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-swatches {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+  .dse-swatches > button {
+    @apply size-6 rounded-full border border-line-strong p-0;
+  }
+  .dse-swatches > button.on {
+    @apply shadow-[0_0_0_2px_var(--color-accent)];
+  }
+  .dse-swatches-custom {
+    @apply grid size-6 place-items-center overflow-hidden rounded-full border border-dashed border-line-strong;
+  }
+  .dse-swatches-custom input {
+    @apply size-8 cursor-pointer border-0 bg-transparent p-0;
+  }
+
+  .dse-main {
+    @apply relative flex min-w-0 flex-1 flex-col;
+  }
+  .dse-toolbar {
+    @apply flex flex-wrap items-center gap-1 border-b border-line bg-paper px-2 py-1;
+  }
+  .dse-tool {
+    @apply flex items-center gap-1 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-[11.5px] text-muted;
+  }
+  .dse-tool:hover:not(:disabled) {
+    @apply bg-card text-accent;
+  }
+  .dse-tool.on {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-tool:disabled {
+    @apply opacity-40;
+  }
+  .dse-canvas-host {
+    @apply relative min-h-0 flex-1 overflow-hidden bg-[#e9e1d5];
+  }
+  .dse-canvas-host > .canvas-container {
+    position: absolute !important;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .dse-canvas-host canvas {
+    @apply block;
+  }
+  .dse-overlay {
+    @apply absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[rgba(247,242,234,.86)] text-[13px] text-muted;
+  }
+  .dse-overlay.error {
+    @apply bg-[#fdf1ee] text-[#a13a2b];
+  }
+  .dse-overlay p {
+    @apply m-0;
+  }
+  .dse-overlay button {
+    @apply rounded-md border border-line-strong bg-card px-3 py-1.5 text-[12px] text-ink;
+  }
+  .dse-busy {
+    @apply absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-[12px] text-muted shadow-[0_8px_24px_rgba(72,52,40,.18)];
+  }
+
+  .dse-right {
+    @apply flex w-[300px] flex-none flex-col overflow-hidden border-l border-line bg-paper;
+  }
+  .dse-right-tabs {
+    @apply flex border-b border-line;
+  }
+  .dse-right-tabs button {
+    @apply flex-1 rounded-none border-0 border-b-2 border-transparent bg-transparent py-2 text-[12px] text-muted;
+  }
+  .dse-right-tabs button.on {
+    @apply border-accent font-medium text-accent;
+  }
+  .dse-right-tabs em {
+    @apply ml-1 rounded bg-cream px-1 font-mono text-[10px] text-muted not-italic;
+  }
+  .dse-inspector {
+    @apply min-h-0 flex-1 overflow-y-auto px-2.5 py-2;
+  }
+  .dse-section {
+    @apply mb-2 rounded-lg border border-line bg-card;
+  }
+  .dse-section > header {
+    @apply flex items-center justify-between border-b border-line px-2.5 py-1.5 text-[11.5px] font-semibold text-ink;
+  }
+  .dse-section-acts {
+    @apply flex gap-1;
+  }
+  .dse-section-acts button {
+    @apply flex items-center gap-0.5 rounded border border-line bg-paper px-1.5 py-0.5 text-[10px] text-muted;
+  }
+  .dse-section-acts button:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-section-body {
+    @apply space-y-1.5 p-2.5;
+  }
+  .dse-field {
+    @apply flex items-center justify-between gap-2 text-[11.5px] text-muted;
+  }
+  .dse-field.wide {
+    @apply flex-col items-stretch gap-1;
+  }
+  .dse-field input,
+  .dse-field select {
+    @apply h-7 min-w-0 rounded-md border border-line-strong bg-paper px-2 text-[12px] text-ink;
+  }
+  .dse-field.wide input,
+  .dse-field.wide select {
+    @apply w-full;
+  }
+  .dse-number {
+    @apply relative flex items-center;
+  }
+  .dse-number input {
+    @apply w-[74px] pr-5 text-right font-mono text-[11.5px];
+  }
+  .dse-number em {
+    @apply pointer-events-none absolute right-1.5 font-mono text-[10px] text-muted not-italic;
+  }
+  .dse-grid2 {
+    @apply grid grid-cols-2 gap-1.5;
+  }
+  .dse-row {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+  .dse-row button {
+    @apply rounded-md border border-line-strong bg-paper px-2 py-1 text-[11.5px] text-muted;
+  }
+  .dse-row button.on,
+  .dse-row button:hover {
+    @apply border-accent bg-accent-soft text-accent;
+  }
+  .dse-slider {
+    @apply block;
+  }
+  .dse-slider-head {
+    @apply flex items-center justify-between text-[11.5px] text-muted;
+  }
+  .dse-slider-head em {
+    @apply font-mono text-[10.5px] text-ink not-italic;
+  }
+  .dse-slider input[type="range"] {
+    @apply mt-1 w-full accent-accent;
+  }
+  .dse-color {
+    @apply flex items-center gap-1.5;
+  }
+  .dse-color input[type="color"] {
+    @apply size-7 cursor-pointer rounded border border-line-strong bg-transparent p-0;
+  }
+  .dse-color input[type="text"] {
+    @apply w-[82px] font-mono text-[11px] uppercase;
+  }
+  .dse-seg {
+    @apply flex overflow-hidden rounded-lg border border-line-strong bg-paper;
+  }
+  .dse-seg button {
+    @apply flex-1 rounded-none border-0 bg-transparent px-2 py-1.5 text-[11.5px] text-muted;
+  }
+  .dse-seg.small button {
+    @apply py-1 text-[11px];
+  }
+  .dse-seg button.on {
+    @apply bg-accent text-white;
+  }
+  .dse-seg button:hover {
+    @apply text-accent;
+  }
+  .dse-seg button.on:hover {
+    @apply text-white;
+  }
+  .dse-arrange {
+    @apply grid grid-cols-4 gap-1;
+  }
+  .dse-arrange .dse-iconbtn {
+    @apply w-full bg-paper;
+  }
+  .dse-muted {
+    @apply text-[10.5px] text-muted;
+  }
+  .dse-empty {
+    @apply p-3 text-center text-[11.5px] leading-relaxed text-muted;
+  }
+
+  .dse-layers {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+  .dse-layers-head {
+    @apply flex items-center justify-between border-b border-line px-2.5 py-1.5 text-[11.5px] font-semibold text-ink;
+  }
+  .dse-layers-acts {
+    @apply flex gap-0.5;
+  }
+  .dse-layer-list {
+    @apply min-h-0 flex-1 overflow-y-auto p-1.5;
+  }
+  .dse-layer {
+    @apply mb-0.5 flex items-center gap-1 rounded-md border border-transparent px-1 py-1 text-[11.5px] text-ink;
+  }
+  .dse-layer:hover {
+    @apply bg-card;
+  }
+  .dse-layer.on {
+    @apply border-accent bg-accent-soft;
+  }
+  .dse-layer-eye,
+  .dse-layer-lock {
+    @apply grid size-6 place-items-center rounded border-0 bg-transparent p-0 text-muted;
+  }
+  .dse-layer-eye:hover,
+  .dse-layer-lock:hover {
+    @apply text-accent;
+  }
+  .dse-layer-lock.on {
+    @apply text-accent;
+  }
+  .dse-layer-type {
+    @apply w-[30px] flex-none rounded bg-cream px-1 text-center font-mono text-[9px] text-muted;
+  }
+  .dse-layer-name {
+    @apply min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+
+  .dse-status {
+    @apply flex items-center gap-2 border-t border-line bg-panel px-3 py-1 font-mono text-[10.5px] text-muted;
+  }
+  .dse-sep {
+    @apply opacity-50;
+  }
+  .dse-tip {
+    @apply font-sans;
+  }
+
+  .dse-ctxmenu {
+    @apply fixed z-50 w-[210px] rounded-lg border border-line bg-panel p-1 shadow-[0_14px_40px_rgba(40,28,20,.24)];
+  }
+  .dse-ctxmenu button {
+    @apply flex w-full items-center justify-between rounded-md border-0 bg-transparent px-2.5 py-1.5 text-left text-[12px] text-ink;
+  }
+  .dse-ctxmenu button:hover {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-ctxmenu button.danger {
+    @apply text-[#a13a2b];
+  }
+  .dse-ctxmenu button em {
+    @apply font-mono text-[10px] text-muted not-italic;
+  }
+  .dse-ctxsep {
+    @apply my-1 border-t border-line;
+  }
+
+  .dse-modalback {
+    @apply fixed inset-0 z-50 grid place-items-center bg-[rgba(25,20,16,.5)] p-4;
+  }
+  .dse-modal {
+    @apply max-h-[90vh] w-full max-w-[460px] overflow-y-auto rounded-[14px] border border-line bg-panel p-4 shadow-[0_24px_70px_rgba(0,0,0,.3)];
+  }
+  .dse-modal.wide {
+    @apply max-w-[620px];
+  }
+  .dse-modal.crop {
+    @apply max-w-[820px];
+  }
+  .dse-modal > header {
+    @apply mb-3 flex items-center justify-between;
+  }
+  .dse-modal h2 {
+    @apply m-0 text-[16px];
+  }
+  .dse-modal-x {
+    @apply size-7 rounded-md border-0 bg-transparent text-[18px] leading-none text-muted;
+  }
+  .dse-modal-x:hover {
+    @apply bg-cream text-ink;
+  }
+  .dse-form {
+    @apply space-y-2.5;
+  }
+  .dse-form > label {
+    @apply flex flex-col gap-1 text-[11.5px] text-muted;
+  }
+  .dse-form > label.row {
+    @apply flex-row items-center;
+  }
+  .dse-form input[type="text"],
+  .dse-form input:not([type]),
+  .dse-form select {
+    @apply h-8 rounded-md border border-line-strong bg-paper px-2 text-[12.5px] text-ink;
+  }
+  .dse-form input[type="range"] {
+    @apply w-full accent-accent;
+  }
+  .dse-modal-acts {
+    @apply mt-4 flex flex-wrap items-center gap-2;
+  }
+  .dse-modal-acts button {
+    @apply flex items-center gap-1 rounded-md border border-line-strong bg-card px-3 py-1.5 text-[12px] text-ink;
+  }
+  .dse-modal-acts button:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-modal-acts button.primary {
+    @apply border-accent bg-accent text-white;
+  }
+  .dse-modal-acts button.primary:hover {
+    @apply border-accent-dark bg-accent-dark text-white;
+  }
+  .dse-filebtn {
+    @apply cursor-pointer rounded-md border border-line-strong bg-card px-3 py-1.5 text-[12px] text-ink;
+  }
+  .dse-fontlist {
+    @apply mt-3 max-h-[260px] overflow-y-auto rounded-lg border border-line;
+  }
+  .dse-fontrow {
+    @apply flex items-center justify-between border-b border-line px-3 py-2 text-[13px] text-ink last:border-0;
+  }
+  .dse-fontrow em {
+    @apply font-mono text-[10px] text-muted not-italic;
+  }
+  .dse-linkbtn {
+    @apply border-0 bg-transparent text-[11px] text-accent;
+  }
+  .dse-crop-stage {
+    @apply rounded-lg bg-[#2a2521] p-3;
+  }
+  .dse-crop-box {
+    @apply relative mx-auto w-fit touch-none overflow-hidden select-none;
+  }
+  .dse-crop-box img {
+    @apply block max-h-[62vh] w-auto max-w-full;
+  }
+  .dse-crop-rect {
+    @apply absolute cursor-move border-2 border-white;
+    box-shadow: 0 0 0 9999px rgba(20, 16, 12, 0.45);
+  }
+  .dse-crop-handle {
+    @apply absolute size-2.5 rounded-sm border border-accent bg-white;
+  }
+  .dse-crop-handle.nw {
+    @apply -top-1.5 -left-1.5 cursor-nwse-resize;
+  }
+  .dse-crop-handle.ne {
+    @apply -top-1.5 -right-1.5 cursor-nesw-resize;
+  }
+  .dse-crop-handle.sw {
+    @apply -bottom-1.5 -left-1.5 cursor-nesw-resize;
+  }
+  .dse-crop-handle.se {
+    @apply -right-1.5 -bottom-1.5 cursor-nwse-resize;
+  }
+
+  /* 参考 vue-fabric-editor：顶部菜单 / 模板卡片 / 浮动缩放 / 扁平属性面板 */
+  .dse-mark {
+    @apply grid size-7 place-items-center rounded-md bg-accent text-[13px] font-extrabold text-white;
+  }
+  .dse-brand {
+    @apply gap-2;
+  }
+  .dse-brandtext {
+    @apply flex flex-col leading-none;
+  }
+  .dse-brandtext b {
+    @apply text-[13px];
+  }
+  .dse-brandtext small {
+    @apply text-[8px] tracking-[1px] text-muted;
+  }
+  .dse-menubar {
+    @apply ml-2 flex items-center gap-0.5;
+  }
+  .dse-menuwrap {
+    @apply relative;
+  }
+  .dse-menubtn {
+    @apply flex items-center gap-1 rounded-md border-0 bg-transparent px-2 py-1.5 text-[12px] text-ink;
+  }
+  .dse-menubtn:hover,
+  .dse-menubtn.on {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-menuwrap .dse-menu {
+    @apply top-[30px] right-auto left-0;
+  }
+  .dse-menu.wide {
+    @apply w-[210px];
+  }
+  .dse-iconbtn.on {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-name {
+    @apply w-[160px];
+  }
+
+  .dse-canvas-host {
+    background-color: #f0eeea;
+    background-image:
+      linear-gradient(45deg, #e2dfd9 25%, transparent 25%),
+      linear-gradient(-45deg, #e2dfd9 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2dfd9 75%),
+      linear-gradient(-45deg, transparent 75%, #e2dfd9 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+  .dse-zoombar {
+    @apply absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-panel/95 px-2 py-1 shadow-[0_6px_20px_rgba(72,52,40,.16)];
+  }
+  .dse-zoombar button {
+    @apply grid size-7 place-items-center rounded-full border-0 bg-transparent text-muted;
+  }
+  .dse-zoombar button:hover {
+    @apply bg-accent-soft text-accent;
+  }
+  .dse-zoombar .dse-zoomval {
+    @apply min-w-[42px] rounded-none bg-transparent px-0 text-center font-mono text-[11px] text-ink;
+  }
+  .dse-zoomsep {
+    @apply mx-1 h-4 w-px bg-line;
+  }
+  .dse-canvasinfo {
+    @apply pointer-events-none absolute right-3 bottom-3.5 z-10 font-mono text-[10.5px] text-muted;
+  }
+
+  .dse-tpl-filters {
+    @apply mb-2 flex items-center gap-1.5;
+  }
+  .dse-tpl-filters select {
+    @apply h-7 w-[74px] rounded-md border border-line-strong bg-card px-1 text-[11px] text-ink;
+  }
+  .dse-tpl-filters input {
+    @apply h-7 min-w-0 flex-1 rounded-md border border-line-strong bg-card px-2 text-[11px] text-ink;
+  }
+  .dse-tplgrid {
+    @apply grid grid-cols-2 gap-2;
+  }
+  .dse-tplcard {
+    @apply flex flex-col gap-1 rounded-lg border border-transparent bg-transparent p-1 text-left;
+  }
+  .dse-tplcard:hover {
+    @apply border-line-strong bg-card;
+  }
+  .dse-tplprev {
+    @apply relative flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-line bg-cream text-center;
+  }
+  .dse-tplprev img {
+    @apply absolute inset-0 size-full object-cover;
+  }
+  .dse-tplprev b {
+    @apply px-2 text-[15px] leading-tight;
+  }
+  .dse-tplprev em {
+    @apply font-serif text-[9px] tracking-wide not-italic;
+  }
+  .dse-tplprev.blank {
+    @apply bg-cream text-[22px] text-muted;
+  }
+  .dse-tplname {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-ink;
+  }
+
+  .dse-right {
+    @apply bg-panel;
+  }
+  .dse-inspector {
+    @apply px-0 py-0;
+  }
+  .dse-right .dse-section {
+    @apply mb-0 rounded-none border-0 border-b border-line bg-transparent;
+  }
+  .dse-right .dse-section > header {
+    @apply border-0 px-3 py-2;
+  }
+  .dse-right .dse-section-body {
+    @apply px-3 py-2;
+  }
+  .dse-quickrow {
+    @apply flex items-center gap-1;
+  }
+  .dse-quickrow .dse-iconbtn {
+    @apply h-8 flex-1 rounded-md bg-paper;
+  }
+  .dse-centerrow {
+    @apply mt-1.5 grid grid-cols-2 gap-1.5;
+  }
+  .dse-centerrow button {
+    @apply rounded-md border border-line bg-paper py-1.5 text-[11.5px] text-muted;
+  }
+  .dse-centerrow button:hover {
+    @apply border-accent text-accent;
+  }
+  .dse-imgactions {
+    @apply grid grid-cols-2 gap-1.5;
+  }
+  .dse-imgactions button {
+    @apply flex items-center justify-center gap-1 rounded-md border border-line bg-paper px-2 py-1.5 text-[11.5px] text-muted;
+  }
+  .dse-imgactions button:hover:not(:disabled) {
+    @apply border-accent text-accent;
+  }
+  .dse-imgactions button:disabled {
+    @apply opacity-40;
+  }
+  .dse-fold {
+    @apply rounded-md border border-line bg-paper px-2 py-1.5;
+  }
+  .dse-fold + .dse-fold {
+    @apply mt-1.5;
+  }
+  .dse-fold summary {
+    @apply cursor-pointer list-none text-[11.5px] text-ink;
+  }
+  .dse-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .dse-fold summary::before {
+    content: "▸";
+    @apply mr-1 inline-block text-[10px] text-muted;
+  }
+  .dse-fold[open] summary::before {
+    content: "▾";
+  }
+  .dse-fold[open] summary {
+    @apply mb-1.5;
+  }
+  .dse-switch {
+    @apply relative ml-auto h-5 w-9 rounded-full border border-line-strong bg-cream p-0;
+  }
+  .dse-switch > span {
+    @apply block size-4 rounded-full bg-white shadow transition-transform duration-150;
+    transform: translateX(0);
+  }
+  .dse-switch.on {
+    @apply border-accent bg-accent;
+  }
+  .dse-switch.on > span {
+    transform: translateX(16px);
+  }
+
+  .dse-iconimg {
+    @apply block size-[15px] object-contain opacity-80;
+  }
+  .dse-iconimg.lg {
+    @apply size-[22px];
+  }
+  .dse-arrange .dse-iconbtn {
+    @apply flex items-center justify-center;
+  }
+  .dse-layer-ico {
+    @apply size-[14px] flex-none object-contain opacity-70;
+  }
+  .dse-filtergrid {
+    @apply grid grid-cols-3 gap-1.5;
+  }
+  .dse-filtercard {
+    @apply flex flex-col items-center gap-0.5 rounded-md border border-transparent bg-transparent p-0.5;
+  }
+  .dse-filtercard > span {
+    @apply block aspect-square w-full overflow-hidden rounded border border-line bg-cream;
+  }
+  .dse-filtercard img {
+    @apply block size-full object-cover;
+  }
+  .dse-filtercard em {
+    @apply text-[10px] not-italic text-muted;
+  }
+  .dse-filtercard:hover em {
+    @apply text-accent;
+  }
+  .dse-filtercard.on {
+    @apply border-accent bg-accent-soft;
+  }
+  .dse-filtercard.on em {
+    @apply font-medium text-accent;
+  }
+
+  @media (max-width: 1080px) {
+    .dse-panel {
+      @apply w-[210px];
+    }
+    .dse-right {
+      @apply w-[260px];
+    }
+    .dse-tip {
+      @apply hidden;
+    }
+  }
+  @media (max-width: 820px) {
+    .dse {
+      height: auto;
+      min-height: calc(100dvh - 54px);
+    }
+    .dse-panel,
+    .dse-right {
+      @apply hidden;
+    }
+  }
+
   .userform .f {
     @apply mb-3 flex flex-col gap-1 text-[12px] text-muted;
   }
@@ -1096,6 +1948,158 @@
   }
   .userform .cardacts {
     @apply justify-end border-0 pt-2;
+  }
+
+  /* ---------- 积分钱包 ---------- */
+  .wallet-hero {
+    @apply mb-4 flex flex-wrap items-center gap-6 rounded-[12px] border border-line bg-[linear-gradient(115deg,#fffdf8,#f7ece7)] px-5 py-4;
+  }
+  .wallet-balance {
+    @apply flex items-baseline gap-2;
+  }
+  .wallet-balance small {
+    @apply mr-1 text-[12px] text-muted;
+  }
+  .wallet-balance strong {
+    @apply font-mono text-[34px] leading-none tracking-[-.04em] text-accent;
+  }
+  .wallet-balance span {
+    @apply text-[12px] text-muted;
+  }
+  .wallet-hero-side {
+    @apply flex flex-wrap gap-x-8 gap-y-1 text-[12px];
+  }
+  .wallet-hero-side div {
+    @apply flex flex-col;
+  }
+  .wallet-hero-side span {
+    @apply text-muted;
+  }
+  .wallet-hero-side b {
+    @apply font-medium;
+  }
+  .wallet-h2 {
+    @apply mb-2.5 mt-5 text-[14px] font-bold tracking-[.04em] text-accent;
+  }
+  .pkggrid {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3;
+  }
+  .pkgcard {
+    @apply flex flex-col gap-1.5 rounded-[10px] border border-line bg-card p-4 transition-all duration-150;
+  }
+  .pkgcard:hover {
+    @apply border-accent shadow-[0_8px_22px_rgba(60,40,25,.08)];
+  }
+  .pkgcard.off {
+    @apply opacity-60;
+  }
+  .pkghead {
+    @apply flex items-baseline justify-between gap-2;
+  }
+  .pkghead b {
+    @apply text-[14px];
+  }
+  .pkghead span {
+    @apply font-mono text-[12px] text-accent;
+  }
+  .pkgprice {
+    @apply font-mono text-[24px] font-bold leading-tight;
+  }
+  .pkgcard p {
+    @apply m-0 min-h-[34px] text-[11.5px];
+  }
+  .pkgcard button {
+    @apply mt-auto w-full;
+  }
+  .pkgacts {
+    @apply mt-auto flex flex-col gap-1.5;
+  }
+  .pkgacts .actbtn {
+    @apply w-full;
+  }
+  .payhint {
+    @apply mt-2 text-[11.5px] leading-relaxed text-muted;
+  }
+  /* 收银台弹窗 */
+  .paymask {
+    @apply fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(40,30,22,.42)] p-4;
+  }
+  .paybox {
+    @apply w-full max-w-[360px] rounded-[12px] border border-line bg-card p-5 shadow-[0_18px_50px_rgba(40,25,15,.2)];
+  }
+  .paybox-head {
+    @apply mb-2 flex items-center justify-between;
+  }
+  .paybox-head h2 {
+    @apply m-0 text-[13px] font-bold tracking-[.04em] text-accent;
+  }
+  .payclose {
+    @apply border-0 bg-transparent text-[18px] leading-none text-muted;
+  }
+  .paymeta {
+    @apply m-0 text-[12px] text-muted;
+  }
+  .payamount {
+    @apply my-2 font-mono text-[26px] font-bold leading-none;
+  }
+  .payqr {
+    @apply mx-auto my-3 block w-[200px] max-w-full rounded-[8px] border border-line;
+  }
+  .paycode {
+    @apply my-3 break-all rounded-[8px] border border-dashed border-line px-3 py-2 font-mono text-[11px];
+  }
+  .payacts {
+    @apply flex flex-col gap-1.5;
+  }
+  .paywait {
+    @apply mt-2 text-[11.5px] text-accent;
+  }
+  .wallettwo {
+    @apply mt-3 grid grid-cols-2 items-start gap-3;
+  }
+  .walletpage .panel h2 {
+    @apply mb-2.5 mt-0 text-[13px] font-bold tracking-[.04em] text-accent;
+  }
+  .walletpage .panel .cardacts {
+    @apply justify-end border-0 pt-2;
+  }
+  .walletpage .panel .f {
+    @apply mb-2 flex flex-col gap-1 text-[12px] text-muted;
+  }
+  .walletpage .panel .f input {
+    @apply w-full max-w-none py-2;
+  }
+  .wallet-stats {
+    @apply grid grid-cols-5 gap-2;
+  }
+  .wallet-stats div {
+    @apply flex flex-col rounded-[10px] border border-line bg-card px-3.5 py-2.5;
+  }
+  .wallet-stats small {
+    @apply text-[11.5px] text-muted;
+  }
+  .wallet-stats b {
+    @apply font-mono text-[19px];
+  }
+  .wallet-plus {
+    @apply font-mono text-[#2f7a3d];
+  }
+  .wallet-minus {
+    @apply font-mono text-accent;
+  }
+  .userbadge.paid,
+  .userbadge.active {
+    @apply border-[#b8d6bc] bg-[#eaf6ec] text-[#2f7a3d];
+  }
+  .userbadge.pending {
+    @apply border-[#dfc3bd] bg-accent-soft text-accent-dark;
+  }
+  .userbadge.cancelled,
+  .userbadge.refunded {
+    @apply border-line bg-cream text-muted;
+  }
+  .font-mono {
+    @apply font-mono;
   }
 
   /* ---------- 响应式 ---------- */
@@ -1120,6 +2124,9 @@
   @media (max-width: 900px) {
     .cols {
       @apply grid-cols-1;
+    }
+    .masonry.big {
+      @apply columns-1;
     }
     .page {
       @apply px-3.5 pt-[18px] pb-[50px];
@@ -1160,8 +2167,15 @@
     .authmain {
       @apply px-5 py-6;
     }
+    .wallettwo {
+      @apply grid-cols-1;
+    }
+    .wallet-stats {
+      @apply grid-cols-2;
+    }
   }
 }
+
 /* ============ 文档页（本地安装 Skill / MCP） ============ */
 @layer components {
   .docwrap {
@@ -1447,5 +2461,65 @@
     .dropzone {
       @apply px-4 py-12;
     }
+  }
+}
+
+
+/* @ydesign/core 的画板拖拽缩放条：样式是内联 <style>，必须放在 @layer 外用 !important 压掉 */
+.dse-canvas-host .resize-bar {
+  display: none !important;
+}
+
+/* ---------- 图库卡片的「提示词」弹框 ---------- */
+@layer components {
+  .pdbtn {
+    @apply shrink-0 px-2 text-[11.5px] font-medium text-accent-dark;
+  }
+  .pdbtn:hover {
+    @apply border-accent bg-accent-soft;
+  }
+
+  .promptdlg {
+    @apply max-w-[600px];
+  }
+  .pdhead {
+    @apply flex items-start justify-between gap-3;
+  }
+  .pdhead-main h2 {
+    @apply mt-0 mb-1 text-[18px];
+  }
+  .pdclose {
+    @apply -mt-1 shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[15px] leading-none text-muted;
+  }
+  .pdclose:hover {
+    @apply bg-cream text-ink;
+  }
+
+  .pdblock {
+    @apply mt-4;
+  }
+  .pdlabel {
+    @apply mb-1.5 block text-[11.5px] font-semibold tracking-[.06em] text-muted;
+  }
+  .pdbody {
+    @apply max-h-[240px] overflow-y-auto rounded-[10px] border border-line bg-paper p-3 text-[12.5px] leading-[1.75] whitespace-pre-wrap;
+  }
+  .pdacts {
+    @apply mt-2 flex flex-wrap items-center gap-2;
+  }
+  .pdsteps {
+    @apply m-0 list-decimal pl-5 text-[12.5px] leading-[1.85] text-muted;
+  }
+  .pdsteps code {
+    @apply rounded bg-cream px-1 py-px font-mono text-[11.5px] text-ink;
+  }
+  .pdcmd {
+    @apply mt-2 rounded-[8px] bg-[#241f1c] px-3 py-2.5 font-mono text-[11.5px] leading-[1.7] break-all whitespace-pre-wrap text-[#f4efe7];
+  }
+  .pdhint {
+    @apply text-[11px] text-muted;
+  }
+  .pdend {
+    @apply mt-5 justify-end border-t border-line pt-3.5;
   }
 }

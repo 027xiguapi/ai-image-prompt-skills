@@ -22,6 +22,7 @@ export interface ResolvedSelection {
   customPrompt: string;
   assets: {
     referenceImage?: string;
+    referenceImages?: string[];
     firstFrame?: string;
     lastFrame?: string;
     referenceAudio?: string;
@@ -88,6 +89,7 @@ export function resolve(catalog: Catalog, selection: Selection): ResolvedSelecti
     customPrompt: (selection.customPrompt ?? "").trim(),
     assets: {
       referenceImage: selection.referenceImage,
+      referenceImages: selection.referenceImages,
       firstFrame: selection.firstFrame,
       lastFrame: selection.lastFrame,
       referenceAudio: selection.referenceAudio,

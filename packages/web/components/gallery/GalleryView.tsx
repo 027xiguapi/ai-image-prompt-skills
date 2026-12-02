@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { api, assetUrl, codeOf, fmtBytes, groupOf, isImageEntry } from "@/lib/api";
 import type { GalleryDoc, GalleryEntry, GalleryStats, LightboxItem } from "@/lib/types";
 import { Lightbox } from "@/components/Lightbox";
+import { ReactionButtons } from "@/components/ReactionButtons";
 import { useToast } from "@/components/Toast";
 
 const GROUPS: [string, string][] = [
   ["all", "全部"],
   ["image", "图片"],
   ["text", "文本"],
+  ["design", "设计稿"],
   ["canvas", "画布"],
   ["snapshot", "快照"],
 ];
@@ -44,7 +46,7 @@ export function GalleryView() {
   }, [refresh]);
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: entries.length, image: 0, text: 0, canvas: 0, snapshot: 0 };
+    const c: Record<string, number> = { all: entries.length, image: 0, text: 0, design: 0, canvas: 0, snapshot: 0 };
     for (const e of entries) c[groupOf(e)] = (c[groupOf(e)] || 0) + 1;
     return c;
   }, [entries]);
@@ -115,7 +117,7 @@ export function GalleryView() {
         <div>
           <h1>资产编号画廊</h1>
           <p className="desc">
-            按 sha256 去重的产物台账：原图、压缩、本机编辑、画布、快照都在同一条编号序列里。点卡片进工具台，点图片右下角 ⤢ 放大。
+            按 sha256 去重的产物台账：原图、压缩、本机编辑、画布、快照都在同一条编号序列里。点卡片进工具台，卡片下方点「⤢ 放大」看大图。
           </p>
         </div>
         <span className="spacer" />
@@ -178,22 +180,16 @@ export function GalleryView() {
             <div
               key={e.id + i}
               className={`tile${zoom === 2 ? " big" : ""}`}
-              onClick={() => router.push(`/tools?id=${encodeURIComponent(e.id)}`)}
+              onClick={() => {
+                if (e.kind === "design") router.push(`/canvas?design=${encodeURIComponent(e.id)}`);
+                else router.push(`/tools?id=${encodeURIComponent(e.id)}`);
+              }}
             >
-              <div className={`shot${img ? " hasimg" : ""}`}>
-                {img ? <img src={assetUrl(e.id)} alt={e.id} loading="lazy" /> : <span className="ph">{kind}</span>}
-                {img && (
-                  <button
-                    className="zoombtn"
-                    title="放大查看"
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      const idx = zoomList.findIndex((x) => x.src === assetUrl(e.id));
-                      setLb({ items: zoomList, index: idx >= 0 ? idx : 0 });
-                    }}
-                  >
-                    ⤢
-                  </button>
+              <div className={`shot${img || e.kind === "design" ? " hasimg" : ""}`}>
+                {img ? (
+                  <img src={assetUrl(e.id)} alt={e.id} loading="lazy" />
+                ) : (
+                  <span className="ph">{e.kind === "design" ? "设计稿" : kind}</span>
                 )}
               </div>
               <div className="cap">
@@ -203,6 +199,32 @@ export function GalleryView() {
                 </span>
                 <span className="sz">{fmtBytes(e.bytes)}</span>
               </div>
+              {img && (
+                <div className="cardacts">
+                  <button
+                    className="actbtn"
+                    title="放进画布继续修改"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      router.push(`/canvas?asset=${encodeURIComponent(e.id)}`);
+                    }}
+                  >
+                    ◱ 画布
+                  </button>
+                  <button
+                    className="actbtn"
+                    title="放大查看"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      const idx = zoomList.findIndex((x) => x.src === assetUrl(e.id));
+                      setLb({ items: zoomList, index: idx >= 0 ? idx : 0 });
+                    }}
+                  >
+                    ⤢ 放大
+                  </button>
+                  <ReactionButtons kind="asset" id={e.id} />
+                </div>
+              )}
             </div>
           );
         })}

@@ -4,3 +4,4 @@ allowBuilds:
   tesseract.js: false
   sharp: true
   esbuild: true
+  canvas: set this to true or false

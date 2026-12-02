@@ -85,6 +85,7 @@ const paramProcessor: Processor = (ctx) => {
 const assetProcessor: Processor = (ctx) => {
   const i = ctx.instruction;
   if (i.referenceImage) ctx.assets.referenceImage = i.referenceImage;
+  if (i.referenceImages?.length) ctx.assets.referenceImages = i.referenceImages;
   if (i.firstFrame) ctx.assets.firstFrame = i.firstFrame;
   if (i.lastFrame) ctx.assets.lastFrame = i.lastFrame;
   if (i.referenceAudio) ctx.assets.referenceAudio = i.referenceAudio;
