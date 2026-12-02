@@ -59,6 +59,157 @@ function fail(status: number, message: string, type: string, code: string, param
   return reply(status, { error: { message, type, code, ...(param ? { param } : {}) } });
 }
 
+// ---------------- 流式（SSE） ----------------
+// 形状对齐上游文档：event: <name> / data: {type, …}，事件之间空行分隔；
+// 文生图前缀 image_generation，编辑前缀 image_edit，后缀 partial_succeeded / partial_failed / completed / error。
+
+type StreamPrefix = "image_generation" | "image_edit";
+
+const SSE_HEADERS = {
+  "content-type": "text/event-stream; charset=utf-8",
+  "cache-control": "no-cache, no-transform",
+  connection: "keep-alive",
+  // 反代（nginx）关掉缓冲，否则整段流会被攒到最后一次性吐出来
+  "x-accel-buffering": "no",
+};
+
+const encoder = new TextEncoder();
+
+function sse(event: string, data: unknown): Uint8Array {
+  return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+const isStream = (v: unknown): boolean => v === true || v === 1 || v === "true" || v === "1";
+
+/** 上游资产 → 本地字节；b64 直接解，url 则下载回来自己持有 */
+async function bytesOf(asset: { b64?: string; url?: string; mime?: string }): Promise<{ buffer: Buffer; mime: string }> {
+  if (asset.b64) return { buffer: Buffer.from(asset.b64, "base64"), mime: asset.mime ?? "image/png" };
+  if (asset.url) return fetchBytes(asset.url);
+  throw new Error("上游返回的资产为空");
+}
+
+interface StreamOptions {
+  prefix: StreamPrefix;
+  n: number;
+  format: "url" | "b64_json";
+  model: string;
+  prompt: string;
+  request: Request;
+  userId: string;
+  deps: OpenAIDeps;
+  /** 落库用的公共字段（provider 会被实际执行器覆盖） */
+  meta: Record<string, unknown>;
+  /** 第 i 张的出图任务 */
+  run: (i: number) => Promise<RunOutcome>;
+  /** 流结束后清理（如临时参考图目录）；流是异步消费的，不能在外面提前删 */
+  onDone?: () => Promise<void>;
+}
+
+/** 多张图逐张推送：每完成一张就落库、扣费并推一条 partial_succeeded */
+function streamImages(opts: StreamOptions): Response {
+  const { prefix, n, format, model, prompt, request, userId, deps, meta, run, onDone } = opts;
+
+  let okCount = 0;
+  let failCount = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (event: string, data: unknown) => controller.enqueue(sse(event, data));
+      try {
+        for (let i = 0; i < n; i++) {
+          const outcome = await run(i);
+          const asset = outcome.ok ? outcome.assets?.[0] : undefined;
+          if (!outcome.ok || !asset) {
+            failCount += 1;
+            send(`${prefix}.partial_failed`, {
+              type: `${prefix}.partial_failed`,
+              index: i,
+              code: outcome.error?.code ?? "empty_result",
+              message: outcome.error?.message ?? "上游返回的资产为空",
+            });
+            continue;
+          }
+
+          let bytes: { buffer: Buffer; mime: string };
+          try {
+            bytes = await bytesOf(asset);
+          } catch (e) {
+            failCount += 1;
+            send(`${prefix}.partial_failed`, {
+              type: `${prefix}.partial_failed`,
+              index: i,
+              code: "asset_unavailable",
+              message: (e as Error).message,
+            });
+            continue;
+          }
+
+          const saved = await deps.saveAsset(bytes.buffer, bytes.mime, {
+            ...meta,
+            provider: outcome.executorId ?? meta.provider,
+            prompt,
+            index: i,
+            stream: true,
+          });
+          await deps.charge(userId, deps.costPerImage, saved.id);
+          okCount += 1;
+          send(`${prefix}.partial_succeeded`, {
+            type: `${prefix}.partial_succeeded`,
+            index: i,
+            // 跟普通响应一致：b64 还是 url 由 response_format 决定
+            ...(format === "b64_json"
+              ? { b64_json: bytes.buffer.toString("base64") }
+              : { url: deps.assetUrl(saved.id, request) }),
+            revised_prompt: prompt,
+            model,
+          });
+        }
+
+        send(`${prefix}.completed`, {
+          type: `${prefix}.completed`,
+          success_count: okCount,
+          failed_count: failCount,
+          created: Math.floor(Date.now() / 1000),
+          model,
+        });
+        // 一张都没成，再补一个整体失败事件，调用方不必自己拼 completed 判断
+        if (okCount === 0) {
+          send("error", {
+            type: "error",
+            code: failCount > 0 ? "generation_failed" : "empty_result",
+            message: "本次没有生成出任何图片",
+          });
+        }
+      } catch (e) {
+        try {
+          send("error", { type: "error", code: "stream_aborted", message: (e as Error).message });
+        } catch {
+          /* 客户端已断开 */
+        }
+      } finally {
+        try {
+          await onDone?.();
+        } catch {
+          /* 清理失败不影响已推送的结果 */
+        }
+        try {
+          controller.close();
+        } catch {
+          /* 已关闭 */
+        }
+      }
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      ...SSE_HEADERS,
+      ...CORS,
+      "x-request-id": `mt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+    },
+  });
+}
+
 const SIZE_TO_SPEC: Array<{ size: string; specId: string }> = [
   { size: "1024x1024", specId: "SP-01" },
   { size: "1024x1536", specId: "SP-02" },
@@ -255,6 +406,24 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
     );
   }
 
+  const requestedModel = String(body.model ?? "").trim() || resolved.id;
+
+  // stream: true → 逐张推 SSE（image_generation.partial_succeeded / completed …）
+  if (isStream(body.stream)) {
+    return streamImages({
+      prefix: "image_generation",
+      n,
+      format,
+      model: requestedModel,
+      prompt,
+      request,
+      userId,
+      deps,
+      meta: { model: resolved.id, size, specId, source: "openai-api", keyId, target: resolved.target },
+      run: () => deps.runImage({ target: resolved.target, actionId: "A-001", specId, size, prompt }),
+    });
+  }
+
   const data: Array<Record<string, unknown>> = [];
   for (let i = 0; i < n; i++) {
     const outcome = await deps.runImage({ target: resolved.target, actionId: "A-001", specId, size, prompt });
@@ -305,7 +474,6 @@ async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string,
   }
 
   // 回显调用方传入的模型名（MiniMax-H3-Image 这类别名），对齐上游响应形状
-  const requestedModel = String(body.model ?? "").trim() || resolved.id;
   return reply(200, { created: Math.floor(Date.now() / 1000), data, model: requestedModel });
 } 
 async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
@@ -317,6 +485,7 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
   let sizeRaw: string | undefined;
   let n = 1;
   let format: "url" | "b64_json" = "url";
+  let stream = false;
   let files: Array<{ path: string; mime: string }> = [];
   let dir = "";
 
@@ -332,6 +501,7 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
     sizeRaw = String(form.get("size") ?? "") || undefined;
     n = Math.min(Math.max(Math.trunc(Number(form.get("n") ?? 1)) || 1, 1), 4);
     format = String(form.get("response_format") ?? "url") === "b64_json" ? "b64_json" : "url";
+    stream = isStream(form.get("stream"));
     const got = await collectEditFiles(form);
     files = got.files;
     dir = got.dir;
@@ -352,6 +522,7 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
     sizeRaw = typeof body.size === "string" ? body.size : undefined;
     n = Math.min(Math.max(Math.trunc(Number(body.n ?? 1)) || 1, 1), 4);
     format = String(body.response_format ?? "url") === "b64_json" ? "b64_json" : "url";
+    stream = isStream(body.stream);
     try {
       const got = await collectJsonEditFiles(body);
       files = got.files;
@@ -389,6 +560,47 @@ async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, use
     const cost = deps.costPerImage * n;
     if (balance < cost) {
       return fail(402, `积分不足：本次需要 ${cost} 积分，当前余额 ${balance}`, "insufficient_quota", "insufficient_credits");
+    }
+
+    // stream: true → 逐张推 SSE（image_edit.partial_succeeded / completed …）
+    if (stream) {
+      const editOnce = () =>
+        deps.runImage({
+          target: resolved.target,
+          actionId: "A-002",
+          specId,
+          size,
+          prompt,
+          referenceImages: files.map((f) => f.path),
+        });
+      // 临时参考图要活到流结束：交给流自己清理，别让外层 finally 立刻删
+      const tmpDir = dir;
+      dir = "";
+      return streamImages({
+        prefix: "image_edit",
+        n,
+        format,
+        model: String(modelName ?? "").trim() || resolved.id,
+        prompt,
+        request,
+        userId,
+        deps,
+        meta: {
+          model: resolved.id,
+          size,
+          specId,
+          source: "openai-api",
+          keyId,
+          target: resolved.target,
+          mode: "edit",
+          referenceCount: files.length,
+        },
+        run: async () => {
+          const outcome = await editOnce();
+          return outcome;
+        },
+        onDone: tmpDir ? () => rm(tmpDir, { recursive: true, force: true }) : undefined,
+      });
     }
 
     const data: Array<Record<string, unknown>> = [];

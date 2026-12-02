@@ -202,8 +202,13 @@ export function KeysView() {
   -d '{"model":"${models[0]?.id ?? "gpt-image-1"}","prompt":"一只戴墨镜的柴犬，水彩风","size":"1024x1024","n":1}'`}</pre>
         <p className="muted">
           OpenAI SDK：把 <code>base_url</code> 指到 <code>{baseUrl || "/v1"}</code>、<code>api_key</code> 填上面这把密钥即可。
-          <code>response_format</code> 支持 <code>url</code>（默认）与 <code>b64_json</code>；图生图用 multipart，字段
-          <code>image</code> + <code>prompt</code>。
+          <code>response_format</code> 支持 <code>url</code>（默认）与 <code>b64_json</code>；图生图用 multipart（字段
+          <code>image</code> + <code>prompt</code>），也可以直接给 JSON <code>images: [{"{"}"image_url":"https://…"{"}"}]</code>。
+        </p>
+        <p className="muted">
+          要逐张拿图，请求里加 <code>"stream": true</code>：响应变成 <code>text/event-stream</code>，每张完成推一条
+          <code>image_generation.partial_succeeded</code>（编辑为 <code>image_edit.partial_succeeded</code>），全部结束推
+          <code>.completed</code>，一张没成推 <code>error</code>。
         </p>
       </section>
     </main>

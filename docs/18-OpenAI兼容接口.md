@@ -98,6 +98,38 @@ curl --request POST \
 - 图按出现顺序编号为"图1、图2…"，所以 prompt 里可以直接写"图1""图2"。
 - `size` 写 `auto` 时原样交给上游决定，落库时按方图规格记录。
 
+## 3.1 流式输出（stream）
+
+请求里加 `"stream": true`，响应变成 `text/event-stream`，每生成完一张就推一条事件，不用等全部出完：
+
+```bash
+curl -N https://站点/v1/images/generations \
+  -H "Authorization: Bearer sk-mt-你的密钥" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"MiniMax-H3-Image","prompt":"一只橘猫","size":"2720x1536","n":3,"stream":true}'
+```
+
+事件结构：文生图前缀 `image_generation`，图片编辑前缀 `image_edit`。
+
+| 事件 | 时机 |
+| --- | --- |
+| `image_generation.partial_succeeded` | 某一张出图成功（编辑为 `image_edit.partial_succeeded`） |
+| `image_generation.partial_failed` | 某一张失败，带 `index`、`code`、`message`，不影响其余张 |
+| `image_generation.completed` | 全部结束，带 `success_count` / `failed_count` |
+| `error` | 一张都没成时的整体失败 |
+
+每条事件由 `event: <name>` 与 `data: <json>` 两行组成，事件之间空一行，`data` 里带 `type` 字段：
+
+```text
+event: image_generation.partial_succeeded
+data: {"type":"image_generation.partial_succeeded","index":0,"url":"https://站点/api/assets/7f5328b8f589","revised_prompt":"一只橘猫","model":"MiniMax-H3-Image"}
+```
+
+- 成功事件按 `response_format` 给 `url` 或 `b64_json`，与普通响应一致。
+- 按张扣费：成功一张扣一张，失败不扣，总数等于 `completed` 里的 `success_count`。
+- 鉴权、模型名、余额、限流这些校验仍在流开始之前；校验不通过照旧返回普通 JSON 错误体（HTTP 4xx），不会先开流再报错。
+
+
 ## 4. 模型与尺寸
 
 - 模型名：`GET /v1/models` 列的是执行器目标（如 `minimax-h3`）；也可以直接写配置里 `model` 字段的厂商名（如 `MiniMax-H3-Image`），大小写、`-`/`_`/空格差异都能对上。
