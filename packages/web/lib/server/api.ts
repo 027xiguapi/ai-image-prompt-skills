@@ -25,6 +25,8 @@ import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@milktea/ex
 import { Studio } from "@milktea/studio";
 import { handleUserApi } from "./user-api";
 import { handleWalletApi } from "./wallet-api";
+import { handleOpenAI, type ImageModel, type OpenAIDeps } from "./openai-api";
+import { createKey, listKeys, revokeKey } from "./api-keys";
 import { sessionUser } from "./users";
 import { chargeGeneration } from "./credits-pg";
 import {
@@ -80,6 +82,90 @@ const studio = (): Promise<Studio> =>
   }));
 
 const credits = new CreditsStore(STUDIO_DIR);
+
+/** 对外 /v1 接口按张计费（与站内 /generate 一致） */
+const API_IMAGE_COST = 2;
+
+/**
+ * /v1 对外可用的图像模型：能力表里的 image 目标，且真的接上了非 mock 执行器。
+ * 只配了 mock 时列表为空，接口直接报「上游未配置」，不拿假图应付调用方。
+ */
+const openaiModels: ImageModel[] = (() => {
+  const targets = new Set<string>();
+  for (const p of capabilities.list()) for (const t of p.targets ?? [p.id]) targets.add(t);
+  const fallback = loaded.config.defaults?.rawImageTarget;
+  if (fallback) targets.add(fallback);
+
+  const out: ImageModel[] = [];
+  for (const target of targets) {
+    const executor = router.pick("image", target);
+    if (!executor || executor.id === "mock") continue;
+    out.push({ id: target, label: capabilities.find(target)?.label ?? executor.id, target });
+  }
+  return out;
+})();
+
+const openaiDeps: OpenAIDeps = {
+  models: openaiModels,
+  costPerImage: API_IMAGE_COST,
+  runImage: async (sel) => {
+    const wantRef = Boolean(sel.referenceImages?.length);
+    const catalog = gw.entries.get("image")?.catalog;
+    // action 的 runtime 决定哪些执行目标可用（如 minimax-h3 只挂在 A-002 上），
+    // 传错 action 会被 compose 回退到 dsh-images，最后落到 mock——所以这里按 target 现挑
+    const candidates = catalog ? [...catalog.actions.values()].filter((a) => (a.runtime ?? []).includes(sel.target)) : [];
+    const action = candidates.find((a) => (wantRef ? a.kind === "i2i" : a.kind === "t2i")) ?? candidates[0];
+    if (!action) {
+      return {
+        ok: false,
+        error: {
+          code: "TARGET_NOT_SUPPORTED",
+          message: `执行目标 ${sel.target} 不在任何动作的 runtime 里（图片域支持：${catalog ? [...new Set([...catalog.actions.values()].flatMap((a) => a.runtime ?? []))].join(", ") : "未知"}）`,
+        },
+      };
+    }
+
+    const result = await gw.run(
+      {
+        domain: "image",
+        actionId: action.id,
+        specId: sel.specId,
+        customPrompt: sel.prompt,
+        target: sel.target,
+        ...(sel.referenceImages?.length ? { referenceImage: sel.referenceImages[0] } : {}),
+        ...(sel.referenceImages?.length ? { referenceImages: sel.referenceImages } : {}),
+      },
+      { executors: built.executors },
+    );
+    // 只挂 mock 时宁可报错，也不要拿 SVG 占位图当成品返回给 API 调用方
+    if (result.executorId === "mock") {
+      return {
+        ok: false,
+        error: {
+          code: "MOCK_ONLY",
+          message: `执行目标 ${sel.target} 没有接上真实执行器（当前只有 mock），请检查 milktea.config.json 的上游配置`,
+        },
+      };
+    }
+    const assets = (result.execution as { assets?: Array<{ b64?: string; url?: string; mime?: string }> } | undefined)?.assets;
+    return { ok: result.ok, executorId: result.executorId, error: result.error, assets };
+  },
+  saveAsset: async (buffer, mime, meta) => {
+    const st = await studio();
+    const entry = await st.store.put(buffer, {
+      mime,
+      media: "image",
+      tags: ["api"],
+      ...(typeof meta.provider === "string" ? { provider: meta.provider } : {}),
+      note: `API · ${String(meta.model ?? "")}`,
+      params: meta,
+    });
+    return { id: entry.id };
+  },
+  charge: (userId, cost, ref) => chargeGeneration(userId, cost, "openai.images", ref),
+  assetUrl: (id, request) =>
+    `${(process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "") || new URL(request.url).origin}/api/assets/${id}`,
+};
 
 const REF_MIME: Record<string, string> = {
   ".webp": "image/webp",
@@ -857,12 +943,52 @@ async function recommendAgent(request: Request): Promise<Response> {
 }
 
 
+/** 密钥管理的 HTTP 层；返回 undefined 表示路径不归它管 */
+async function handleKeys(request: Request, pathname: string, method: string): Promise<Response | undefined> {
+  if (!(pathname === "/keys" || pathname.startsWith("/keys/"))) return undefined;
+  try {
+    const user = await sessionUser(request);
+    if (!user) return json(401, { error: "请先登录后再管理 API 密钥" });
+
+    if (method === "GET" && pathname === "/keys") {
+      return json(200, {
+        items: await listKeys(user.id),
+        endpoint: "/v1/images/generations",
+        models: openaiModels,
+        costPerImage: API_IMAGE_COST,
+      });
+    }
+
+    if (method === "POST" && pathname === "/keys") {
+      const body = await readJson(request).catch(() => ({}) as Record<string, unknown>);
+      const { key, secret } = await createKey(user.id, String(body.name ?? ""));
+      return json(201, { key, secret });
+    }
+
+    const matched = pathname.match(/^\/keys\/([^/]+)$/);
+    if (matched && method === "DELETE") return json(200, { key: await revokeKey(user.id, decodeURIComponent(matched[1])) });
+
+    return json(404, { error: `未知密钥操作 ${method} ${pathname}` });
+  } catch (e) {
+    const status = (e as { status?: number }).status ?? 500;
+    return json(status, { error: `密钥服务错误：${(e as Error).message ?? e}` });
+  }
+}
+
 export async function handleApi(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
   const method = request.method.toUpperCase();
 
   if (method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+  // OpenAI 兼容的对外接口：/v1/models、/v1/images/generations、/v1/images/edits（Bearer API 密钥）
+  const openaiRoute = await handleOpenAI(request, pathname, method, openaiDeps);
+  if (openaiRoute) return openaiRoute;
+
+  // API 密钥管理：登录用户在网页上自助创建 / 吊销，供外部程序调 /v1
+  const keyRoute = await handleKeys(request, pathname, method);
+  if (keyRoute) return keyRoute;
 
   // 用户系统：注册 / 登录 / 会话 / 管理员增删改查（独立实现，失败不影响其余工作台接口）
   const userRoute = await handleUserApi(request, pathname, method);

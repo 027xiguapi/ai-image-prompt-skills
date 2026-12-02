@@ -16,6 +16,7 @@ const NAV = [
   { href: "/snapshots", label: "快照" },
   { href: "/assets", label: "台账" },
   { href: "/providers", label: "能力表" },
+  { href: "/keys", label: "API" },
   { href: "/docs", label: "文档" },
 ];
 

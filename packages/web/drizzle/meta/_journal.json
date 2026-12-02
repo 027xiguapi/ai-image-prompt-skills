@@ -8,6 +8,13 @@
       "when": 1796203444964,
       "tag": "0000_public_tana_nile",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796213942667,
+      "tag": "0001_past_stardust",
+      "breakpoints": true
     }
   ]
 }

@@ -157,7 +157,30 @@ export const creditOrders = pgTable(
   ],
 );
 
+/**
+ * 用户 API 密钥：给外部程序调 /v1 接口用。
+ * 只存 SHA-256 摘要，明文在创建时返回一次；prefix 用于在列表里认出是哪一把。
+ */
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => appUsers.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 48 }).notNull().default("default"),
+    prefix: varchar("prefix", { length: 24 }).notNull(),
+    keyHash: text("key_hash").notNull(),
+    requestCount: integer("request_count").notNull().default(0),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("api_keys_hash_key").on(t.keyHash), index("idx_api_keys_user").on(t.userId)],
+);
+
 export type AppUserRow = typeof appUsers.$inferSelect;
+export type ApiKeyRow = typeof apiKeys.$inferSelect;
 export type UserSessionRow = typeof userSessions.$inferSelect;
 export type CreditAccountRow = typeof creditAccounts.$inferSelect;
 export type CreditLedgerRow = typeof creditLedger.$inferSelect;

@@ -1,0 +1,425 @@
+/**
+ * OpenAI 兼容的图片转发接口（/v1）。
+ *
+ * 设计：
+ *   - 外部程序用 `Authorization: Bearer sk-mt-...` 调用，一把密钥绑一个账号，按张扣积分
+ *   - 请求/响应形状对齐 OpenAI：/v1/models、/v1/images/generations、/v1/images/edits
+ *   - 内部不直连上游，统一走网关 compose + 执行器路由，与站内生成同一条链路、同一套计费
+ *   - 只在真实执行器可用时对外提供；只有 mock 时明确报错，不拿假图糊弄调用方
+ */
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { authenticateKey } from "./api-keys";
+
+export type ImageModel = { id: string; label: string; target: string };
+
+type RunOutcome = {
+  ok: boolean;
+  executorId?: string;
+  error?: { code: string; message: string };
+  assets?: Array<{ b64?: string; url?: string; mime?: string }>;
+};
+
+export interface OpenAIDeps {
+  models: ImageModel[];
+  runImage: (sel: { target: string; actionId: string; specId?: string; prompt: string; referenceImages?: string[] }) => Promise<RunOutcome>;
+  saveAsset: (
+    buffer: Buffer,
+    mime: string,
+    meta: Record<string, unknown>,
+  ) => Promise<{ id: string }>;
+  charge: (userId: string, cost: number, ref: string) => Promise<boolean>;
+  /** 资产 id → 对外可访问的绝对地址 */
+  assetUrl: (id: string, request: Request) => string;
+  costPerImage: number;
+}
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "authorization, content-type, x-api-key",
+  "access-control-allow-methods": "GET,POST,OPTIONS",
+};
+
+function reply(status: number, body: unknown, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-request-id": `mt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+      ...CORS,
+      ...extra,
+    },
+  });
+}
+
+/** OpenAI 错误体：{"error":{message,type,code,param}} */
+function fail(status: number, message: string, type: string, code: string, param?: string): Response {
+  return reply(status, { error: { message, type, code, ...(param ? { param } : {}) } });
+}
+
+const SIZE_TO_SPEC: Array<{ size: string; specId: string }> = [
+  { size: "1024x1024", specId: "SP-01" },
+  { size: "1024x1536", specId: "SP-02" },
+  { size: "1536x1024", specId: "SP-04" },
+  { size: "1024x1792", specId: "SP-03" },
+  { size: "1080x1920", specId: "SP-03" },
+  { size: "1024x1280", specId: "SP-05" },
+];
+
+/** 任意 size 落到最接近的内置规格（按宽高比） */
+export function specForSize(raw: string | undefined): { specId: string; size: string } {
+  const size = (raw ?? "").trim().toLowerCase();
+  const exact = SIZE_TO_SPEC.find((s) => s.size === size);
+  if (exact) return exact;
+  const m = size.match(/^(\d{2,5})\s*x\s*(\d{2,5})$/);
+  if (!m) return { specId: "SP-01", size: "1024x1024" };
+  const w = Number(m[1]);
+  const h = Number(m[2]);
+  if (!w || !h) return { specId: "SP-01", size: "1024x1024" };
+  const ratio = w / h;
+  const table: Array<[string, number]> = [
+    ["SP-01", 1],
+    ["SP-02", 0.75],
+    ["SP-05", 0.8],
+    ["SP-03", 0.5625],
+    ["SP-04", 1.7778],
+  ];
+  const best = table.map(([id, r]) => ({ id, d: Math.abs(Math.log(ratio / r)) })).sort((a, b) => a.d - b.d)[0];
+  return { specId: best.id, size: `${w}x${h}` };
+}
+
+/** 常见 OpenAI 模型名 → 平台执行器；没命中就当执行器 id 用 */
+const MODEL_ALIASES = ["gpt-image-1", "dall-e-3", "dall-e-2", "image-1", "default"];
+
+function resolveModel(name: string | undefined, deps: OpenAIDeps): ImageModel | undefined {
+  const wanted = (name ?? "").trim();
+  const lower = wanted.toLowerCase();
+  const direct = deps.models.find((m) => m.id.toLowerCase() === lower);
+  if (direct) return direct;
+  if (!wanted || MODEL_ALIASES.includes(lower)) return deps.models[0];
+  // 允许带供应商前缀的写法，如 openai:gpt-image-1
+  const tail = lower.split("/").pop() ?? lower;
+  const byTail = deps.models.find((m) => m.id.toLowerCase() === tail);
+  if (byTail) return byTail;
+  if (MODEL_ALIASES.includes(tail)) return deps.models[0];
+  return undefined;
+}
+
+// ---------------- 限流（单进程内存桶，够挡住脚本刷接口） ----------------
+const WINDOW_MS = 60_000;
+const LIMIT_PER_WINDOW = 30;
+const hits = new Map<string, number[]>();
+
+function rateLimited(keyId: string): boolean {
+  const now = Date.now();
+  const list = (hits.get(keyId) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (list.length >= LIMIT_PER_WINDOW) {
+    hits.set(keyId, list);
+    return true;
+  }
+  list.push(now);
+  hits.set(keyId, list);
+  if (hits.size > 5000) hits.clear(); // 防内存膨胀
+  return false;
+}
+
+async function readJsonBody(request: Request): Promise<Record<string, unknown>> {
+  const text = (await request.text()).trim();
+  if (!text) return {};
+  if (text.length > 8 * 1024 * 1024) throw new Error("请求体过大");
+  return JSON.parse(text) as Record<string, unknown>;
+}
+
+async function readAuth(request: Request): Promise<string | undefined> {
+  const header = request.headers.get("authorization") ?? "";
+  if (header.toLowerCase().startsWith("bearer ")) return header.slice(7).trim();
+  return request.headers.get("x-api-key")?.trim() || undefined;
+}
+
+/** 上游有时回 URL 而不是 b64，统一变成本地字节，保证我们自己能长期持有 */
+async function fetchBytes(url: string): Promise<{ buffer: Buffer; mime: string }> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`下载上游图片失败 HTTP ${res.status}`);
+  const mime = res.headers.get("content-type")?.split(";")[0] ?? "image/png";
+  return { buffer: Buffer.from(await res.arrayBuffer()), mime };
+}
+
+const MIME_EXT: Record<string, string> = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp" };
+
+/** 读取 multipart 里的图片，落成临时文件交给执行器 */
+async function collectEditFiles(form: FormData): Promise<{ files: Array<{ path: string; mime: string }>; dir: string }> {
+  const dir = await mkdtemp(join(tmpdir(), "mt-api-"));
+  const files: Array<{ path: string; mime: string }> = [];
+  const candidates = [...form.getAll("image"), ...form.getAll("image[]")];
+  for (const item of candidates) {
+    if (!(item instanceof Blob)) continue;
+    if (item.size > 20 * 1024 * 1024) throw new Error("单张参考图不能超过 20MB");
+    const mime = item.type || "image/png";
+    const path = join(dir, `ref-${files.length}${MIME_EXT[mime] ?? ".png"}`);
+    await writeFile(path, Buffer.from(await item.arrayBuffer()));
+    files.push({ path, mime });
+  }
+  return { files, dir };
+}
+
+async function handleGenerate(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
+  const body = await readJsonBody(request);
+  const prompt = String(body.prompt ?? "").trim();
+  if (!prompt) return fail(400, "prompt 不能为空", "invalid_request_error", "missing_prompt", "prompt");
+  if (prompt.length > 4000) return fail(400, "prompt 最长 4000 字", "invalid_request_error", "prompt_too_long", "prompt");
+
+  const resolved = resolveModel(body.model as string | undefined, deps);
+  if (!resolved) {
+    return fail(
+      400,
+      `未知模型 ${String(body.model ?? "")}；可用：${deps.models.map((m) => m.id).join(", ") || "（当前没有配置真实图像执行器）"}`,
+      "invalid_request_error",
+      "model_not_found",
+      "model",
+    );
+  }
+
+  const n = Math.min(Math.max(Math.trunc(Number(body.n ?? 1)) || 1, 1), 4);
+  const { specId, size } = specForSize(body.size as string | undefined);
+  const format = String(body.response_format ?? "url") === "b64_json" ? "b64_json" : "url";
+  const cost = deps.costPerImage * n;
+  if (balance < cost) {
+    return fail(
+      402,
+      `积分不足：本次需要 ${cost} 积分，当前余额 ${balance}`,
+      "insufficient_quota",
+      "insufficient_credits",
+    );
+  }
+
+  const data: Array<Record<string, unknown>> = [];
+  for (let i = 0; i < n; i++) {
+    const outcome = await deps.runImage({ target: resolved.target, actionId: "A-001", specId, prompt });
+    if (!outcome.ok) {
+      if (!data.length) {
+        const message = outcome.error?.message ?? "生成失败";
+        // 有的模型只挂图生图动作，纯文生图会被 compose 拦下，按参数错误回更清楚
+        if (/参考图/.test(message)) return fail(400, `${message}；该模型请改用 /v1/images/edits 并上传 image`, "invalid_request_error", "image_required");
+        const code = outcome.error?.code === "MISSING_SECRET" ? "upstream_unavailable" : "generation_failed";
+        const status = outcome.error?.code === "MISSING_SECRET" ? 503 : 502;
+        return fail(status, message, "api_error", code);
+      }
+      break;
+    }
+    const asset = outcome.assets?.[0];
+    if (!asset) return fail(502, "上游没有返回图片", "api_error", "empty_result");
+
+    let buffer: Buffer;
+    let mime: string;
+    if (asset.b64) {
+      buffer = Buffer.from(asset.b64, "base64");
+      mime = asset.mime ?? "image/png";
+    } else if (asset.url) {
+      const got = await fetchBytes(asset.url);
+      buffer = got.buffer;
+      mime = got.mime;
+    } else {
+      return fail(502, "上游返回的资产为空", "api_error", "empty_result");
+    }
+
+    const saved = await deps.saveAsset(buffer, mime, {
+      provider: outcome.executorId ?? resolved.target,
+      prompt,
+      model: resolved.id,
+      size,
+      specId,
+      source: "openai-api",
+      keyId,
+      userId,
+    });
+    await deps.charge(userId, deps.costPerImage, saved.id);
+
+    data.push(
+      format === "b64_json"
+        ? { b64_json: buffer.toString("base64"), revised_prompt: prompt }
+        : { url: deps.assetUrl(saved.id, request), revised_prompt: prompt },
+    );
+  }
+
+  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: resolved.id });
+}
+
+async function handleEdit(request: Request, deps: OpenAIDeps, keyId: string, userId: string, balance: number): Promise<Response> {
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch (e) {
+    return fail(
+      400,
+      `图生图需要 multipart/form-data，字段 image + prompt（解析失败：${(e as Error).message ?? e}）`,
+      "invalid_request_error",
+      "bad_form",
+    );
+  }
+  const prompt = String(form.get("prompt") ?? "").trim();
+  if (!prompt) return fail(400, "prompt 不能为空", "invalid_request_error", "missing_prompt", "prompt");
+
+  const resolved = resolveModel(String(form.get("model") ?? "") || undefined, deps);
+  if (!resolved) {
+    return fail(
+      400,
+      `未知模型 ${String(form.get("model") ?? "")}；可用：${deps.models.map((m) => m.id).join(", ") || "（当前没有配置真实图像执行器）"}`,
+      "invalid_request_error",
+      "model_not_found",
+      "model",
+    );
+  }
+
+  const { files, dir } = await collectEditFiles(form);
+  if (!files.length) {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    return fail(400, "缺少 image 文件", "invalid_request_error", "missing_image", "image");
+  }
+
+  const { specId, size } = specForSize(String(form.get("size") ?? "") || undefined);
+  const n = Math.min(Math.max(Math.trunc(Number(form.get("n") ?? 1)) || 1, 1), 4);
+  const format = String(form.get("response_format") ?? "url") === "b64_json" ? "b64_json" : "url";
+  const cost = deps.costPerImage * n;
+  if (balance < cost) {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    return fail(402, `积分不足：本次需要 ${cost} 积分，当前余额 ${balance}`, "insufficient_quota", "insufficient_credits");
+  }
+
+  const data: Array<Record<string, unknown>> = [];
+  try {
+    for (let i = 0; i < n; i++) {
+      const outcome = await deps.runImage({
+        target: resolved.target,
+        actionId: "A-002",
+        specId,
+        prompt,
+        referenceImages: files.map((f) => f.path),
+      });
+      if (!outcome.ok) {
+        if (!data.length) {
+          const missing = outcome.error?.code === "MISSING_SECRET";
+          return fail(missing ? 503 : 502, outcome.error?.message ?? "生成失败", "api_error", missing ? "upstream_unavailable" : "generation_failed");
+        }
+        break;
+      }
+      const asset = outcome.assets?.[0];
+      if (!asset) return fail(502, "上游没有返回图片", "api_error", "empty_result");
+
+      let buffer: Buffer;
+      let mime: string;
+      if (asset.b64) {
+        buffer = Buffer.from(asset.b64, "base64");
+        mime = asset.mime ?? "image/png";
+      } else if (asset.url) {
+        const got = await fetchBytes(asset.url);
+        buffer = got.buffer;
+        mime = got.mime;
+      } else {
+        return fail(502, "上游返回的资产为空", "api_error", "empty_result");
+      }
+
+      const saved = await deps.saveAsset(buffer, mime, {
+        provider: outcome.executorId ?? resolved.target,
+        prompt,
+        model: resolved.id,
+        size,
+        specId,
+        source: "openai-api",
+        keyId,
+        userId,
+        mode: "edit",
+      });
+      await deps.charge(userId, deps.costPerImage, saved.id);
+      data.push(
+        format === "b64_json"
+          ? { b64_json: buffer.toString("base64"), revised_prompt: prompt }
+          : { url: deps.assetUrl(saved.id, request), revised_prompt: prompt },
+      );
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
+
+  return reply(200, { created: Math.floor(Date.now() / 1000), data, model: resolved.id });
+}
+
+/** 返回 undefined 表示这条路径不归 /v1 处理 */
+export async function handleOpenAI(
+  request: Request,
+  pathname: string,
+  method: string,
+  deps: OpenAIDeps,
+): Promise<Response | undefined> {
+  if (!/\/v1(\/|$)/.test(pathname)) return undefined;
+  const sub = pathname.slice(pathname.indexOf("/v1") + 3) || "/";
+
+  if (method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+  if (sub === "/models" || sub === "/models/") {
+    if (method !== "GET") return fail(405, "只支持 GET", "invalid_request_error", "method_not_allowed");
+    return reply(200, {
+      object: "list",
+      data: deps.models.map((m) => ({
+        id: m.id,
+        object: "model",
+        created: 0,
+        owned_by: "milktea",
+        label: m.label,
+        capabilities: ["image.generations", "image.edits"],
+      })),
+    });
+  }
+
+  if (sub.startsWith("/models/")) {
+    if (method !== "GET") return fail(405, "只支持 GET", "invalid_request_error", "method_not_allowed");
+    const id = decodeURIComponent(sub.slice("/models/".length));
+    const m = resolveModel(id, deps);
+    if (!m) return fail(404, `模型 ${id} 不存在`, "invalid_request_error", "model_not_found");
+    return reply(200, { id: m.id, object: "model", created: 0, owned_by: "milktea", label: m.label });
+  }
+
+  if (sub === "/images/generations" || sub === "/images/edits" || sub.startsWith("/images/")) {
+    if (sub === "/images/variations") {
+      return fail(400, "暂不支持 variations，请改用 /v1/images/edits", "invalid_request_error", "unsupported_endpoint");
+    }
+    if (method !== "POST") return fail(405, "只支持 POST", "invalid_request_error", "method_not_allowed");
+
+    const secret = await readAuth(request);
+    if (!secret) {
+      return fail(401, "缺少 Authorization: Bearer sk-mt-...", "invalid_request_error", "missing_api_key");
+    }
+
+    let auth;
+    try {
+      auth = await authenticateKey(secret);
+    } catch (e) {
+      return fail(503, `密钥校验失败：${(e as Error).message}`, "api_error", "auth_unavailable");
+    }
+    if (!auth) return fail(401, "API 密钥无效、已吊销或账号已停用", "invalid_request_error", "invalid_api_key");
+
+    if (rateLimited(auth.keyId)) {
+      return fail(429, `调用太频繁：每分钟最多 ${LIMIT_PER_WINDOW} 次`, "rate_limit_error", "rate_limit_exceeded");
+    }
+
+    if (!deps.models.length) {
+      return fail(
+        503,
+        "平台还没有配置可用的图像执行器：请在 milktea.config.json 里配置 minimax / gemini 等上游并重启服务",
+        "api_error",
+        "upstream_unavailable",
+      );
+    }
+
+    try {
+      if (sub === "/images/generations") return await handleGenerate(request, deps, auth.keyId, auth.userId, auth.balance);
+      return await handleEdit(request, deps, auth.keyId, auth.userId, auth.balance);
+    } catch (e) {
+      const message = e instanceof SyntaxError ? "请求体不是合法 JSON" : (e as Error).message ?? String(e);
+      return fail(400, message, "invalid_request_error", "bad_request");
+    }
+  }
+
+  return fail(404, `未知接口 ${method} ${pathname}`, "invalid_request_error", "unknown_endpoint");
+}

@@ -64,6 +64,10 @@ env = { MILKTEA_STUDIO_DIR = "${studio}" }`;
             SKILL 包负责「看懂编号、按规约编排」，MCP 服务负责「真正执行、出图出片」。
             只装一条也能用：只要编号不要结果，装 Skill；要在对话里直接拿到结果，装 MCP。两条都装才是完整形态。
           </p>
+          <p className="desc">
+            要用 HTTP 从外部程序出图？→ <Link href="/keys">创建 API 密钥</Link>，走 OpenAI 规则的{" "}
+            <code>/v1/images/generations</code> 与 <code>/v1/images/edits</code>（详见 <code>docs/18-OpenAI兼容接口.md</code>）。
+          </p>
         </div>
       </div>
 

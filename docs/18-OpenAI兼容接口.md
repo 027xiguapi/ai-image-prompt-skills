@@ -1,0 +1,107 @@
+# 18 · OpenAI 兼容图像接口（/v1）
+
+对外把平台的图像生成能力包成 OpenAI 规则的 HTTP 接口，第三方程序（小程序、脚本、SDK）用一把 API 密钥就能调用，生成结果落进工作台台账并按张扣积分。
+
+代码位置：`packages/web/lib/server/openai-api.ts`（HTTP 层）、`api-keys.ts`（密钥）、`app/v1/[...path]/route.ts`（无 `/api` 前缀的入口）。
+
+## 1. 入口与鉴权
+
+| 端点 | 方法 | 说明 |
+| --- | --- | --- |
+| `/v1/models` | GET | 当前可用的图像模型 |
+| `/v1/models/{id}` | GET | 单个模型 |
+| `/v1/images/generations` | POST | 文生图（JSON） |
+| `/v1/images/edits` | POST | 图生图（multipart） |
+
+`/api/v1/...` 与 `/v1/...` 是同一套实现，OpenAI SDK 直接把 `base_url` 指到 `https://站点/v1` 即可。
+
+鉴权二选一：
+
+```
+Authorization: Bearer sk-mt-xxxxxxxx
+x-api-key: sk-mt-xxxxxxxx
+```
+
+密钥在网页 `/keys` 自助创建：一把密钥绑一个账号，扣该账号的积分，吊销即刻生效。明文只显示一次，库里只存 SHA-256 摘要。
+
+## 2. 文生图
+
+```bash
+curl https://站点/v1/images/generations \
+  -H "Authorization: Bearer sk-mt-你的密钥" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-image-1","prompt":"一只戴墨镜的柴犬，水彩风","size":"1024x1024","n":1}'
+```
+
+返回：
+
+```json
+{ "created": 1796214278, "model": "gpt-image-1", "data": [ { "url": "https://站点/api/assets/7f5328b8f589", "revised_prompt": "…" } ] }
+```
+
+支持的请求字段：`prompt`（必填，≤4000 字）、`model`、`n`（1–4）、`size`、`response_format`（`url` 默认 / `b64_json`）。`quality`、`style`、`user` 接受但不影响出图。
+
+## 3. 图生图
+
+```bash
+curl https://站点/v1/images/edits \
+  -H "Authorization: Bearer sk-mt-你的密钥" \
+  -F "model=minimax-h3" \
+  -F "prompt=把这张图改成水彩风格" \
+  -F "image=@./input.png"
+```
+
+`image` 可给多张（`image` 或 `image[]`），单张上限 20MB。`mask` 目前不参与生成。
+
+## 4. 模型与尺寸
+
+- 模型名：请求里写执行器目标（如 `minimax-h3`），`GET /v1/models` 列出当前真正接上的那些。
+- 兼容写法：`dall-e-3`、`gpt-image-1`、`dall-e-2`、`image-1`、`default` 自动落到默认执行器。
+- 尺寸：任意 `宽x高` 会按宽高比落到内置规格 —— `1024x1024`→SP-01、`1024x1536`→SP-02、`1024x1280`→SP-05、`1024x1792`/`1080x1920`→SP-03、`1536x1024`/`1920x1080`→SP-04。
+
+## 5. 计费
+
+- 每张 2 积分（`API_IMAGE_COST`），成功后才扣，失败不扣。
+- 余额不足直接 402 `insufficient_credits`，不会先出图再欠费。
+- 单密钥限流：每分钟 30 次。
+
+## 6. 错误码
+
+统一 OpenAI 错误体：`{"error":{"message","type","code","param"}}`。
+
+| HTTP | code | 场景 |
+| --- | --- | --- |
+| 400 | `missing_prompt` / `prompt_too_long` | prompt 缺失或过长 |
+| 400 | `model_not_found` | 模型名不认识（message 里带可用列表） |
+| 400 | `image_required` | 该模型只挂图生图动作，纯文生图不可用 |
+| 401 | `missing_api_key` / `invalid_api_key` | 没带密钥 / 密钥失效 |
+| 402 | `insufficient_credits` | 积分不足 |
+| 429 | `rate_limit_exceeded` | 超过每分钟 30 次 |
+| 502 | `generation_failed` | 上游报错 |
+| 503 | `upstream_unavailable` | 没有配置真实执行器，或密钥缺失 |
+
+只有 mock 执行器时，接口一律 503，不返回占位 SVG。
+
+## 7. 上游怎么配
+
+模型来自 `milktea.config.json` 的 `executors`，`targets` 写平台能力表里的目标名（`minimax-h3` / `dsh-images` / `gemini-*` 等自定义名只要在动作 runtime 里也一致）：
+
+```json
+{
+  "executors": [
+    {
+      "type": "http",
+      "id": "minimax",
+      "targets": ["minimax-h3"],
+      "media": ["image"],
+      "baseUrl": "https://api.example.com/v1",
+      "apiKey": "env:MINIMAX_API_KEY",
+      "model": "image-01",
+      "flavor": "openai-images"
+    },
+    { "type": "mock" }
+  ]
+}
+```
+
+注意：执行器能不能跑某个动作，取决于该动作的 `runtime` 列表（见 `packages/domain-image/catalog/actions/*.json`）。`minimax-h3` 目前只挂在 `A-002`（图生图）上，所以纯文生图要换一个 runtime 里有 `t2i` 动作的目标。
