@@ -1318,3 +1318,134 @@
     }
   }
 }
+
+/* ============ 工具页：上传区 + 前后对比 ============ */
+@layer components {
+  .dropzone {
+    @apply mt-5 grid cursor-pointer place-items-center gap-2 rounded-[14px] border border-dashed border-line-strong bg-panel px-6 py-16 text-center transition-all duration-150;
+  }
+  .dropzone:hover,
+  .dropzone.drag {
+    @apply border-accent bg-accent-soft;
+  }
+  .dropzone.drag {
+    @apply shadow-[inset_0_0_0_3px_rgba(176,57,42,.12)];
+  }
+  .dropzone b {
+    @apply text-[15px] font-semibold text-ink;
+  }
+  .dropzone span {
+    @apply max-w-[560px] text-[12.5px] leading-[1.7] text-muted;
+  }
+  .dropzone:focus-visible {
+    @apply outline-none;
+  }
+
+  .compare-panel {
+    @apply mt-4;
+  }
+  .cmphead {
+    @apply flex flex-wrap items-baseline gap-2.5;
+  }
+  .cmphead h3 {
+    @apply m-0;
+  }
+  .cmp {
+    @apply mt-3 grid grid-cols-2 items-start gap-3;
+  }
+  .cmp figure {
+    @apply m-0 overflow-hidden rounded-[10px] border border-line bg-card;
+  }
+  .cmp figcaption {
+    @apply flex items-center justify-between border-b border-line bg-paper px-3 py-1.5 font-mono text-[11.5px] text-muted;
+  }
+  .cmpimg {
+    @apply grid min-h-[220px] place-items-center bg-[repeating-conic-gradient(#f1ebe2_0_25%,#faf7f2_0_50%)] bg-[length:18px_18px] p-3;
+  }
+  .cmpimg img {
+    @apply block max-h-[360px] w-auto max-w-full object-contain;
+  }
+
+  /* 画布图层列表里的缩略图与名称 */
+  .lthumb {
+    @apply size-[32px] flex-none rounded-[6px] border border-line bg-paper object-cover;
+  }
+  .lname {
+    @apply truncate text-[12.5px] text-ink;
+  }
+
+  /* 批量：选图条 / 选图网格 / 任务清单 */
+  .batchbar {
+    @apply mt-3 flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-panel px-3.5 py-2.5;
+  }
+  .batchgrid {
+    @apply mt-2 grid max-h-[460px] grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 overflow-auto pr-1;
+  }
+  .batchcell {
+    @apply relative flex flex-col overflow-hidden rounded-[8px] border border-line bg-card p-0 text-left;
+  }
+  .batchcell:hover {
+    @apply border-line-strong;
+  }
+  .batchcell img {
+    @apply aspect-square w-full bg-paper object-cover;
+  }
+  .batchcell .cap {
+    @apply truncate px-2 py-1 text-[11px] text-muted;
+  }
+  .batchcell .mark {
+    @apply absolute top-1 right-1 grid size-[18px] place-items-center rounded-full bg-[rgba(255,255,255,.92)] text-[11px] text-accent;
+  }
+  .batchcell.on {
+    @apply border-accent shadow-[0_0_0_3px_rgba(176,57,42,.14)];
+  }
+  .batchcell.on .mark {
+    @apply bg-accent text-white;
+  }
+
+  .batchlist {
+    @apply flex max-h-[520px] flex-col gap-1.5 overflow-auto;
+  }
+  .bitem {
+    @apply flex items-center gap-2 rounded-[8px] border border-line bg-card px-2.5 py-2;
+  }
+  .btnum {
+    @apply grid size-[20px] flex-none place-items-center rounded-full bg-cream font-mono text-[11px] text-muted;
+  }
+  .btnum.done {
+    @apply bg-[#e3f0ea] text-[#2e6b57];
+  }
+  .btnum.error {
+    @apply bg-accent-soft text-accent;
+  }
+  .bthumb {
+    @apply size-[38px] flex-none rounded-[6px] border border-line bg-paper object-cover;
+  }
+  .bmain {
+    @apply min-w-0 flex-1;
+  }
+  .bstate {
+    @apply flex-none rounded-[4px] px-1.5 py-px font-mono text-[10.5px] text-muted;
+  }
+  .bstate.running {
+    @apply bg-accent-soft text-accent;
+  }
+  .bstate.done {
+    @apply bg-[#e3f0ea] text-[#2e6b57];
+  }
+  .bstate.error {
+    @apply bg-[#fbe6e2] text-accent;
+  }
+  .bacts {
+    @apply flex flex-none gap-1;
+  }
+
+  @media (max-width: 780px) {
+    .cmp {
+      @apply grid-cols-1;
+    }
+    .dropzone {
+      @apply px-4 py-12;
+    }
+  }
+}
