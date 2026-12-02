@@ -1127,19 +1127,11 @@
   .authsubmit:hover {
     @apply bg-accent-dark text-white;
   }
-  /* 登录页 QQ 入口：与邮箱登录并列，样式保持次要按钮层级 */
-  .authalt {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  /* 登录页 QQ 入口：目前是唯一登录方式 */
+  .authmain .qqauthbtn {
     margin-top: 16px;
-    font-size: 11.5px;
-    color: var(--color-muted);
-  }
-  .authalt i {
-    flex: 1;
-    height: 1px;
-    background: var(--color-line);
+    padding: 11px 16px;
+    font-size: 15px;
   }
   .qqauthbtn {
     display: flex;
@@ -1199,6 +1191,16 @@
   .authwho a {
     color: var(--color-accent);
     font-weight: 600;
+  }
+  .authback {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  .authback:hover {
+    color: var(--color-accent);
   }
 
   .userempty {
