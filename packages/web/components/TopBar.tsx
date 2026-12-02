@@ -43,7 +43,8 @@ export function TopBar() {
     <>
       <div className="topbar">
         <Link className="brand" href="/">
-          <span className="mark">奶</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mark" src="/brand/logo.png" alt="奶茶圈" />
           <span className="brandtext">
             <b>奶茶圈</b>
             <small>图像创作工作台</small>

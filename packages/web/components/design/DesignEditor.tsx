@@ -673,7 +673,8 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
     >
       <div className="dse-top">
         <div className="dse-brand">
-          <span className="dse-mark">奶</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="dse-mark" src="/brand/logo.png" alt="奶茶圈" />
           <span className="dse-brandtext">
             <b>奶茶圈设计</b>
             <small>DESIGN STUDIO</small>

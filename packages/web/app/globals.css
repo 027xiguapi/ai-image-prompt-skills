@@ -123,7 +123,7 @@
     @apply mr-1.5 flex items-center gap-2.5 no-underline;
   }
   .brand .mark {
-    @apply grid size-[34px] place-items-center rounded-[9px] bg-accent text-[17px] font-extrabold text-white shadow-[0_3px_8px_rgba(176,57,42,.28)];
+    @apply size-[36px] shrink-0 rounded-[10px] border border-line bg-white object-cover shadow-[0_2px_6px_rgba(176,57,42,.14)];
   }
   .brandtext {
     @apply flex flex-col leading-[1.15];
@@ -470,6 +470,10 @@
   }
   .tplmeta .lbl {
     @apply mb-[3px] block font-mono text-[10.5px] text-muted;
+  }
+
+  .brandline {
+    @apply mb-1.5 flex flex-wrap items-center gap-1.5;
   }
 
   .tplthumbs {
@@ -1696,7 +1700,7 @@
 
   /* 参考 vue-fabric-editor：顶部菜单 / 模板卡片 / 浮动缩放 / 扁平属性面板 */
   .dse-mark {
-    @apply grid size-7 place-items-center rounded-md bg-accent text-[13px] font-extrabold text-white;
+    @apply size-7 shrink-0 rounded-md border border-line bg-white object-cover;
   }
   .dse-brand {
     @apply gap-2;
