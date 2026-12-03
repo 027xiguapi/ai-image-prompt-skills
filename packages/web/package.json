@@ -12,6 +12,7 @@
     "next:build": "next build",
     "next:start": "next start -p 3000",
     "db:init": "node scripts/init-db.mjs",
+    "bake:psd": "node scripts/bake-psd.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",

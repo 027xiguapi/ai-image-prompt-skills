@@ -33,6 +33,10 @@ _stage*/
 
 /github
 
+# 原始 PSD 素材（100MB+，不进仓库；烘焙产物 public/psd/<name>/ 才是要提交的）
+# 重新生成：pnpm --filter @milktea/web bake:psd
+packages/web/public/psd/*.psd
+
 # 本地 Agent 记忆与预览批处理中间态（不进仓库）
 .workbuddy/
 .workbuddy-ai/

@@ -102,13 +102,13 @@ export function createDesignEditor(opts: {
 
   const editor = new Editor({ id, container: opts.container, config });
 
-  // 标尺/辅助线跟随站点暖色主题
+  // 标尺/辅助线：标尺白底，辅助线沿用站点砖红
   Object.assign(editor.rulerHandler.options, {
     ruleSize: 20,
     fontSize: 10,
-    backgroundColor: "#fffdf8",
+    backgroundColor: "#ffffff",
     textColor: "#8b7f72",
-    borderColor: "#e8dfd1",
+    borderColor: "#e5e7eb",
     highlightColor: "#b0392a",
     guidelineColor: "#b0392a",
   });
@@ -867,6 +867,33 @@ export async function uploadDataUrl(dataUrl: string, note: string, mime = "image
 export async function fileToText(file: File): Promise<string> {
   return file.text();
 }
+
+/**
+ * 带下载进度的 fetch：大文件（示例 PSD 100MB+）不能干等着转圈。
+ * 服务端没给 Content-Length 时退回普通 blob()。
+ */
+export async function fetchBlobWithProgress(
+  url: string,
+  onProgress?: (received: number, total: number) => void,
+): Promise<Blob> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`下载失败：HTTP ${res.status}`);
+  const total = Number(res.headers.get("content-length") || 0);
+  if (!res.body || !total) return res.blob();
+
+  const reader = res.body.getReader();
+  const chunks: BlobPart[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onProgress?.(received, total);
+  }
+  return new Blob(chunks, { type: res.headers.get("content-type") || "application/octet-stream" });
+}
+
 
 /** 画板预设 */
 export const ARTBOARD_PRESETS = [

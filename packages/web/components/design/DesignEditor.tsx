@@ -41,6 +41,7 @@ import {
   exportBlob,
   fitArtboard,
   fileToDataUrl,
+  fetchBlobWithProgress,
   getSelected,
   loadDesign,
   loadDesignDoc,
@@ -58,7 +59,7 @@ import type { FontOption } from "./fonts";
 import { makeT } from "./i18n";
 import type { Lang } from "./i18n";
 import { getContextMenuItems, getShortcutItems, getToolbarItems, type PluginContext } from "./plugins";
-import { importPsdFile } from "./importPsd";
+import { importPsdFile, importPsdManifest, loadPsdManifest } from "./importPsd";
 import { LeftPanel } from "./ui/LeftPanel";
 import type { LeftSection, SavedDesign } from "./ui/LeftPanel";
 import { applyStarterTemplate } from "./templates";
@@ -235,6 +236,34 @@ export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAss
       fitArtboard(localEd);
       localEd.historyHandler.init();
 
+      if (demo === "food") {
+        try {
+          setBusyMsg("载入示例 PSD…");
+          // 优先用预烘焙的 manifest：176 层直接落位，不下载 107MB、不污染图库
+          const manifest = await loadPsdManifest("/psd/food");
+          if (manifest) {
+            await importPsdManifest(localEd, manifest, setBusyMsg);
+          } else {
+            const blob = await fetchBlobWithProgress("/psd/food.psd", (got, total) => {
+              const mb = got / 1048576;
+              const all = total / 1048576;
+              setBusyMsg(`下载示例 PSD ${mb.toFixed(0)}/${all.toFixed(0)}MB · ${Math.round((got / total) * 100)}%`);
+            });
+            const file = new File([blob], "food.psd", { type: "image/vnd.adobe.photoshop" });
+            await importPsdFile(localEd, file, setBusyMsg);
+          }
+          title = "餐饮菜单 · food.psd";
+          bg = "#ffffff";
+          fitArtboard(localEd);
+          localEd.historyHandler.init();
+          notify("示例 PSD 已载入：所有图层都能拖动、缩放、加滤镜");
+        } catch (e) {
+          notify((e as Error).message || "示例 PSD 加载失败", true);
+        } finally {
+          setBusyMsg(null);
+        }
+      }
+
       if (demo === "psd") {
         try {
           setBusyMsg("载入示例 PSD…");
@@ -345,7 +374,7 @@ export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAss
       const node = containerRef.current;
       if (node) node.innerHTML = "";
     };
-  }, [initialAsset, initialDesign]);
+  }, [initialAsset, initialDesign, demo]);
 
   const notify = useCallback(
     (message: string, isError?: boolean) => toast(message, isError),
@@ -544,7 +573,11 @@ export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAss
     try {
       const result = await importPsdFile(editor, file, setBusyMsg);
       bump();
-      notify(`PSD 导入完成：${result.layers} 个图层${result.skipped ? `（超出上限的 ${result.skipped} 个未导入）` : ""}`);
+      const extra = [
+        result.skipped ? `${result.skipped} 个超出上限未导入` : "",
+        result.blank ? `${result.blank} 个空图层已跳过` : "",
+      ].filter(Boolean);
+      notify(`PSD 导入完成：${result.layers} 个图层${extra.length ? `（${extra.join("，")}）` : ""}`);
     } catch (e) {
       notify((e as Error).message || "PSD 导入失败", true);
     } finally {
@@ -566,6 +599,25 @@ export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAss
       fitArtboard(editor);
       bump();
       notify(`示例 PSD 已载入（${result.layers} 层）。改完后点「导出 → 交付包 PSD + SVG」`);
+    } catch (e) {
+      notify((e as Error).message || "示例 PSD 加载失败", true);
+    } finally {
+      setBusyMsg(null);
+    }
+  }
+
+  async function loadFoodDemo() {
+    if (!editor) return;
+    setBusyMsg("载入示例 PSD…");
+    try {
+      const manifest = await loadPsdManifest("/psd/food");
+      if (!manifest) throw new Error("示例未烘焙：先执行 node scripts/bake-psd.mjs");
+      const result = await importPsdManifest(editor, manifest, setBusyMsg);
+      setName("餐饮菜单 · food.psd");
+      setBackground("#ffffff");
+      fitArtboard(editor);
+      bump();
+      notify(`示例 PSD 已载入（${result.layers} 层）`);
     } catch (e) {
       notify((e as Error).message || "示例 PSD 加载失败", true);
     } finally {
@@ -729,6 +781,9 @@ export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAss
                 </button>
                 <button type="button" onClick={() => { setFileMenu(false); void loadDemoPsd(); }}>
                   <FileJson size={14} /> 载入 PSD 演示
+                </button>
+                <button type="button" onClick={() => { setFileMenu(false); void loadFoodDemo(); }}>
+                  <FileJson size={14} /> 载入 food.psd 示例
                 </button>
                 <button type="button" onClick={() => { setFileMenu(false); setExportOpen(true); }}>
                   <Download size={14} /> 导出
