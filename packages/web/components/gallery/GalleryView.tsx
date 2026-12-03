@@ -13,6 +13,7 @@ const GROUPS: [string, string][] = [
   ["image", "图片"],
   ["text", "文本"],
   ["design", "设计稿"],
+  ["deliverable", "交付包"],
   ["canvas", "画布"],
   ["snapshot", "快照"],
 ];
@@ -46,7 +47,7 @@ export function GalleryView() {
   }, [refresh]);
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: entries.length, image: 0, text: 0, design: 0, canvas: 0, snapshot: 0 };
+    const c: Record<string, number> = { all: entries.length, image: 0, text: 0, design: 0, deliverable: 0, canvas: 0, snapshot: 0 };
     for (const e of entries) c[groupOf(e)] = (c[groupOf(e)] || 0) + 1;
     return c;
   }, [entries]);
@@ -94,6 +95,13 @@ export function GalleryView() {
     }
     setBusy(false);
     await refresh();
+  }
+
+  function downloadEntry(e: GalleryEntry) {
+    const a = document.createElement("a");
+    a.href = assetUrl(e.id);
+    a.download = e.note ? `${e.note}.zip` : `${e.id}.zip`;
+    a.click();
   }
 
   const pct = stats ? Math.min(100, (stats.bytes / CAP_BYTES) * 100) : 0;
@@ -182,6 +190,7 @@ export function GalleryView() {
               className={`tile${zoom === 2 ? " big" : ""}`}
               onClick={() => {
                 if (e.kind === "design") router.push(`/canvas?design=${encodeURIComponent(e.id)}`);
+                else if (e.kind === "deliverable") downloadEntry(e);
                 else router.push(`/tools?id=${encodeURIComponent(e.id)}`);
               }}
             >
@@ -189,7 +198,7 @@ export function GalleryView() {
                 {img ? (
                   <img src={assetUrl(e.id)} alt={e.id} loading="lazy" />
                 ) : (
-                  <span className="ph">{e.kind === "design" ? "设计稿" : kind}</span>
+                  <span className="ph">{e.kind === "design" ? "设计稿" : e.kind === "deliverable" ? "交付包 ZIP" : kind}</span>
                 )}
               </div>
               <div className="cap">

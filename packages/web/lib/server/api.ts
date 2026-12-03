@@ -13,6 +13,7 @@ import { createGateway } from "@milktea/gateway";
 import type { Domain, Selection } from "@milktea/kernel";
 import {
   CapabilityRegistry,
+  DeliveryError,
   buildExecutors,
   loadConfig,
   ExecutorRouter,
@@ -20,11 +21,12 @@ import {
   loadStorage,
   type StorageStatus,
 } from "@milktea/kernel";
-import type { CanvasDoc, GalleryEntry, Timeline } from "@milktea/kernel";
-import { LocalImageExecutor, composeLayoutPoster, paletteHex } from "@milktea/executor-local";
+import type { CanvasDoc, DeliveryFormat, DeliveryFragment, DeliveryInput, DeliveryRaster, GalleryEntry, LayerDoc, Timeline } from "@milktea/kernel";
+import { LocalImageExecutor, composeLayoutPoster, paletteHex, probeImageSize, relightImage } from "@milktea/executor-local";
 import { Studio } from "@milktea/studio";
 import { handleUserApi } from "./user-api";
 import { handleWalletApi } from "./wallet-api";
+import { buildRelightPrompt, clampInt, presetById } from "../lighting";
 import { handleOpenAI, type ImageModel, type OpenAIDeps } from "./openai-api";
 import { parseModerationSettings } from "./moderation";
 import { createKey, listKeys, revokeKey } from "./api-keys";
@@ -47,6 +49,8 @@ import {
   verifyState,
 } from "./auth";
 import { COSTS, CreditsStore } from "./credits";
+import { buildRankings, type RankData, type RankSource } from "./rankings";
+import { buildDemoPsd } from "./demo-psd";
 
 /** 从当前目录向上找带 references/ 与 packages/ 的仓库根，避免依赖 import.meta 在打包后的形态 */
 function findRepoRoot(start = process.cwd()): string {
@@ -362,6 +366,25 @@ function toSelection(body: Record<string, unknown>): Selection {
     target: body.target as string | undefined,
     loose: Boolean(body.loose),
   };
+}
+
+function specForAspect(width: number, height: number): string | undefined {
+  const entry = gw.entries.get("image");
+  if (!entry || !width || !height) return undefined;
+  const ratio = width / height;
+  let best: string | undefined;
+  let bestDiff = Number.POSITIVE_INFINITY;
+  for (const spec of entry.catalog.specs.values()) {
+    const w = (spec as { width?: number }).width;
+    const h = (spec as { height?: number }).height;
+    if (!w || !h) continue;
+    const diff = Math.abs(Math.log(w / h / ratio));
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = spec.id;
+    }
+  }
+  return best;
 }
 
 function catalogOf(domain: Domain) {
@@ -740,8 +763,89 @@ export async function getLibraryData(): Promise<LibraryData> {
   }
 }
 
-/** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */
-async function buildLibrary(url: URL): Promise<Response> {
+/* ---------------- 首页排行榜 ---------------------------- */
+
+/**
+ * 站内复用计数：画廊里每次「二次创作」都会记下引用的版式 / 案例 / 模板，
+ * 按这些参数聚合就是热榜唯一的真实信号；没有复用记录时热榜退化为精选权重。
+ */
+async function loadReuseCounts(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  try {
+    const st = await studio();
+    const list = await st.gallery({ limit: 2000 });
+    const bump = (key: string) => {
+      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+    };
+    for (const e of list) {
+      const p = (e.params ?? {}) as Record<string, unknown>;
+      const refCode = String(p.refCode ?? "").trim();
+      if (refCode) bump(`ref:${refCode}`);
+      const sourceFile = String(p.sourceFile ?? "").trim();
+      if (sourceFile) bump(`case:${sourceFile}`);
+      const tplCode = String(p.tplCode ?? p.templateCode ?? "").trim();
+      if (tplCode) bump(`tpl:${tplCode}`);
+    }
+  } catch {
+    /* 画廊读不出来不影响首页：热榜按精选权重补位 */
+  }
+  return counts;
+}
+
+let rankCache: { at: number; data: RankData } | null = null;
+
+/** 首页排行榜：最新 / 最热 / 精选三个维度 × 九个分类，每榜前 8 条 */
+export async function getRankingData(): Promise<RankData> {
+  const now = Date.now();
+  // 与首页 revalidate 一致：一小时重算一次，避免每个请求都扫一遍画廊
+  if (rankCache && now - rankCache.at < 3_600_000) return rankCache.data;
+
+  const { entries, sources } = await getLibraryData();
+  const usage = await loadReuseCounts();
+
+  const names = new Map<string, string>();
+  for (const raw of sources) {
+    const s = raw as { id?: string; name?: string };
+    if (s?.id) names.set(s.id, s.name ?? s.id);
+  }
+  // 采集仓库名太长（Awesome-Nano-Banana-images），榜单里只留能认出来的短名
+  const label = (id: string): string => {
+    const name = names.get(id) ?? id;
+    const short = name
+      .replace(/^awesome[-_]?/i, "")
+      .replace(/[-_ ]*images?$/i, "")
+      .replace(/[-_]+$/, "")
+      .trim();
+    return (short || id).slice(0, 18);
+  };
+
+  const src: RankSource[] = entries.map((e, i) => {
+    const kase = (e.kase ?? {}) as { file?: string; source?: string };
+    const tpl = (e.tpl ?? {}) as { structure?: string; light?: string; palette?: string };
+    return {
+      code: e.code,
+      kind: e.kind,
+      cat: e.cat,
+      catTitle: e.catTitle,
+      title: e.title,
+      img: e.img,
+      aspect: e.aspect,
+      prompt: e.prompt,
+      keywords: e.keywords,
+      source:
+        e.kind === "case" ? label(kase.source ?? "采集案例") : e.kind === "tpl" ? "提示词模板" : "版式参考",
+      usageKey: e.kind === "case" && kase.file ? `case:${kase.file}` : `${e.kind}:${e.code}`,
+      hasTpl: Boolean(tpl.structure && tpl.light && tpl.palette),
+      seq: i,
+    };
+  });
+
+  const data = buildRankings(src, usage);
+  rankCache = { at: now, data };
+  return data;
+}
+
+/** 图库页聚合：版式 + 模板 + 案例混排，服务端过滤 / 分页 / 面元计数 */async function buildLibrary(url: URL): Promise<Response> {
   try {
     const { entries, catTitles, sources } = await getLibraryData();
 
@@ -1381,6 +1485,109 @@ export async function handleApi(request: Request): Promise<Response> {
       return json(200, { ok: true, mode: "local", executorId: "local-poster", galleryId: entry.id, prompt, layout: layout ?? null });
     }
 
+    /**
+     * 图片换光：选一个光型，把已有图片重新打光。
+     * 优先走 A-002 图生图（真实执行器才算模型出图）；没有模型时按 mode 回落到
+     * 本机近似（方向 + 反差 + 冷暖 + 暗角），并明确标注只是近似。
+     */
+    if (method === "POST" && pathname === "/relight") {
+      const body = await readJson(request);
+      const assetId = String(body.assetId ?? "");
+      if (!assetId) return json(400, { ok: false, error: "先上传或选择一张图片" });
+
+      const preset = presetById(String(body.presetId ?? "rembrandt"));
+      if (!preset) return json(400, { ok: false, error: "未知光型，请从预设里选一个" });
+
+      const mode = body.mode === "model" || body.mode === "local" ? body.mode : "auto";
+      const intensity = clampInt(body.intensity, 0, 100, preset.defaultIntensity);
+      const warmth = clampInt(body.warmth, -100, 100, preset.defaultWarmth);
+      const prompt = buildRelightPrompt(preset, {
+        intensity,
+        warmth,
+        note: String(body.note ?? ""),
+      });
+
+      const st = await studio();
+      const asset = await st.store.find(assetId);
+      if (!asset || !String(asset.mime || "").startsWith("image/")) {
+        return json(400, { ok: false, error: "这张资产不是可编辑的位图" });
+      }
+      const assetBuffer = await st.store.get(asset);
+      const sourcePath = join(st.store.dir, asset.path);
+
+      // 1) 图生图模型
+      if (mode !== "local") {
+        const size = await probeImageSize(assetBuffer).catch(() => ({ width: 0, height: 0 }));
+        const specId = specForAspect(size.width || asset.width || 0, size.height || asset.height || 0);
+        let modelResult: Awaited<ReturnType<typeof gw.run>> | undefined;
+        try {
+          modelResult = await gw.run(
+            {
+              domain: "image",
+              actionId: "A-002",
+              ...(specId ? { specId } : {}),
+              customPrompt: prompt,
+              referenceImage: sourcePath,
+              target: (body.target as string | undefined) || undefined,
+            },
+            { executors: built.executors },
+          );
+        } catch {
+          modelResult = undefined;
+        }
+        const first = (modelResult?.execution as { assets?: { b64?: string; mime?: string; media?: "image" | "video" | "audio" }[] } | undefined)?.assets?.[0];
+        if (modelResult?.ok && first?.b64 && modelResult.executorId && modelResult.executorId !== "mock") {
+          const entry = await st.store.put(Buffer.from(first.b64, "base64"), {
+            mime: first.mime ?? "image/png",
+            media: "image",
+            actionId: "A-002",
+            provider: modelResult.executorId,
+            parentId: asset.id,
+            tags: ["relight"],
+            params: { presetId: preset.id, intensity, warmth },
+            note: `换光 · ${preset.name}`,
+          });
+          const blocked = await chargeFor(request, "/relight", entry.id);
+          if (blocked) return blocked;
+          return json(200, { ok: true, mode: "model", executorId: modelResult.executorId, galleryId: entry.id, prompt });
+        }
+        if (mode === "model") {
+          const reason =
+            modelResult?.error?.message ||
+            (modelResult?.errors?.[0]?.message as string | undefined) ||
+            "未配置可用的图生图执行器（A-002）";
+          return json(422, { ok: false, error: reason, prompt });
+        }
+      }
+
+      // 2) 本机近似换光：不联网，免费，只做方向 / 反差 / 冷暖 / 暗角
+      const out = await relightImage(assetBuffer, {
+        light: preset.light,
+        intensity: intensity / 100,
+        warmth: warmth / 100,
+      });
+      const entry = await st.store.put(out.buffer, {
+        mime: out.mime,
+        media: "image",
+        actionId: "A-002",
+        provider: "local-relight",
+        parentId: asset.id,
+        tags: ["relight"],
+        params: { presetId: preset.id, intensity, warmth },
+        width: out.width,
+        height: out.height,
+        note: `换光 · ${preset.name}`,
+      });
+      return json(200, {
+        ok: true,
+        mode: "local",
+        executorId: "local-relight",
+        galleryId: entry.id,
+        prompt,
+        warning: "本机近似只调整方向、反差、冷暖与暗角，不生成伦勃朗三角区等面部光型细节；配置图生图模型后可得到精确光型。",
+      });
+    }
+
     if (method === "GET" && pathname === "/capabilities") return json(200, { providers: capabilities.toJSON() });
 
     if (method === "GET" && pathname === "/gallery") {
@@ -1399,7 +1606,7 @@ export async function handleApi(request: Request): Promise<Response> {
         return entry ? json(200, { entry: fresh([entry])[0] }) : json(404, { error: `资产不存在: ${id}` });
       }
       const entries = await st.gallery({
-        ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" | "design" } : {}),
+        ...(url.searchParams.get("kind") ? { kind: url.searchParams.get("kind") as "asset" | "canvas" | "snapshot" | "text" | "design" | "deliverable" } : {}),
         ...(url.searchParams.get("media") ? { media: url.searchParams.get("media") as "image" | "video" | "audio" } : {}),
         ...(url.searchParams.get("actionId") ? { actionId: url.searchParams.get("actionId") as string } : {}),
         limit: Number(url.searchParams.get("limit") ?? 40),
@@ -1432,6 +1639,21 @@ export async function handleApi(request: Request): Promise<Response> {
       return json(200, { entry });
     }
 
+    /* 示例 PSD：服务端即时生成，供 /demo/psd 走导入 → 编辑 → 导出 */
+    if (method === "GET" && pathname === "/demo/psd") {
+      const { buffer } = await buildDemoPsd();
+      return new Response(new Uint8Array(buffer), {
+        status: 200,
+        headers: {
+          "content-type": "image/vnd.adobe.photoshop",
+          "content-length": String(buffer.length),
+          "content-disposition": 'inline; filename="milktea-demo.psd"',
+          "cache-control": "no-store",
+          ...CORS,
+        },
+      });
+    }
+
     /* 设计稿（fabric.js 场景 JSON）：与时间轴用的 kind:"canvas" 隔离，避免 TimelineView 误读 */
     if (method === "POST" && pathname === "/design") {
       const body = await readJson(request, 16 * 1024 * 1024);
@@ -1448,6 +1670,73 @@ export async function handleApi(request: Request): Promise<Response> {
         height: typeof body.height === "number" ? body.height : undefined,
       });
       return json(200, { entry });
+    }
+
+    /* 分层交付：LayerDoc + 浏览器逐层 PNG → PSD / SVG / PNG / manifest / zip */
+    if (method === "POST" && pathname === "/design/deliver") {
+      const body = await readJson(request, 64 * 1024 * 1024);
+      const doc = body.doc as LayerDoc | undefined;
+      if (!doc || typeof doc !== "object") return json(400, { error: "doc 必填（LayerDoc）" });
+
+      const decode = (value: unknown): Uint8Array | undefined => {
+        if (typeof value !== "string" || !value) return undefined;
+        return new Uint8Array(Buffer.from(value, "base64"));
+      };
+
+      const rasters: DeliveryRaster[] = Array.isArray(body.rasters)
+        ? body.rasters
+            .map((item): DeliveryRaster | undefined => {
+              const row = item as { layerId?: unknown; pngB64?: unknown; left?: unknown; top?: unknown };
+              const data = decode(row.pngB64);
+              if (typeof row.layerId !== "string" || !data) return undefined;
+              return {
+                layerId: row.layerId,
+                data,
+                ...(typeof row.left === "number" ? { left: row.left } : {}),
+                ...(typeof row.top === "number" ? { top: row.top } : {}),
+              };
+            })
+            .filter((item): item is DeliveryRaster => Boolean(item))
+        : [];
+
+      const fragments: DeliveryFragment[] = Array.isArray(body.fragments)
+        ? body.fragments
+            .map((item): DeliveryFragment | undefined => {
+              const row = item as { layerId?: unknown; svg?: unknown };
+              return typeof row.layerId === "string" && typeof row.svg === "string" ? { layerId: row.layerId, svg: row.svg } : undefined;
+            })
+            .filter((item): item is DeliveryFragment => Boolean(item))
+        : [];
+
+      const formats = Array.isArray(body.formats)
+        ? (body.formats.filter((f): f is DeliveryFormat => f === "psd" || f === "svg" || f === "png" || f === "json"))
+        : undefined;
+
+      const flat = decode(body.flatPngB64);
+      const input: DeliveryInput = {
+        doc,
+        rasters,
+        fragments,
+        ...(flat ? { flat } : {}),
+        ...(formats?.length ? { formats } : {}),
+        ...(typeof body.version === "string" ? { version: body.version } : {}),
+        ...(typeof body.name === "string" ? { name: body.name } : {}),
+        ...(body.history !== undefined ? { history: body.history } : {}),
+      };
+
+      try {
+        const st = await studio();
+        const { entry, result } = await st.deliver(input, {
+          note: typeof body.note === "string" ? body.note : undefined,
+          tags: ["design-delivery"],
+        });
+        return json(200, { entry, manifest: result.manifest });
+      } catch (e) {
+        if (e instanceof DeliveryError) {
+          return json(400, { error: e.message, code: e.code, issues: e.issues });
+        }
+        throw e;
+      }
     }
 
     if (method === "POST" && pathname === "/tools") {

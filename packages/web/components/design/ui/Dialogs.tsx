@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import type { Editor } from "@ydesign/core";
 import { Download, FolderPlus, Type as TypeIcon } from "lucide-react";
 import type { GalleryEntry } from "@/lib/types";
+import { localAssetUrl } from "@/lib/api";
 import { buildDesignDoc, downloadBlob, downloadText, exportBlob, exportSvg, saveBlobToGallery, addWatermark } from "../engine";
 import type { DesignFormat } from "../engine";
+import { exportDelivery } from "../export/deliver";
 
 function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   useEffect(() => {
@@ -49,6 +51,7 @@ export function ExportDialog({
   const [scale, setScale] = useState(1);
   const [quality, setQuality] = useState(0.92);
   const [busy, setBusy] = useState(false);
+  const [delivering, setDelivering] = useState(false);
 
   async function run(action: "download" | "gallery") {
     setBusy(true);
@@ -91,6 +94,28 @@ export function ExportDialog({
     }
   }
 
+  async function runDelivery() {
+    setDelivering(true);
+    try {
+      const res = await exportDelivery(editor, name || "未命名设计");
+      const failed = res.manifest.checks.filter((c) => c.result === "fail");
+      if (failed.length) {
+        notify(`交付校验失败：${failed.map((c) => c.kind).join("、")}`, true);
+        return;
+      }
+      const blob = await fetch(localAssetUrl(res.entry.id)).then((r) => {
+        if (!r.ok) throw new Error(`下载交付包失败：HTTP ${r.status}`);
+        return r.blob();
+      });
+      downloadBlob(blob, `${res.manifest.package.baseName}.zip`);
+      notify(`交付包已生成并下载：${res.manifest.package.baseName}`);
+    } catch (e) {
+      notify((e as Error).message, true);
+    } finally {
+      setDelivering(false);
+    }
+  }
+
   return (
     <Modal title={t("导出")} onClose={onClose}>
       <div className="dse-form">
@@ -129,6 +154,9 @@ export function ExportDialog({
         </button>
         <button type="button" onClick={exportJson}>
           导出 JSON
+        </button>
+        <button type="button" className="primary" disabled={delivering || busy} onClick={() => void runDelivery()}>
+          <FolderPlus size={15} /> {delivering ? "生成交付包…" : "交付包 PSD + SVG"}
         </button>
       </div>
     </Modal>

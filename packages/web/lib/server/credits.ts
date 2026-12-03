@@ -66,6 +66,7 @@ export const COSTS: Record<string, number> = {
   "/generate": 2,
   "/run": 2,
   "/remix": 3,
+  "/relight": 2,
 };
 
 const EMPTY: AccountsDoc = { version: 1, accounts: {} };

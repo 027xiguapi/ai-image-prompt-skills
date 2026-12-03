@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { getLibraryData, type LibEntry } from "@/lib/server/api";
+import { tutorialSlugFor } from "@/lib/content/categories";
+import { TUTORIALS } from "@/lib/content/tutorials";
 
 export const revalidate = 86400;
 
@@ -120,6 +122,13 @@ export default async function EntryPage({ params }: Props) {
   const cmd = `${COMPOSE} "${e.actionId} ${e.specId} | ${flatten(e.prompt || e.title, 400)}"`;
   const picks = related(entries, e);
 
+  // 面包屑指向内容层：/library 只是筛选器且已 noindex，别让爬虫绕回那里
+  const hub = e.kind === "case" ? { href: "/cases", label: "案例库" } : { href: "/prompts", label: "提示词库" };
+  const catHref =
+    e.kind === "case" ? `/cases/${e.cat}` : e.kind === "ref" ? `/prompts/ref-${e.cat}` : `/prompts/${e.cat}`;
+  const tutSlug = tutorialSlugFor(e.cat);
+  const tut = tutSlug ? TUTORIALS.find((t) => t.slug === tutSlug) : undefined;
+
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -135,8 +144,8 @@ export default async function EntryPage({ params }: Props) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "首页", item: `${SITE}/` },
-          { "@type": "ListItem", position: 2, name: "图库", item: `${SITE}/library` },
-          { "@type": "ListItem", position: 3, name: `${e.catTitle}`, item: `${SITE}/library?cat=${encodeURIComponent(e.catKey)}` },
+          { "@type": "ListItem", position: 2, name: hub.label, item: `${SITE}${hub.href}` },
+          { "@type": "ListItem", position: 3, name: `${e.catTitle}`, item: `${SITE}${catHref}` },
           { "@type": "ListItem", position: 4, name: e.code, item: `${SITE}/library/${e.code}` },
         ],
       },
@@ -150,9 +159,9 @@ export default async function EntryPage({ params }: Props) {
       <nav className="lpcrumb" aria-label="面包屑">
         <Link href="/">首页</Link>
         <span>/</span>
-        <Link href="/library">图库</Link>
+        <Link href={hub.href}>{hub.label}</Link>
         <span>/</span>
-        <Link href={`/library?cat=${encodeURIComponent(e.catKey)}`}>{e.catTitle}</Link>
+        <Link href={catHref}>{e.catTitle}</Link>
         <span>/</span>
         <span className="lpbccode">{e.code}</span>
       </nav>
@@ -189,6 +198,11 @@ export default async function EntryPage({ params }: Props) {
             这是「{e.catTitle}」分类下的一条{kindLabel}。<strong>{e.code}</strong> 可以直接发给 Agent，
             也可以把下面的提示词复制到任意绘图工具里改。
           </p>
+          {tut && (
+            <p className="lplead">
+              <Link href={`/tutorials/${tut.slug}`}>这类图怎么从零写：{tut.title} →</Link>
+            </p>
+          )}
         </div>
       </div>
 

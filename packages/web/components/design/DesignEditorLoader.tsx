@@ -16,6 +16,14 @@ const DesignEditor = dynamic(() => import("./DesignEditor").then((m) => m.Design
   ),
 });
 
-export function DesignEditorLoader({ initialAsset, initialDesign }: { initialAsset?: string | null; initialDesign?: string | null }) {
-  return <DesignEditor initialAsset={initialAsset} initialDesign={initialDesign} />;
+export function DesignEditorLoader({
+  initialAsset,
+  initialDesign,
+  demo,
+}: {
+  initialAsset?: string | null;
+  initialDesign?: string | null;
+  demo?: string | null;
+}) {
+  return <DesignEditor initialAsset={initialAsset} initialDesign={initialDesign} demo={demo} />;
 }

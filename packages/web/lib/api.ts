@@ -17,7 +17,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(msg);
   }
   // 生成类接口成功后刷新顶栏积分余额（AuthProvider 监听）
-  if ((init?.method ?? "GET").toUpperCase() === "POST" && /^\/(generate|run|compose|remix)(\?|$)/.test(path)) {
+  if ((init?.method ?? "GET").toUpperCase() === "POST" && /^\/(generate|run|compose|remix|relight)(\?|$)/.test(path)) {
     window.dispatchEvent(new Event("mf:credits-changed"));
   }
   return body as T;
@@ -48,4 +48,6 @@ export const groupOf = (e: { kind: string }) =>
         ? "snapshot"
         : e.kind === "design"
           ? "design"
-          : "image";
+          : e.kind === "deliverable"
+            ? "deliverable"
+            : "image";

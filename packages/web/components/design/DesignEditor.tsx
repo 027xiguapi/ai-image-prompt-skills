@@ -58,7 +58,7 @@ import type { FontOption } from "./fonts";
 import { makeT } from "./i18n";
 import type { Lang } from "./i18n";
 import { getContextMenuItems, getShortcutItems, getToolbarItems, type PluginContext } from "./plugins";
-import { parsePsdLayers } from "./psd";
+import { importPsdFile } from "./importPsd";
 import { LeftPanel } from "./ui/LeftPanel";
 import type { LeftSection, SavedDesign } from "./ui/LeftPanel";
 import { applyStarterTemplate } from "./templates";
@@ -67,7 +67,7 @@ import { Inspector } from "./ui/Inspector";
 import { CropDialog } from "./ui/CropDialog";
 import { ExportDialog, FontDialog, PromptDialog, WatermarkDialog } from "./ui/Dialogs";
 
-export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: string | null; initialDesign?: string | null }) {
+export function DesignEditor({ initialAsset, initialDesign, demo }: { initialAsset?: string | null; initialDesign?: string | null; demo?: string | null }) {
   const router = useRouter();
   const { toast, toastView } = useToast();
 
@@ -234,6 +234,26 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
       }
       fitArtboard(localEd);
       localEd.historyHandler.init();
+
+      if (demo === "psd") {
+        try {
+          setBusyMsg("载入示例 PSD…");
+          const response = await fetch("/api/demo/psd");
+          if (!response.ok) throw new Error(`示例 PSD 加载失败：HTTP ${response.status}`);
+          const blob = await response.blob();
+          const file = new File([blob], "milktea-demo.psd", { type: "image/vnd.adobe.photoshop" });
+          await importPsdFile(localEd, file, setBusyMsg);
+          title = "PSD 分层演示";
+          bg = "#f5f0e8";
+          fitArtboard(localEd);
+          localEd.historyHandler.init();
+          notify("示例 PSD 已载入：可以改图层，再点「导出 → 交付包 PSD + SVG」");
+        } catch (e) {
+          notify((e as Error).message || "示例 PSD 加载失败", true);
+        } finally {
+          setBusyMsg(null);
+        }
+      }
 
       if (dead) {
         localEd.destroy();
@@ -522,32 +542,32 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
     if (!editor) return;
     setBusyMsg("解析 PSD…");
     try {
-      const parsed = await parsePsdLayers(file, (done, total, layerName) => {
-        setBusyMsg(`解析 PSD ${done}/${total} · ${layerName}`);
-      });
-      if (!parsed.layers.length) throw new Error("PSD 里没有可导入的可见图层");
-      editor.objectsHandler.clear();
-      setArtboard(editor, parsed.width, parsed.height);
-      let done = 0;
-      const batch = 4;
-      // psd.layers 是从上到下；先加底层，避免背景图层盖住内容
-      const ordered = [...parsed.layers].reverse();
-      for (let i = 0; i < ordered.length; i += batch) {
-        await Promise.all(
-          ordered.slice(i, i + batch).map(async (layer) => {
-            const up = await uploadDataUrl(layer.dataUrl, `PSD · ${layer.name}`);
-            const img = await addImageFromUrl(editor, up.url, layer.name, { left: layer.left, top: layer.top, width: layer.width });
-            img.set({ opacity: layer.opacity });
-            done += 1;
-            setBusyMsg(`PSD 图层 ${done}/${parsed.layers.length}`);
-          }),
-        );
-      }
-      commit(editor, "add");
+      const result = await importPsdFile(editor, file, setBusyMsg);
       bump();
-      notify(`PSD 导入完成：${parsed.layers.length} 个图层${parsed.skipped ? `（超出上限的 ${parsed.skipped} 个未导入）` : ""}`);
+      notify(`PSD 导入完成：${result.layers} 个图层${result.skipped ? `（超出上限的 ${result.skipped} 个未导入）` : ""}`);
     } catch (e) {
       notify((e as Error).message || "PSD 导入失败", true);
+    } finally {
+      setBusyMsg(null);
+    }
+  }
+
+  async function loadDemoPsd() {
+    if (!editor) return;
+    setBusyMsg("载入示例 PSD…");
+    try {
+      const response = await fetch("/api/demo/psd");
+      if (!response.ok) throw new Error(`示例 PSD 加载失败：HTTP ${response.status}`);
+      const blob = await response.blob();
+      const file = new File([blob], "milktea-demo.psd", { type: "image/vnd.adobe.photoshop" });
+      const result = await importPsdFile(editor, file, setBusyMsg);
+      setName("PSD 分层演示");
+      setBackground("#f5f0e8");
+      fitArtboard(editor);
+      bump();
+      notify(`示例 PSD 已载入（${result.layers} 层）。改完后点「导出 → 交付包 PSD + SVG」`);
+    } catch (e) {
+      notify((e as Error).message || "示例 PSD 加载失败", true);
     } finally {
       setBusyMsg(null);
     }
@@ -706,6 +726,9 @@ export function DesignEditor({ initialAsset, initialDesign }: { initialAsset?: s
                 <div className="dse-ctxsep" />
                 <button type="button" onClick={() => { setFileMenu(false); importRef.current?.click(); }}>
                   <FileJson size={14} /> 导入 JSON / PSD
+                </button>
+                <button type="button" onClick={() => { setFileMenu(false); void loadDemoPsd(); }}>
+                  <FileJson size={14} /> 载入 PSD 演示
                 </button>
                 <button type="button" onClick={() => { setFileMenu(false); setExportOpen(true); }}>
                   <Download size={14} /> 导出

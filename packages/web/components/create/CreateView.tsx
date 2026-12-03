@@ -85,7 +85,7 @@ const DEFAULT_COLORS = ["C-26", "C-34"];
 
 const TOKEN_RE = /\{([^{}]+)\}/g;
 
-export function CreateView() {
+export function CreateView({ initialPrompt = "" }: { initialPrompt?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const { toast, toastView } = useToast();
@@ -101,7 +101,7 @@ export function CreateView() {
   const [pick, setPick] = useState("");
   const [code, setCode] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [specId, setSpecId] = useState("");
   const [styleId, setStyleId] = useState("");
   const [target, setTarget] = useState("");
@@ -109,7 +109,7 @@ export function CreateView() {
   const [result, setResult] = useState<GenResult | null>(null);
   const [history, setHistory] = useState<GalleryEntry[]>([]);
   const [lb, setLb] = useState<string | null>(null);
-  const [brief, setBrief] = useState("");
+  const [brief, setBrief] = useState(initialPrompt);
   const [agentMode, setAgentMode] = useState("pure");
   const [agentBusy, setAgentBusy] = useState(false);
   const [agent, setAgent] = useState<AgentResult | null>(null);
@@ -150,7 +150,7 @@ export function CreateView() {
           ? (await api<TplsDoc>(`/templates?q=${encodeURIComponent(tplCode)}&limit=5`)).items.find((x) => x.code === tplCode)
           : undefined;
         if (!first) first = l.items[0];
-        if (first) selectTemplate(first);
+        if (first) selectTemplate(first, { keepPrompt: Boolean(initialPrompt) });
         setReady(true);
       } catch (e) {
         if (alive) toast(`创作台加载失败：${(e as Error).message}`, true);
@@ -325,14 +325,19 @@ export function CreateView() {
     return selected.template.replace(TOKEN_RE, (_, name: string) => values[name]?.trim() || `{${name}}`);
   }, [selected, values]);
 
-  function selectTemplate(t: TplItem) {
+  function selectTemplate(t: TplItem, opts?: { keepPrompt?: boolean }) {
     setSelected(t);
     setCode(t.code);
     setValues({});
     setSpecId(t.specId || "");
-    setPrompt(t.template);
+    // 首页带过来的主题词不能被模板默认文案覆盖，只有用户主动换模板时才重置
+    if (!opts?.keepPrompt) setPrompt(t.template);
     setResult(null);
-    if (!remixParam) router.replace(`/create?tpl=${encodeURIComponent(t.code)}`, { scroll: false });
+    if (!remixParam) {
+      const next = new URLSearchParams({ tpl: t.code });
+      if (opts?.keepPrompt && initialPrompt) next.set("prompt", initialPrompt);
+      router.replace(`/create?${next.toString()}`, { scroll: false });
+    }
   }
 
   const targets = useMemo(() => {
@@ -973,7 +978,13 @@ export function CreateView() {
                       )}
                       <label className="f" style={{ maxWidth: "none" }}>
                         最终提示词（可继续改）
-                        <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={6} />
+                        <textarea
+                          value={prompt}
+                          onChange={(e) => {
+                            setPrompt(e.target.value);
+                          }}
+                          rows={6}
+                        />
                       </label>
                     </Fold>
                   </div>

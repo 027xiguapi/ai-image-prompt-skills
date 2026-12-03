@@ -63,7 +63,7 @@
   }
 
   body {
-    @apply bg-bg font-sans text-[14px] leading-[1.55] text-ink;
+    @apply bg-[#f5f7f9] font-sans text-[14px] leading-[1.55] text-ink;
   }
 
   a {
@@ -116,7 +116,7 @@
 @layer components {
   /* ---------- 顶栏 ---------- */
   .topbar {
-    @apply sticky top-0 z-20 flex items-center gap-[22px] border-b border-line bg-[rgba(247,242,234,.94)] px-[30px] py-3 backdrop-blur-[10px];
+    @apply sticky top-0 z-20 flex items-center gap-[22px] border-b border-line bg-[rgba(255,255,255,.94)] px-[30px] py-3 backdrop-blur-[10px];
   }
 
   .brand {
@@ -3387,5 +3387,1089 @@
   }
   .lpidxlist a:hover {
     @apply text-accent;
+  }
+}
+
+/* ============ 内容站：首页 / 教程 / 案例库 / 提示词库 ============ */
+@layer components {
+  /* ---------- 内容站通用骨架 ---------- */
+  .hub {
+    @apply mx-auto max-w-[1240px] pt-2 pb-16;
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+  .hubinner {
+    @apply mx-auto max-w-[1080px] px-[30px];
+  }
+  .hubcrumb {
+    @apply mb-4 flex flex-wrap items-center gap-2 text-[12px] text-muted;
+  }
+  .hubcrumb a {
+    @apply text-muted no-underline transition-colors;
+  }
+  .hubcrumb a:hover {
+    @apply text-accent;
+  }
+
+  .hubhero {
+    @apply mt-4 mb-10;
+  }
+  .hubhero.small {
+    @apply mt-2 mb-6;
+  }
+  .hubkicker {
+    @apply mb-2 font-mono text-[11px] tracking-[0.14em] text-accent uppercase;
+  }
+  .hubhero h1 {
+    @apply m-0 mb-3 text-[34px] leading-[1.25] font-semibold tracking-tight;
+  }
+  .hubhero.small h1 {
+    @apply text-[27px];
+  }
+  .hublead {
+    @apply max-w-[720px] text-[14px] leading-[1.85] text-muted;
+  }
+  .hublead a {
+    @apply text-accent no-underline border-b border-[rgba(176,57,42,.35)];
+  }
+  .hublead a:hover {
+    @apply border-accent;
+  }
+  .hubstats {
+    @apply mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-muted;
+  }
+  .hubstats b {
+    @apply mr-1 font-mono text-[18px] text-ink;
+  }
+
+  /* ---------- 三个栏目 ---------- */
+  .pillars {
+    @apply mb-12 grid gap-3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pillar {
+    @apply flex flex-col rounded-2xl border border-line bg-card px-5 py-5 no-underline transition-all duration-200;
+  }
+  .pillar:hover {
+    @apply -translate-y-0.5 border-line-strong shadow-[0_14px_28px_rgba(72,52,40,.1)];
+  }
+  .pillarnum {
+    @apply mb-3 font-mono text-[11px] tracking-[0.16em] text-accent;
+  }
+  .pillar h2 {
+    @apply m-0 mb-2 text-[20px];
+  }
+  .pillar p {
+    @apply flex-1 text-[12.5px] leading-[1.7] text-muted;
+  }
+  .pillar em {
+    @apply mt-3 text-[12px] font-medium text-ink not-italic;
+  }
+
+  /* ---------- 区块 ---------- */
+  .hubsec {
+    @apply mt-12;
+  }
+  .hubsec-head {
+    @apply mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-2.5;
+  }
+  .hubsec-head h2 {
+    @apply m-0 text-[18px];
+  }
+  .hubsec-head > a {
+    @apply text-[12px] text-accent no-underline;
+  }
+  .hubsec-head > a:hover {
+    @apply underline;
+  }
+  .hubsec-desc {
+    @apply mt-1 max-w-[700px] text-[12.5px] leading-[1.7] text-muted;
+  }
+  .hubsec-count {
+    @apply text-[12px] text-muted;
+  }
+
+  /* ---------- 教程卡片 ---------- */
+  .tutgrid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tutcard {
+    @apply flex flex-col rounded-xl border border-line bg-card px-4 py-4 no-underline transition-all duration-200;
+  }
+  .tutcard:hover {
+    @apply -translate-y-0.5 border-line-strong shadow-[0_12px_24px_rgba(72,52,40,.1)];
+  }
+  .tutcardcat {
+    @apply mb-2 font-mono text-[10.5px] tracking-[0.08em] text-accent;
+  }
+  .tutcard h3 {
+    @apply m-0 mb-2 text-[15px] leading-[1.45];
+  }
+  .tutcard p {
+    @apply flex-1 text-[12.5px] leading-[1.65] text-muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tutcardtags {
+    @apply mt-2 text-[11px] text-muted;
+  }
+  .tutcardmore {
+    @apply mt-2.5 text-[12px] font-medium text-ink;
+  }
+
+  /* ---------- 分类 chips ---------- */
+  .hubcats {
+    @apply flex flex-wrap gap-2;
+  }
+  .hubcat {
+    @apply inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-[12.5px] text-ink no-underline transition-colors;
+  }
+  .hubcat:hover {
+    @apply border-line-strong bg-cream;
+  }
+  .hubcat span {
+    @apply font-mono text-[10.5px] text-muted;
+  }
+
+  .hubcatgrid {
+    @apply mb-5 grid gap-3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hubcatcard {
+    @apply flex flex-col rounded-xl border border-line bg-card px-4 py-3.5 no-underline transition-all duration-150;
+  }
+  .hubcatcard:hover {
+    @apply border-line-strong bg-paper;
+  }
+  .hubcatcard-num {
+    @apply mb-1.5 font-mono text-[10.5px] tracking-[0.1em] text-accent;
+  }
+  .hubcatcard h3 {
+    @apply m-0 mb-1 text-[14px];
+  }
+  .hubcatcard p {
+    @apply flex-1 text-[11.5px] leading-[1.6] text-muted;
+  }
+  .hubcatcard em {
+    @apply mt-2 text-[11.5px] text-ink not-italic;
+  }
+
+  /* ---------- 条目卡片 ---------- */
+  .ecgrid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .ecard {
+    @apply flex flex-col overflow-hidden rounded-[12px] border border-[#ececec] bg-card no-underline transition-all duration-150;
+  }
+  .ecard:hover {
+    @apply -translate-y-0.5 border-[#e2e2e2] shadow-[0_12px_28px_rgba(20,20,20,.1)];
+  }
+  .ecardshot {
+    @apply grid aspect-[4/3] place-items-center overflow-hidden bg-[#f2f2f2];
+  }
+  .ecardshot img {
+    @apply block size-full object-cover;
+  }
+  .ecardph {
+    @apply text-[11px] text-muted;
+  }
+  .ecardmeta {
+    @apply flex flex-col gap-[6px] px-3 py-2.5;
+  }
+  .ecardcode {
+    @apply flex items-center gap-1.5 font-mono text-[10px] text-accent;
+  }
+  .ecardcode em {
+    @apply rounded-[3px] bg-cream px-1 py-[1px] text-[9px] text-muted not-italic;
+  }
+  .ecardtitle {
+    @apply truncate text-[13.5px] font-semibold leading-snug text-ink;
+  }
+  .ecardtags {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+  .echip {
+    @apply inline-flex items-center rounded-[5px] bg-[#f3f4f6] px-2 py-[2px] text-[11px] leading-[1.4] text-[#6b7280];
+  }
+  .ecardnote {
+    @apply text-[10.5px] text-muted;
+  }
+
+  /* ---------- 全站工作台骨架：左栏导航 + 统一底色 ---------- */
+  .wshell {
+    @apply min-h-screen;
+    padding-left: 64px;
+  }
+  .wspane {
+    @apply min-h-screen;
+  }
+  .wstop {
+    @apply flex flex-wrap items-center justify-end gap-2;
+    padding: 10px 26px 0;
+  }
+
+  /* 左侧竖排导航 */
+  .wsrail {
+    @apply fixed top-0 bottom-0 left-0 z-40 flex w-16 flex-col items-center border-r border-[#ececec] bg-white py-3;
+  }
+  .wsrail-brand {
+    @apply mb-2 grid size-9 place-items-center no-underline;
+  }
+  .wsrail-mark {
+    @apply grid size-8 place-items-center rounded-[10px] bg-accent text-[14px] font-semibold text-white;
+  }
+  .wsrail-nav {
+    @apply flex flex-1 flex-col items-center gap-1 overflow-y-auto;
+  }
+  .wsrail-foot {
+    @apply mt-2 flex flex-col items-center border-t border-line pt-2;
+  }
+  .wsrail-item {
+    @apply relative grid size-9 shrink-0 place-items-center rounded-[10px] text-[#5f6368] no-underline transition-colors;
+  }
+  .wsrail-item:hover {
+    @apply bg-[#f2f4f7] text-ink;
+  }
+  .wsrail-item.on {
+    @apply bg-accent-soft text-accent;
+  }
+  .wsrail-tip {
+    @apply pointer-events-none absolute left-[46px] z-50 hidden w-max rounded-md border border-line bg-white px-2 py-1 text-[11.5px] whitespace-nowrap text-ink shadow-[0_8px_18px_rgba(0,0,0,.08)];
+  }
+  .wsrail-item:hover .wsrail-tip {
+    @apply block;
+  }
+
+  .wsbody {
+    @apply mx-auto max-w-[1240px] pt-3 pb-12;
+  }
+
+  /* 右上角入口 */
+  .wsvip {
+    @apply rounded-full bg-accent-soft px-3 py-1.5 text-[11.5px] font-medium text-accent no-underline;
+  }
+  .wsvip:hover {
+    @apply bg-[#f2dcd5];
+  }
+  .wstopbtn {
+    @apply grid size-8 place-items-center rounded-full border border-line bg-white text-[#5f6368] no-underline transition-colors;
+  }
+  .wstopbtn:hover {
+    @apply border-line-strong text-ink;
+  }
+
+  /* 标题 */
+  .wshero {
+    @apply mt-8 text-center;
+  }
+  .wskicker {
+    @apply mb-2 font-mono text-[11px] tracking-[0.16em] text-accent uppercase;
+  }
+  .wshero h1 {
+    @apply m-0 text-[42px] leading-[1.18] font-semibold tracking-tight;
+  }
+  .wslead {
+    @apply mx-auto mt-3 max-w-[640px] text-[13px] leading-[1.8] text-muted;
+  }
+
+  /* 需求输入 */
+  .wscomposer {
+    @apply mx-auto mt-7 w-full max-w-[940px] rounded-2xl border border-[#e6e8eb] bg-white px-3 py-2.5 shadow-[0_12px_32px_rgba(32,36,44,.06)];
+  }
+  .wscomposer textarea {
+    @apply w-full resize-none border-0 bg-transparent px-2 py-2 text-[14px] leading-[1.75] text-ink outline-none;
+  }
+  .wscomposer textarea::placeholder {
+    @apply text-[#9aa0a6];
+  }
+  .wscomposer-bar {
+    @apply mt-1 flex flex-wrap items-center gap-1 border-t border-[#f0f2f5] pt-2;
+  }
+  .wsact {
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[#6b7280] no-underline transition-colors;
+  }
+  .wsact:hover {
+    @apply bg-[#f2f4f7] text-ink;
+  }
+  .wssend {
+    @apply ml-auto grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-[#dfe3e8] text-white transition-colors;
+  }
+  .wssend:hover {
+    @apply bg-accent;
+  }
+
+  /* 工具宫格 */
+  .wstools {
+    @apply mx-auto mt-5 grid max-w-[1040px] gap-3;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  }
+  .wstool {
+    @apply flex items-center gap-2.5 rounded-xl border border-[#eceef1] bg-white px-3 py-3 no-underline transition-all duration-150;
+  }
+  .wstool:hover {
+    @apply -translate-y-0.5 border-[#e2e5ea] shadow-[0_12px_26px_rgba(20,24,30,.08)];
+  }
+  .wstool-icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-lg;
+  }
+  .wstool-main {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .wstool-main b {
+    @apply truncate text-[13px] font-semibold text-ink;
+  }
+  .wstool-main small {
+    @apply truncate text-[11px] text-muted;
+  }
+  .tone-blue {
+    @apply bg-[#e8f1ff] text-[#3370ff];
+  }
+  .tone-red {
+    @apply bg-[#ffecec] text-[#e5484d];
+  }
+  .tone-green {
+    @apply bg-[#e7f7ee] text-[#1a7f4b];
+  }
+  .tone-gray {
+    @apply bg-[#f1f3f6] text-[#4b5563];
+  }
+  .tone-violet {
+    @apply bg-[#f0eaff] text-[#7048e8];
+  }
+  .tone-amber {
+    @apply bg-[#fff3e0] text-[#e07a10];
+  }
+  .tone-sky {
+    @apply bg-[#e6f6fb] text-[#0b8aa8];
+  }
+  .tone-teal {
+    @apply bg-[#e6f5f2] text-[#0f7f72];
+  }
+  .tone-pink {
+    @apply bg-[#ffeaf3] text-[#d6336c];
+  }
+
+  /* 作品流 */
+  .wsfeedsection {
+    @apply mx-auto mt-10 max-w-[1100px];
+  }
+  .wsfeedsection-head {
+    @apply mb-3 flex flex-wrap items-end justify-between gap-2;
+  }
+  .wsfeedsection-head h2 {
+    @apply m-0 text-[18px];
+  }
+  .wsfeedsection-head span {
+    @apply text-[11.5px] text-muted;
+  }
+  .wsfeed-head {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-[#e9ebef] pb-2;
+  }
+  .wssorts {
+    @apply flex items-center gap-1;
+  }
+  .wssort {
+    @apply cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] text-muted transition-colors;
+  }
+  .wssort:hover {
+    @apply text-ink;
+  }
+  .wssort.on {
+    @apply bg-[#f1f3f6] font-semibold text-ink;
+  }
+  .wssearch {
+    @apply flex items-center gap-1.5 rounded-lg border border-[#e6e8eb] bg-white px-2.5 py-1.5 text-[#9aa0a6];
+  }
+  .wssearch input {
+    @apply w-[168px] border-0 bg-transparent text-[12px] text-ink outline-none;
+  }
+  .wscats {
+    @apply mt-3 flex flex-wrap gap-1.5;
+  }
+  .wscat {
+    @apply inline-flex cursor-pointer items-center gap-1 rounded-full border border-transparent px-2.5 py-1 text-[12px] text-muted transition-colors;
+  }
+  .wscat:hover {
+    @apply bg-[#f1f3f6] text-ink;
+  }
+  .wscat i {
+    @apply font-mono text-[10px] not-italic text-[#9aa0a6];
+  }
+  .wscat.on {
+    @apply border-[#dfe3e8] bg-white font-medium text-ink;
+  }
+  .wscat.on i {
+    @apply text-accent;
+  }
+  .wsnote {
+    @apply mt-3 rounded-lg border border-dashed border-line-strong bg-white px-3 py-2 text-[11.5px] leading-[1.6] text-muted;
+  }
+  .wsgrid {
+    @apply mt-4;
+    column-count: 3;
+    column-gap: 14px;
+  }
+  .wscard {
+    @apply mb-3.5 block break-inside-avoid rounded-xl border border-[#eceef1] bg-white p-2 no-underline transition-all duration-150;
+  }
+  .wscard:hover {
+    @apply -translate-y-0.5 border-[#e2e5ea] shadow-[0_14px_30px_rgba(20,24,30,.1)];
+  }
+  .wscard-img {
+    @apply relative block overflow-hidden rounded-lg bg-[#f2f4f7];
+  }
+  .wscard-img img {
+    @apply block w-full object-cover;
+  }
+  .wscard-badge {
+    @apply absolute top-2 right-2 rounded-md bg-[#2f6bff] px-1.5 py-0.5 text-[10px] not-italic text-white;
+  }
+  .wscard-title {
+    @apply mt-2 block text-[13.5px] leading-snug font-semibold text-ink;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wscard-desc {
+    @apply mt-0.5 block text-[11.5px] leading-[1.6] text-muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wscard-meta {
+    @apply mt-1 block font-mono text-[10px] text-accent;
+  }
+  .wsempty {
+    @apply rounded-xl border border-dashed border-line-strong px-4 py-8 text-center text-[12px] text-muted;
+  }
+  .wsfeed-more {
+    @apply mt-3 text-center text-[12px];
+  }
+  .wsfeed-more a {
+    @apply text-accent no-underline hover:underline;
+  }
+
+  /* 页尾入口 */
+  .wsfoot {
+    @apply mx-auto mt-8 flex max-w-[1100px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#eceef1] bg-white px-5 py-4;
+  }
+  .wsfoot h3 {
+    @apply m-0 mb-1 text-[15px];
+  }
+  .wsfoot p {
+    @apply max-w-[560px] text-[12px] leading-[1.7] text-muted;
+  }
+  .wsfoot-links {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .wsfoot-links a {
+    @apply rounded-full border border-line bg-paper px-3 py-1.5 text-[12px] text-ink no-underline transition-colors hover:bg-cream;
+  }
+
+  /* ---------- 双栏区块 ---------- */
+  .hubtwocol {
+    @apply grid gap-3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hubcatblock {
+    @apply rounded-xl border border-line bg-card px-4 py-4;
+  }
+  .hubcatblock h3 {
+    @apply m-0 mb-1 text-[14px];
+  }
+  .hubcatblock > p {
+    @apply mb-2 text-[11.5px] leading-[1.6] text-muted;
+  }
+  .hubcatblock ul {
+    @apply m-0 grid list-none gap-1 p-0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hubcatblock li a {
+    @apply flex items-center justify-between rounded-md px-2 py-1.5 text-[12px] text-ink no-underline transition-colors;
+  }
+  .hubcatblock li a:hover {
+    @apply bg-cream;
+  }
+  .hubcatblock li a span {
+    @apply font-mono text-[10px] text-muted;
+  }
+  .hubcode {
+    @apply mt-1 block overflow-x-auto rounded-md border border-line bg-paper px-3 py-2 font-mono text-[11.5px] leading-[1.7] text-ink;
+  }
+
+  /* ---------- 结尾 CTA ---------- */
+  .hubend {
+    @apply mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line-strong bg-[rgba(176,57,42,.05)] px-5 py-5;
+  }
+  .hubend h2 {
+    @apply m-0 mb-1 text-[16px];
+  }
+  .hubend p {
+    @apply max-w-[560px] text-[12.5px] leading-[1.7] text-muted;
+  }
+  .hubendacts {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .hubendacts a {
+    @apply no-underline;
+  }
+
+  /* ---------- 教程详情 ---------- */
+  .tut {
+    @apply mx-auto max-w-[1040px] px-[30px] pt-2 pb-16;
+  }
+  .tuthead {
+    @apply mt-2 mb-7 border-b border-line pb-5;
+  }
+  .tuthead h1 {
+    @apply m-0 mb-3 max-w-[760px] text-[29px] leading-[1.3] font-semibold;
+  }
+  .tutlead {
+    @apply max-w-[720px] text-[13.5px] leading-[1.8] text-muted;
+  }
+  .tutmeta {
+    @apply mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted;
+  }
+  .tutchip {
+    @apply rounded-full border border-line bg-paper px-2 py-0.5 text-[10.5px] text-muted;
+  }
+  .tutwrap {
+    @apply grid items-start gap-8;
+    grid-template-columns: minmax(0, 1fr) 230px;
+  }
+  .tutmain {
+    @apply min-w-0;
+  }
+  .tutcover {
+    @apply mb-6 overflow-hidden rounded-xl border border-line bg-cream;
+  }
+  .tutcover img {
+    @apply block max-h-[420px] w-full object-cover;
+  }
+  .tutcover span {
+    @apply block px-3 py-2 text-[11px] text-muted;
+  }
+  .tutcover a {
+    @apply text-accent no-underline;
+  }
+
+  .tutbody {
+    @apply text-[14px] leading-[1.9];
+  }
+  .tutbody h2 {
+    @apply mt-8 mb-3 scroll-mt-20 text-[19px];
+  }
+  .tutbody p {
+    @apply my-3 text-ink;
+  }
+  .tutbody p strong {
+    @apply text-accent-dark;
+  }
+  .tutbody ul,
+  .tutbody ol {
+    @apply my-3 pl-5;
+  }
+  .tutbody li {
+    @apply my-1.5 leading-[1.8];
+  }
+  .tutbody li::marker {
+    @apply text-accent;
+  }
+
+  .tutcode {
+    @apply my-4 overflow-hidden rounded-lg border border-line bg-paper;
+  }
+  .tutcode figcaption {
+    @apply border-b border-line px-3 py-1.5 text-[11px] text-muted;
+  }
+  .tutcode pre {
+    @apply m-0 overflow-x-auto px-3.5 py-3;
+  }
+  .tutcode code {
+    @apply font-mono text-[12px] leading-[1.75] whitespace-pre;
+  }
+
+  .tutprompt {
+    @apply my-5 overflow-hidden rounded-xl border border-[rgba(176,57,42,.3)] bg-[rgba(176,57,42,.045)];
+  }
+  .tutprompthead {
+    @apply flex items-center justify-between gap-3 border-b border-[rgba(176,57,42,.2)] px-4 py-2;
+  }
+  .tutprompthead span {
+    @apply text-[11.5px] font-medium text-accent;
+  }
+  .tutprompt p {
+    @apply m-0 px-4 py-3 text-[13px] leading-[1.85] text-ink;
+  }
+
+  .tutnote {
+    @apply my-4 rounded-lg border-l-[3px] border-line-strong bg-paper px-3.5 py-2.5 text-[12.5px] leading-[1.7] text-muted;
+  }
+
+  .tutablewrap {
+    @apply my-4 overflow-x-auto;
+  }
+  .tutable {
+    @apply w-full border-collapse text-[12.5px];
+  }
+  .tutable th,
+  .tutable td {
+    @apply border-b border-line px-3 py-2 text-left align-top leading-[1.6];
+  }
+  .tutable th {
+    @apply bg-paper text-[11.5px] font-medium text-muted;
+  }
+
+  .tutlinks {
+    @apply my-5 rounded-xl border border-line bg-card px-4 py-3;
+  }
+  .tutlinks > b {
+    @apply mb-1.5 block text-[12.5px] text-ink;
+  }
+  .tutlinks ul {
+    @apply m-0 list-none p-0;
+  }
+  .tutlinks li {
+    @apply flex flex-wrap items-baseline gap-2 py-1;
+  }
+  .tutlinks a {
+    @apply text-[12.5px] text-accent no-underline;
+  }
+  .tutlinks a:hover {
+    @apply underline;
+  }
+  .tutlinks li span {
+    @apply text-[11px] text-muted;
+  }
+
+  .tutfaq {
+    @apply mt-10 border-t border-line pt-6;
+  }
+  .tutfaq h2 {
+    @apply mb-3 text-[18px];
+  }
+  .tutfaq details {
+    @apply mb-2 rounded-lg border border-line bg-card px-3.5 py-2.5;
+  }
+  .tutfaq summary {
+    @apply cursor-pointer text-[13px] font-medium;
+  }
+  .tutfaq p {
+    @apply mt-2 text-[12.5px] leading-[1.75] text-muted;
+  }
+  .tutcta {
+    @apply mt-10 border-t border-line pt-5;
+  }
+  .tutcta p {
+    @apply text-[12.5px] text-muted;
+  }
+  .tutcta a {
+    @apply text-accent;
+  }
+
+  .tutaside {
+    @apply sticky top-4 flex flex-col gap-3;
+  }
+  .tutnav {
+    @apply rounded-xl border border-line bg-card px-3.5 py-3;
+  }
+  .tutnav b {
+    @apply mb-2 block text-[11.5px] text-muted;
+  }
+  .tutnav ul {
+    @apply m-0 list-none p-0;
+  }
+  .tutnav li {
+    @apply py-0.5 text-[12px] leading-[1.5];
+  }
+  .tutnav a {
+    @apply text-ink no-underline;
+  }
+  .tutnav a:hover {
+    @apply text-accent;
+  }
+
+  /* ---------- 顶栏「工作台」下拉 ---------- */
+  .navdrop {
+    @apply relative;
+  }
+  .navdropbtn {
+    @apply inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent;
+  }
+  .navdropmenu {
+    @apply absolute left-0 top-[calc(100%+6px)] z-30 grid min-w-[132px] gap-0.5 rounded-xl border border-line bg-card p-1.5 shadow-[0_16px_32px_rgba(72,52,40,.14)];
+  }
+  .navdropitem {
+    @apply rounded-md px-2.5 py-1.5 text-[12.5px] text-ink no-underline transition-colors;
+  }
+  .navdropitem:hover {
+    @apply bg-cream;
+  }
+  .navdropitem.on {
+    @apply bg-accent-soft text-accent;
+  }
+}
+
+@media (max-width: 900px) {
+  .pillars,
+  .tutgrid,
+  .hubcatgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tutwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tutaside {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .tutnav {
+    flex: 1 1 200px;
+  }
+  /* 首页：三列瀑布流收成两列，标题降一档 */
+  .wsgrid {
+    column-count: 2;
+  }
+  .wshero h1 {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hubinner,
+  .tut {
+    @apply px-[18px];
+  }
+  .hubhero h1 {
+    @apply text-[26px];
+  }
+  .hubhero.small h1 {
+    @apply text-[23px];
+  }
+  .pillars,
+  .tutgrid,
+  .hubcatgrid,
+  .hubtwocol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ecgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rankgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hubend {
+    @apply items-start;
+  }
+  .navdrop {
+    @apply w-full;
+  }
+  .navdropmenu {
+    @apply static w-full shadow-none;
+  }
+  /* 窄屏：左栏收窄，瀑布流单列 */
+  .wshell {
+    padding-left: 52px;
+  }
+  .wsrail {
+    width: 52px;
+  }
+  .wsbody {
+    padding: 8px 14px 40px;
+  }
+  .wsgrid {
+    column-count: 1;
+  }
+  .wshero h1 {
+    font-size: 30px;
+  }
+  .wstools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 详情页正文里的教程入口 */
+@layer components {
+  .lplead a {
+    @apply text-accent no-underline;
+    border-bottom: 1px solid rgba(176, 57, 42, 0.3);
+  }
+}
+
+/* ============ 无损改图：对齐 · 校色 · 蒙版 · 导出 ============ */
+@layer components {
+  .llpage {
+    @apply mx-auto max-w-[1400px] px-[26px] pt-[30px] pb-[72px];
+    background-image: radial-gradient(rgba(36, 31, 28, 0.075) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-position: center top;
+  }
+  .llhide {
+    display: none !important;
+  }
+
+  /* ---------- 空态：两张卡片 ---------- */
+  .llhero {
+    @apply mt-1 mb-8 text-center;
+  }
+  .llhero-icon {
+    @apply mx-auto mb-3 grid size-[54px] place-items-center rounded-[16px] bg-accent-soft text-accent;
+    box-shadow: 0 10px 24px rgba(176, 57, 42, 0.14);
+  }
+  .llhero h1 {
+    @apply m-0 text-[30px] font-extrabold tracking-[-.6px] text-ink;
+  }
+  .llhero p {
+    @apply mt-2 mb-0 text-[13.5px] text-muted;
+  }
+
+  .llgrid {
+    @apply mx-auto grid items-stretch gap-3;
+    max-width: 860px;
+    grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  }
+  .llplus {
+    @apply grid place-items-center text-[20px] text-line-strong select-none;
+  }
+
+  .llcard {
+    @apply relative flex min-h-[238px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-line-strong bg-panel px-6 py-6 text-center transition-all duration-150;
+  }
+  .llcard:hover,
+  .llcard.drag {
+    @apply border-accent bg-accent-soft;
+  }
+  .llcard.drag {
+    box-shadow: inset 0 0 0 3px rgba(176, 57, 42, 0.1);
+  }
+  .llcard.active {
+    @apply border-[rgba(176,57,42,.45)];
+  }
+  .llcard:focus-visible {
+    @apply border-accent outline-none;
+  }
+  .llnum {
+    @apply font-mono text-[11.5px] tracking-[.18em] text-muted;
+  }
+  .lltitle {
+    @apply text-[17px] font-bold text-ink;
+  }
+  .lldesc {
+    @apply text-[12.5px] text-muted;
+  }
+  .llpick {
+    @apply mt-1 inline-flex items-center rounded-full border border-line-strong bg-card px-3.5 py-[5px] text-[12.5px] text-ink transition-colors duration-150;
+  }
+  .llcard:hover .llpick,
+  .llcard.drag .llpick {
+    @apply border-accent text-accent;
+  }
+  .llthumb {
+    @apply mt-1 flex w-full items-center justify-center overflow-hidden rounded-[10px] border border-line bg-cream p-1;
+  }
+  .llthumb img {
+    @apply block max-h-[160px] w-auto max-w-full object-contain;
+  }
+  .llmeta {
+    @apply font-mono text-[11px] text-muted;
+  }
+  .llnote {
+    @apply mt-6 mb-0 flex items-center justify-center gap-1.5 text-[12px] text-muted;
+  }
+
+  /* ---------- 编辑态：顶部两张缩略图 ---------- */
+  .lltop {
+    @apply flex flex-wrap items-center gap-2 border-b border-line pb-2.5;
+  }
+  .llmini {
+    @apply flex items-center gap-2 rounded-[10px] border border-line bg-card px-2 py-1.5;
+  }
+  .llmini.on {
+    @apply border-accent bg-accent-soft;
+  }
+  .llmini img,
+  .llminiph {
+    @apply size-[34px] shrink-0 rounded-[7px] border border-line object-cover;
+  }
+  .llminiph {
+    @apply border-dashed bg-cream;
+  }
+  .llminitxt {
+    @apply flex flex-col items-start leading-[1.25];
+  }
+  .llminitxt b {
+    @apply text-[12px] font-semibold text-ink;
+  }
+  .llminitxt small {
+    @apply font-mono text-[10.5px] text-muted;
+  }
+  .llswap {
+    @apply grid size-[34px] place-items-center rounded-[10px] px-0;
+  }
+  .llstatus {
+    @apply truncate text-[12px] text-muted;
+    max-width: 460px;
+  }
+
+  /* ---------- 工具条 ---------- */
+  .llbar {
+    @apply flex flex-wrap items-center gap-1.5 border-b border-line py-2;
+  }
+  .llbar button {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-[5px] text-[12.5px];
+  }
+  .llbar button.on {
+    @apply border-accent bg-accent-soft font-semibold text-accent;
+  }
+  .llbar button.primary {
+    @apply text-white;
+  }
+  .llbar button.primary:hover {
+    @apply text-white;
+  }
+  .llsep {
+    @apply mx-1 h-5 w-px bg-line;
+  }
+
+  /* ---------- 画布 + 侧栏 ---------- */
+  .lleditor {
+    @apply mt-3 grid items-start gap-4;
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .llstagewrap {
+    @apply relative overflow-hidden rounded-[12px] border border-line;
+    height: clamp(360px, calc(100dvh - 330px), 760px);
+    background-image: repeating-conic-gradient(#f1ebe2 0 25%, #faf7f2 0 50%);
+    background-size: 18px 18px;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+    outline: none;
+  }
+  .llstagewrap:focus-visible {
+    @apply border-accent;
+  }
+  .llcanvas {
+    @apply absolute top-0 left-0;
+    transform-origin: 0 0;
+    box-shadow: 0 0 26px rgba(36, 31, 28, 0.16);
+  }
+  .lloverlay {
+    pointer-events: none;
+  }
+  .llbrush {
+    @apply pointer-events-none absolute hidden rounded-full;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+    transform: translate(-50%, -50%);
+  }
+
+  .llside {
+    @apply rounded-[12px] border border-line bg-panel px-3.5;
+    max-height: clamp(360px, calc(100dvh - 330px), 760px);
+    overflow-y: auto;
+  }
+  .llside section {
+    @apply border-b border-dashed border-line py-3;
+  }
+  .llside section:last-child {
+    @apply border-b-0;
+  }
+  .llside h3 {
+    @apply mt-0 mb-2 text-[12.5px] font-bold tracking-[.04em] text-accent;
+  }
+  .llside button {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-[5px] text-[12px];
+  }
+  .llside button.primary {
+    @apply text-white;
+  }
+  .llside button.primary:hover {
+    @apply text-white;
+  }
+
+  .llslider {
+    @apply mb-2 flex flex-col gap-0.5;
+  }
+  .llslider .lbl {
+    @apply flex items-baseline justify-between text-[11.5px] text-muted;
+  }
+  .llslider .val {
+    @apply font-mono text-[11.5px] font-semibold text-ink;
+  }
+  .llslider input[type="range"] {
+    @apply w-full accent-accent;
+  }
+  .llcheck {
+    @apply mb-1.5 flex items-center gap-1.5 text-[11.5px] text-muted;
+  }
+  .llcheck input {
+    @apply accent-accent;
+  }
+  .llrgb {
+    @apply grid grid-cols-3 gap-2;
+  }
+  .llrgb .llslider {
+    @apply mb-2;
+  }
+  .llnudge {
+    @apply mt-1.5 flex items-center gap-1;
+  }
+  .llnudge button {
+    @apply w-7 justify-center px-0 py-[3px] font-mono;
+  }
+  .llnudge output {
+    @apply ml-auto font-mono text-[11px] text-muted;
+  }
+  .llhint {
+    @apply mt-1.5 mb-0 text-[11px] leading-[1.6] text-muted;
+  }
+
+  @media (max-width: 1080px) {
+    .lleditor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .llside {
+      max-height: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .llpage {
+      @apply px-[16px] pt-[20px] pb-[56px];
+    }
+    .llhero h1 {
+      font-size: 25px;
+    }
+    .llgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .llplus {
+      height: 22px;
+    }
+    .llcard {
+      min-height: 190px;
+    }
+    .llstagewrap {
+      height: 52vh;
+    }
+    .llstatus {
+      max-width: 100%;
+    }
+  }
+}
+
+@layer components {
+  .llcaps {
+    @apply mt-2 mb-0 text-center text-[11.5px] tracking-[.02em] text-muted;
+    opacity: 0.85;
   }
 }

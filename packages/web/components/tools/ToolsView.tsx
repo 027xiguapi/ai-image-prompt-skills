@@ -91,12 +91,15 @@ function taskLabel(id: string): string {
   return TASKS.find((t) => t.id === id)?.label ?? id;
 }
 
-export function ToolsView({ id, ids }: { id: string | null; ids?: string | null }) {
+export function ToolsView({ id, ids, task }: { id: string | null; ids?: string | null; task?: string | null }) {
   const router = useRouter();
   const { toast, toastView } = useToast();
   const [entry, setEntry] = useState<GalleryEntry | null>(null);
   const [images, setImages] = useState<GalleryEntry[]>([]);
-  const [params, setParams] = useState<ToolParams>(DEFAULT_PARAMS);
+  // 首页工具宫格会带 ?task=cutout 之类过来，落地先把对应工具选上
+  const [params, setParams] = useState<ToolParams>(() =>
+    task && TASKS.some((t) => t.id === task) ? { ...DEFAULT_PARAMS, task } : DEFAULT_PARAMS,
+  );
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [drag, setDrag] = useState(false);
