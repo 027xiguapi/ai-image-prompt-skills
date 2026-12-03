@@ -81,6 +81,8 @@ const SKILLS = [
   ["milktea-audio", "skill-audio"],
   ["milktea-video", "skill-video"],
   ["milktea-library", "skill-library"],
+  ["layered-deliver", "skill-editor/layered-deliver"],
+  ["ai-lighting-director", "skill-workflows/ai-lighting-director"],
   ["article-cover-designer", "skill-workflows/article-cover-designer"],
   ["article-illustration-planner", "skill-workflows/article-illustration-planner"],
   ["couple-photo-orchestrator", "skill-workflows/couple-photo-orchestrator"],

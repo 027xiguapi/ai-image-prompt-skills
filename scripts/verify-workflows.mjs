@@ -40,7 +40,7 @@ const workflows = Array.isArray(manifest.workflows) ? manifest.workflows : [];
 
 check("manifest 类型为 workflows", manifest.kind === "workflows", String(manifest.kind));
 check("manifest 带生成时间", Number.isFinite(Date.parse(manifest.generatedAt ?? "")), String(manifest.generatedAt));
-check("工作流数量 = 9", workflows.length === 9, String(workflows.length));
+check("工作流数量 = 10", workflows.length === 10, String(workflows.length));
 
 const slugs = workflows.map((w) => w.slug);
 check("slug 唯一", new Set(slugs).size === slugs.length, `duplicates=${slugs.length - new Set(slugs).size}`);

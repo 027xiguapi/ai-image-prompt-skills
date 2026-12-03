@@ -333,6 +333,7 @@ skill 不是命令，**靠 `description` 与用户话语匹配后按需加载**�
 | 把这批图统一压到 200KB 以内 | `milktea-image` · `A-008` |
 | 挑几个秋天奶茶海报的模板给我看 | `milktea-library` · `bin/pick.mjs` |
 | 这份讲解稿做成竖屏白板视频，带配音字幕 | `whiteboard-teacher-video` · `VB-04` |
+| 这张人像改成伦勃朗光，保留人物和构图 | `ai-lighting-director` |
 
 说得模糊也没关系：skill 会把候选按序号列成菜单（`1.` `2.` `3.`），回个数字就行，
 不用报编号、也不用手动翻 `references/`。交付完还会附一句「下一步可以这么说」。

@@ -45,6 +45,7 @@ const steps = [
   ["build-mcp", ["scripts/build-mcp-bundle.mjs"]],
   ["build-library", ["scripts/build-library-skill.mjs"]],
   ["build-workflows", ["scripts/build-workflow-skills.mjs"]],
+  ["build-editor", ["scripts/build-editor-skills.mjs"]],
 ];
 
 if (!skipVerify) {
@@ -62,6 +63,7 @@ const artifacts = [
   "dist/skill-library/SKILL.md",
   "dist/milktea-mcp/bin/milktea-mcp.mjs",
   "dist/skill-workflows/manifest.json",
+  "dist/skill-editor/manifest.json",
 ];
 
 console.log(`MilkTea build-all  v${version}  git=${fingerprint()}`);
