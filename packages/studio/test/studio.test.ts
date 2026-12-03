@@ -267,3 +267,48 @@ test("Studio：manifest 汇总能力表与画廊", async () => {
   assert.ok((manifest.providers as unknown[]).length >= 10);
   assert.equal((manifest.snapshots as unknown[]).length, 1);
 });
+
+test("Studio：分层交付落盘为 deliverable zip", async () => {
+  const dir = tmp("deliver");
+  const studio = await Studio.open({ dir });
+  const bg = await sharp({ create: { width: 60, height: 40, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } } }).png().toBuffer();
+  const subject = await sharp({ create: { width: 20, height: 20, channels: 4, background: { r: 220, g: 40, b: 30, alpha: 1 } } }).png().toBuffer();
+  const flat = await sharp({ create: { width: 60, height: 40, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } } })
+    .composite([{ input: subject, left: 20, top: 10 }])
+    .png()
+    .toBuffer();
+
+  const doc = {
+    version: 1 as const,
+    id: "d1",
+    name: "交付测试",
+    width: 60,
+    height: 40,
+    background: "#ffffff",
+    layers: [
+      { id: "bg", role: "background" as const, name: "背景", kind: "image" as const, visible: true, opacity: 1, z: 0, bounds: { x: 0, y: 0, width: 60, height: 40 } },
+      { id: "hero", role: "subject" as const, name: "主体", kind: "image" as const, visible: true, opacity: 1, z: 1, bounds: { x: 20, y: 10, width: 20, height: 20 } },
+    ],
+    meta: { source: "fabric" as const, fidelity: "exact" as const, createdAt: new Date().toISOString(), generator: "test" },
+  };
+
+  const { entry, result } = await studio.deliver({
+    doc,
+    rasters: [
+      { layerId: "bg", data: bg, left: 0, top: 0 },
+      { layerId: "hero", data: subject, left: 20, top: 10 },
+    ],
+    flat,
+    formats: ["psd", "svg", "png", "json"],
+    version: "v1",
+  });
+
+  assert.equal(entry.kind, "deliverable");
+  assert.equal(entry.mime, "application/zip");
+  assert.ok(entry.bytes > 0);
+  assert.equal(result.manifest.checks.find((c) => c.kind === "composite")?.result, "pass");
+  assert.equal(result.manifest.checks.find((c) => c.kind === "psd-roundtrip")?.result, "pass");
+  const list = await studio.gallery({ kind: "deliverable" });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, entry.id);
+});

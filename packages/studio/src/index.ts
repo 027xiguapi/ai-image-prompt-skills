@@ -20,6 +20,8 @@ import {
   validateOp,
   type AppliedOp,
   type CanvasDoc,
+  type DeliveryInput,
+  type DeliveryResult,
   type EditOp,
   type GalleryEntry,
   type GalleryFilter,
@@ -29,7 +31,7 @@ import {
   type Timeline,
   type TimelinePlan,
 } from "@milktea/kernel";
-import { LocalImageExecutor } from "@milktea/executor-local";
+import { LocalImageExecutor, deliver } from "@milktea/executor-local";
 
 export class StudioError extends Error {
   code: string;
@@ -157,6 +159,32 @@ export class Studio {
     const stack = await this.#stackOf(assetId);
     const json = stack.toJSON();
     return { applied: json.applied, undone: json.undone, canUndo: stack.canUndo, canRedo: stack.canRedo };
+  }
+
+  // ---------- 分层交付 ----------
+
+  /**
+   * 交付：LayerDoc + 逐层 PNG → PSD / SVG / PNG / manifest / zip。
+   * 只做落盘和账目；导出规则在 executor-local 的 deliver 里。
+   */
+  async deliver(input: DeliveryInput, opts: { note?: string; tags?: string[] } = {}): Promise<{ entry: GalleryEntry; result: DeliveryResult }> {
+    const result = await deliver(input);
+    const entry = await this.store.put(Buffer.from(result.zip), {
+      kind: "deliverable",
+      mime: "application/zip",
+      media: "image",
+      tags: ["deliverable", ...(opts.tags ?? [])],
+      note: opts.note ?? `${result.manifest.package.baseName} · ${result.manifest.formats.join("/")}`,
+      width: result.manifest.canvas.width,
+      height: result.manifest.canvas.height,
+      params: {
+        sourceId: result.manifest.source.designId,
+        version: result.manifest.package.version,
+        formats: result.manifest.formats,
+        layers: result.manifest.layers.length,
+      },
+    });
+    return { entry, result };
   }
 
   /** 沿 parentId 找到根素材，再用操作栈重放 */

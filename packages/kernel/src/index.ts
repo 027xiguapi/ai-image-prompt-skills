@@ -28,5 +28,34 @@ export { validateOp, inverseOf, describeOp, EditStack } from "./ops.ts";
 export type { EditOp, InverseOp, AppliedOp } from "./ops.ts";
 export { createCanvas, validateCanvas, normalizeCanvas, addLayer, removeLayer, canvasToTimeline, timelineToCanvas } from "./canvas.ts";
 export type { CanvasDoc, CanvasLayer, LayerKind } from "./canvas.ts";
+// 分层编辑 / 交付：LayerDoc + 交付契约
+export {
+  LAYER_ROLES,
+  LAYER_KINDS,
+  ROLE_NAMES,
+  isLayerRole,
+  isLayerKind,
+  inferRole,
+  validateLayerDoc,
+  normalizeLayerDoc,
+  flattenLayers,
+  leafLayers,
+  safeFileStem,
+  findLayer,
+} from "./layers.ts";
+export type { LayerRole, LayerKind as EditLayerKind, LayerFidelity, LayerBounds, LayerText, LayerTransform, LayerNode, LayerDocMeta, LayerDoc, FlatLayer } from "./layers.ts";
+export { DELIVERY_FORMATS, DeliveryError, planDeliver, deliveryFileList } from "./deliver.ts";
+export type {
+  DeliveryFormat,
+  DeliveryRaster,
+  DeliveryFragment,
+  DeliveryInput,
+  DeliveryLayerRecord,
+  DeliveryCheck,
+  DeliveryFont,
+  DeliveryManifest,
+  DeliveryPlan,
+  DeliveryResult,
+} from "./deliver.ts";
 export { resolveSecret, requireSecret, maskSecret, firstAvailable, SecretError } from "./secrets.ts";
 export type { SecretResolution, SecretSource } from "./secrets.ts";

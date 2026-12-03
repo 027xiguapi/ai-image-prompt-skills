@@ -11,7 +11,7 @@ import { join, dirname, extname } from "node:path";
 import type { MediaType } from "./executors/types.ts";
 import { extensionOf, isRemoteMedia, QiniuStorage } from "./storage.ts";
 
-export type AssetKind = "asset" | "canvas" | "snapshot" | "text" | "design";
+export type AssetKind = "asset" | "canvas" | "snapshot" | "text" | "design" | "deliverable";
 
 /** 对象存储上的副本：本地始终留一份，CDN 侧是镜像 */
 export interface OssRecord {
@@ -92,6 +92,7 @@ const EXT_BY_MIME: Record<string, string> = {
   "audio/wav": "wav",
   "text/plain": "txt",
   "application/json": "json",
+  "application/zip": "zip",
 };
 
 function extOf(mime: string): string {

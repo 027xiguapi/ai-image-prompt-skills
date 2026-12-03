@@ -426,4 +426,16 @@ export class LocalImageExecutor implements MediaExecutor {
 export { composeLayoutPoster, paletteHex } from "./poster.ts";
 export type { PosterOptions, PosterResult } from "./poster.ts";
 
+// 本机近似换光：方向渐变 + 高光 + 冷暖 + 暗角，不联网
+export { relightImage, probeImageSize } from "./relight.ts";
+export type { RelightOptions, RelightResult, RelightShape } from "./relight.ts";
+
+// 分层交付：LayerDoc + 逐层 PNG → PSD / SVG / manifest / zip
+export { deliver, buildLayeredSvg, writeLayeredPsd, inspectPsd, compositeLayers, compareImages, verifyComposite, packageDelivery } from "./deliver/index.ts";
+export type { DeliverOptions } from "./deliver/index.ts";
+export type { LayeredSvgOptions } from "./deliver/svg.ts";
+export type { PsdOptions, PsdWriteResult } from "./deliver/psd.ts";
+export type { VerifyLayer, VerifyOptions, VerifyResult } from "./deliver/verify.ts";
+export type { PackageOptions } from "./deliver/package.ts";
+
 export default LocalImageExecutor;
