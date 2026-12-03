@@ -26,7 +26,7 @@
     "verify:skill": "node scripts/verify-skill.mjs",
     "verify:library": "node scripts/verify-library-skill.mjs",
     "verify:workflows": "node scripts/verify-workflows.mjs",
-    "test": "node --test packages/kernel/test/storage.test.ts packages/gateway/test/compose.test.ts packages/gateway/test/run.test.ts packages/gateway/test/v04.test.ts packages/executor-local/test/local.test.ts packages/executor-local/test/deliver.test.ts packages/executor-video/test/video.test.ts packages/studio/test/studio.test.ts packages/adapter-mcp/test/mcp.test.ts packages/adapter-mcp/test/launcher.test.ts packages/adapter-mcp/test/bundle.test.ts packages/web/test/moderation.test.ts",
+    "test": "node --test packages/kernel/test/storage.test.ts packages/gateway/test/compose.test.ts packages/gateway/test/run.test.ts packages/gateway/test/v04.test.ts packages/executor-local/test/local.test.ts packages/executor-local/test/relight.test.ts packages/executor-local/test/deliver.test.ts packages/executor-video/test/video.test.ts packages/studio/test/studio.test.ts packages/adapter-mcp/test/mcp.test.ts packages/adapter-mcp/test/launcher.test.ts packages/adapter-mcp/test/bundle.test.ts packages/web/test/moderation.test.ts",
     "mcp": "node packages/adapter-mcp/bin/milktea-mcp.mjs",
     "fixtures": "node scripts/make-fixtures.mjs",
     "demo:image": "node packages/gateway/test/demo.ts image",

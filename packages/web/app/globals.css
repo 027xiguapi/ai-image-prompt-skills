@@ -1284,7 +1284,7 @@
 
   /* ---------- 设计编辑器（fabric.js） ---------- */
   .dse {
-    @apply flex flex-col overflow-hidden bg-bg;
+    @apply flex flex-col overflow-hidden bg-[#f5f7f9];
     height: calc(100dvh - 62px);
     min-height: 440px;
   }
@@ -1295,7 +1295,7 @@
     @apply inline-block size-5 animate-spin rounded-full border-2 border-line-strong border-t-accent;
   }
   .dse-top {
-    @apply flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-1.5;
+    @apply flex flex-wrap items-center gap-2 border-b border-line bg-[#f5f7f9] px-3 py-1.5;
   }
   .dse-brand {
     @apply flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink;
@@ -1378,7 +1378,7 @@
     @apply flex min-h-0 flex-1;
   }
   .dse-rail {
-    @apply flex w-[62px] flex-none flex-col gap-1 border-r border-line bg-panel py-2;
+    @apply flex w-[62px] flex-none flex-col gap-1 border-r border-line bg-[#f5f7f9] py-2;
   }
   .dse-railbtn {
     @apply mx-1 flex flex-col items-center gap-0.5 rounded-lg border-0 bg-transparent px-1 py-2 text-[10.5px] text-muted;
@@ -1396,7 +1396,7 @@
     @apply w-[62px];
   }
   .dse-panel {
-    @apply flex w-[248px] flex-none flex-col overflow-hidden border-r border-line bg-paper;
+    @apply flex w-[248px] flex-none flex-col overflow-hidden border-r border-line bg-[#f5f7f9];
   }
   .dse-panel-head {
     @apply flex items-center justify-between border-b border-line px-3 py-2 text-[12.5px] font-semibold text-ink;
@@ -1487,7 +1487,7 @@
     @apply relative flex min-w-0 flex-1 flex-col;
   }
   .dse-toolbar {
-    @apply flex flex-wrap items-center gap-1 border-b border-line bg-paper px-2 py-1;
+    @apply flex flex-wrap items-center gap-1 border-b border-line bg-[#f5f7f9] px-2 py-1;
   }
   .dse-tool {
     @apply flex items-center gap-1 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-[11.5px] text-muted;
@@ -1502,7 +1502,7 @@
     @apply opacity-40;
   }
   .dse-canvas-host {
-    @apply relative min-h-0 flex-1 overflow-hidden bg-[#e9e1d5];
+    @apply relative min-h-0 flex-1 overflow-hidden bg-[#f5f7f9];
   }
   .dse-canvas-host > .canvas-container {
     position: absolute !important;
@@ -1530,7 +1530,7 @@
   }
 
   .dse-right {
-    @apply flex w-[300px] flex-none flex-col overflow-hidden border-l border-line bg-paper;
+    @apply flex w-[300px] flex-none flex-col overflow-hidden border-l border-line bg-[#f5f7f9];
   }
   .dse-right-tabs {
     @apply flex border-b border-line;
@@ -1864,14 +1864,8 @@
   }
 
   .dse-canvas-host {
-    background-color: #f0eeea;
-    background-image:
-      linear-gradient(45deg, #e2dfd9 25%, transparent 25%),
-      linear-gradient(-45deg, #e2dfd9 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #e2dfd9 75%),
-      linear-gradient(-45deg, transparent 75%, #e2dfd9 75%);
-    background-size: 18px 18px;
-    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    background-color: #f5f7f9;
+    background-image: none;
   }
   .dse-zoombar {
     @apply absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-panel/95 px-2 py-1 shadow-[0_6px_20px_rgba(72,52,40,.16)];
@@ -1930,7 +1924,7 @@
   }
 
   .dse-right {
-    @apply bg-panel;
+    @apply bg-[#f5f7f9];
   }
   .dse-inspector {
     @apply px-0 py-0;
@@ -2542,6 +2536,30 @@
   }
   .batchcell.on .mark {
     @apply bg-accent text-white;
+  }
+
+  /* 换光：光型卡片与提示词预览 */
+  .relight-grid {
+    @apply mt-2 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2;
+  }
+  .relight-preset {
+    @apply flex flex-col items-start gap-1 rounded-[8px] border border-line bg-card px-2.5 py-2 text-left;
+  }
+  .relight-preset:hover {
+    @apply border-line-strong;
+  }
+  .relight-preset.on {
+    @apply border-accent bg-[rgba(176,57,42,.06)] shadow-[0_0_0_2px_rgba(176,57,42,.12)];
+  }
+  .relight-preset b {
+    @apply text-[12.5px] text-ink;
+  }
+  .relight-preset small {
+    @apply text-[11px] leading-[1.45] text-muted;
+  }
+  .relight-prompt {
+    @apply m-0 mt-2 max-h-[240px] overflow-auto rounded-[8px] border border-line bg-paper p-3 text-[12.5px] leading-[1.7] text-ink;
+    white-space: pre-wrap;
   }
 
   .batchlist {
@@ -3619,8 +3637,11 @@
   .wsrail-brand {
     @apply mb-2 grid size-9 place-items-center no-underline;
   }
-  .wsrail-mark {
-    @apply grid size-8 place-items-center rounded-[10px] bg-accent text-[14px] font-semibold text-white;
+  .wsrail-logo {
+    @apply size-[34px] shrink-0 rounded-[9px] border border-line bg-white object-cover transition-transform;
+  }
+  .wsrail-brand:hover .wsrail-logo {
+    @apply scale-[1.04];
   }
   .wsrail-nav {
     @apply flex flex-1 flex-col items-center gap-1 overflow-y-auto;

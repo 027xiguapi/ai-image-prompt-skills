@@ -11,6 +11,7 @@ import {
   Home,
   Images,
   LayoutGrid,
+  Lightbulb,
   LogIn,
   PenTool,
   Sparkles,
@@ -26,6 +27,7 @@ const NAV = [
   { href: "/prompts", label: "提示词库", icon: BookOpen },
   { href: "/tutorials", label: "教程", icon: GraduationCap },
   { href: "/tools", label: "工具箱", icon: Wand2 },
+  { href: "/relight", label: "图片换光", icon: Lightbulb },
   { href: "/lossless", label: "无损改图", icon: Blend },
   { href: "/canvas", label: "画布", icon: PenTool },
   { href: "/assets", label: "资产库", icon: FolderOpen },
@@ -39,7 +41,7 @@ export function HomeRail() {
   return (
     <aside className="wsrail" aria-label="主导航">
       <Link className="wsrail-brand" href="/" title="奶茶圈">
-        <span className="wsrail-mark">奶</span>
+        <img className="wsrail-logo" src="/brand/logo.png" alt="奶茶圈" width={34} height={34} />
       </Link>
       <nav className="wsrail-nav">
         {NAV.map((n) => {

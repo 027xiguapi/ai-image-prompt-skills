@@ -1552,10 +1552,7 @@ export async function handleApi(request: Request): Promise<Response> {
           return json(200, { ok: true, mode: "model", executorId: modelResult.executorId, galleryId: entry.id, prompt });
         }
         if (mode === "model") {
-          const reason =
-            modelResult?.error?.message ||
-            (modelResult?.errors?.[0]?.message as string | undefined) ||
-            "未配置可用的图生图执行器（A-002）";
+          const reason = modelResult?.error?.message || "未配置可用的图生图执行器（A-002）";
           return json(422, { ok: false, error: reason, prompt });
         }
       }

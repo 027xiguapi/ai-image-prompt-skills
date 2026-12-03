@@ -6,6 +6,7 @@
  * 也能立即看到方向感，并且文案里必须标注「本机近似」。
  */
 import sharp from "sharp";
+import type { OverlayOptions } from "sharp";
 
 export type RelightShape = "linear" | "backlight" | "center";
 
@@ -143,7 +144,7 @@ export async function relightImage(input: Buffer, opts: RelightOptions): Promise
     .modulate({ brightness, saturation })
     .linear(contrast, 128 * (1 - contrast));
 
-  const layers: sharp.OverlayOptions[] = [];
+  const layers: OverlayOptions[] = [];
   const shape = opts.light.shape;
 
   if (shape === "linear") {
@@ -158,7 +159,7 @@ export async function relightImage(input: Buffer, opts: RelightOptions): Promise
 
   if (Math.abs(warmth) > 0.05) {
     const color = warmth > 0 ? "#ff9a4d" : "#5b8dff";
-    layers.push({ input: tintSvg(width, height, color, 0.18 * Math.abs(warmth)), blend: "soft-light" });
+    layers.push({ input: tintSvg(width, height, color, 0.5 * Math.abs(warmth)), blend: "soft-light" });
   }
 
   if (intensity > 0.15) {
