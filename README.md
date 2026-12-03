@@ -552,6 +552,12 @@ vendor/tessdata/       离线 OCR 语言包（chi_sim + eng，约 30MB）
 - `apiKey` 支持 `env:VAR` / `file:./secrets.json#key`，取不到直接报错，不会拿空密钥发请求，日志里输出脱敏值（`sk-******jkl`）；
 - mock 永远排最后，只做兜底，产出按媒体类型不同的 SVG 卡片（图片卡片 / 视频帧条 / 音频波形）。
 
+## 许可
+
+自有代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)：个人可以自由学习、研究、自用、修改、非商业性地分享；**禁止任何商业用途**，包括公司内部生产使用、付费产品或服务、SaaS 托管、接单交付、商业培训等。完整条款以 [`LICENSE`](LICENSE) 为准，商业授权请通过仓库 Issue 或官网联系作者。
+
+`references/` 下的版式参考图、案例样张与提示词模板来自各自上游仓库，**不适用本许可**，沿用原仓库许可（MIT / Apache-2.0 / CC BY 4.0 / CC0 等，见 [`docs/07-参考图库.md`](docs/07-参考图库.md)、[`docs/08-提示词模板库.md`](docs/08-提示词模板库.md)、[`docs/09-案例图库.md`](docs/09-案例图库.md) 与 `references/README.md`），再分发时仍需遵守原条款。
+
 ## 状态
 
 | 模块 | 状态 |

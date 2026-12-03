@@ -3,6 +3,7 @@
   "version": "0.4.0",
   "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "跨 Agent 三媒体结构化编排框架：图片 / 视频 / 音频共用一套内核与编号规约",
   "packageManager": "pnpm@11.7.0",
   "scripts": {

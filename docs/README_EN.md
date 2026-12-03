@@ -131,6 +131,12 @@ Working: kernel, all three domains, local image/video executors, v0.4 kernel add
 
 Not started: real ComfyUI integration and cross-domain chaining. Pending: ML-based cutout (currently a pure-colour flood fill).
 
+## License
+
+Original code in this repository is licensed under the [PolyForm Noncommercial License 1.0.0](../LICENSE): free for personal study, research, private use, modification and noncommercial sharing; **commercial use is not permitted**. See [`LICENSE`](../LICENSE) for the full terms.
+
+Third-party assets under `references/` (layout references, case samples, prompt templates) keep their upstream licences (MIT / Apache-2.0 / CC BY 4.0 / CC0 and others, see `references/README.md`) and are **not** covered by this licence.
+
 ## Thanks
 
 Built on the shoulders of [handraw-style](https://github.com/yang0/handraw-style), [dsh-images](https://github.com/kadaliao/dsh-images), [dsh-drawai](https://github.com/fourzkw/dsh-drawai), and eight open-source prompt/case collections. Their licences and author credits are preserved in each library entry and in `references/README.md`.
