@@ -83,7 +83,7 @@ export default async function HomePage() {
   };
 
   return (
-    <main className="hub">
+    <main className="hub home-hub">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       <div className="wsbody">

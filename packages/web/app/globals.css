@@ -3428,6 +3428,10 @@
     padding-left: 26px;
     padding-right: 26px;
   }
+  /* 首页：宽度交由内部 .wsbody 控制，放开父级限宽 */
+  .hub.home-hub {
+    @apply max-w-none px-0;
+  }
   .hubinner {
     @apply mx-auto max-w-[1080px] px-[30px];
   }
@@ -3678,7 +3682,7 @@
   }
 
   .wsbody {
-    @apply mx-auto max-w-[1240px] pt-3 pb-12;
+    @apply mx-auto max-w-[1440px] px-[30px] pt-3 pb-12;
   }
 
   /* 右上角入口 */
@@ -3843,7 +3847,7 @@
   }
   .wsgrid {
     @apply mt-4;
-    column-count: 3;
+    column-count: 4;
     column-gap: 14px;
   }
   .wscard {
