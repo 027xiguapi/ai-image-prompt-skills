@@ -178,7 +178,7 @@ export function GalleryView() {
         />
       </div>
 
-      <div className={`grid${zoom === 2 ? " big" : ""}`}>
+      <div className={`cardgrid${zoom === 2 ? " big" : ""}`}>
         {!rows.length && <div className="empty">还没有这类产物 —— 上传一张图片，或回旧页面用工具生成一张。</div>}
         {rows.map(({ e, i }) => {
           const kind = groupOf(e);

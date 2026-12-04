@@ -607,6 +607,13 @@ export function RelightShowcase({
         <span>移动鼠标浏览 · 点击选中</span>
         <span className="size-[3px] rounded-full bg-[#d8d3cb]" />
         <span>场景 / 类型 / 情绪 可叠加筛选</span>
+        <span className="size-[3px] rounded-full bg-[#d8d3cb]" />
+        <a
+          href="#lighting-skills"
+          className="text-[#8f8a82] no-underline transition-colors hover:text-[#b0392a]"
+        >
+          看同一张脸的 17 种打光 ↓
+        </a>
       </div>
     </div>
   );

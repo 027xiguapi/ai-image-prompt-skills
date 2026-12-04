@@ -279,10 +279,12 @@
   }
 
   /* ---------- 网格与卡片 ---------- */
-  .grid {
+  /* 注意：不要命名为 .grid —— 会顶掉 Tailwind 的 grid 工具类，
+     导致 grid + size-* + place-items-center 这类居中写法把图标挤出容器。 */
+  .cardgrid {
     @apply grid gap-4 grid-cols-[repeat(auto-fill,minmax(190px,1fr))];
   }
-  .grid.big {
+  .cardgrid.big {
     @apply grid-cols-[repeat(auto-fill,minmax(330px,1fr))];
   }
 

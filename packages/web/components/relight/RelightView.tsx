@@ -14,6 +14,7 @@ import {
 } from "@/lib/lighting";
 import { useToast } from "@/components/Toast";
 import { RelightShowcase } from "./RelightShowcase";
+import { LightingCarousel } from "./LightingCarousel";
 import { DirectorWall } from "./DirectorWall";
 
 type RunMode = "auto" | "model" | "local";
@@ -263,6 +264,7 @@ export function RelightView() {
         onEnter={enterTool}
         workbench={SHOW_WORKBENCH}
       />
+      <LightingCarousel />
       <DirectorWall />
       {SHOW_WORKBENCH && (
         <section className="page" id="relight-tool">
