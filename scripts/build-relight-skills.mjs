@@ -3,6 +3,8 @@
  *
  * 这 17 张是「同一张底图 + 17 种打光」的生成结果（ImageGen 图生图，4:3），
  * 用来在 /relight 的轮播里做单变量对比：人物、姿态、构图完全一致，只有光变了。
+ * 另有一张 original.webp 是用户给的那张原始均匀亮光底图，作为轮播的第 0 帧，
+ * 让观众先看原片，再随时间推进看同一张脸被重新打光。
  *
  * 原始 PNG 体积较大（每张 ~900KB），这里统一压成 1200 宽 webp q80，
  * 输出到 packages/web/public/relight/skills/<preset-id>.webp，
@@ -22,8 +24,12 @@ const OUT = "packages/web/public/relight/skills";
 const WIDTH = 1200;
 const QUALITY = 80;
 
-/** 与 lib/lighting.ts 的 17 个 id 一一对应，同时决定轮播顺序 */
+/**
+ * 与 lib/lighting.ts 的 17 个 id 一一对应，同时决定轮播顺序。
+ * original 是用户上传的原始底图（轮播第 0 帧），放在最前面。
+ */
 const ORDER = [
+  "original",
   "rembrandt",
   "butterfly",
   "loop",
