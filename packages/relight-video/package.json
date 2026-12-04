@@ -1,0 +1,27 @@
+{
+  "name": "@milktea/relight-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relight 光影对照竖屏视频（Remotion）",
+  "scripts": {
+    "setup": "node scripts/link-assets.mjs",
+    "prestudio": "node scripts/link-assets.mjs",
+    "studio": "remotion studio src/index.ts",
+    "prerender": "node scripts/link-assets.mjs",
+    "render": "remotion render src/index.ts RelightFilm out/relight-film.mp4 --codec=h264 --crf=20 && node scripts/fix-compat.mjs",
+    "prestill": "node scripts/link-assets.mjs",
+    "still": "remotion still src/index.ts RelightFilm"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "remotion": "4.0.548",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

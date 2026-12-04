@@ -35,6 +35,8 @@
     "web:dev": "pnpm --filter @milktea/web dev",
     "web:build": "pnpm --filter @milktea/web build",
     "web:start": "pnpm --filter @milktea/web start",
+    "relight-video:studio": "pnpm --filter @milktea/relight-video studio",
+    "relight-video:render": "pnpm --filter @milktea/relight-video render",
     "build:all": "node scripts/build-all.mjs",
     "build:workbuddy": "node scripts/build-workbuddy-release.mjs",
     "audit:release": "node scripts/audit-release.mjs",

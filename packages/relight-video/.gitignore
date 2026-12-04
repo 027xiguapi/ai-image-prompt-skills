@@ -1,0 +1,5 @@
+# 渲染产物
+out/
+
+# 图片资源链接：由 scripts/link-assets.mjs 从 packages/web/public/relight 创建
+public/
