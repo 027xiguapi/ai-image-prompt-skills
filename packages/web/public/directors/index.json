@@ -1,0 +1,3046 @@
+{
+  "generatedAt": "2026-12-04T03:05:45.996Z",
+  "source": "C:/Users/Administrator/Desktop/光影/导演视觉风格色卡整合版_SKILL_整合版_200位",
+  "total": 67,
+  "skipped": 133,
+  "failed": 0,
+  "categories": [
+    {
+      "id": "01",
+      "title": "黑色悬疑与冷调惊悚",
+      "count": 20
+    },
+    {
+      "id": "02",
+      "title": "霓虹黑色与赛博未来",
+      "count": 20
+    },
+    {
+      "id": "03",
+      "title": "大地暖调与自然光诗意",
+      "count": 20
+    },
+    {
+      "id": "04",
+      "title": "极简冷构与静观长镜",
+      "count": 7
+    }
+  ],
+  "items": [
+    {
+      "no": "001",
+      "nameZh": "阿尔弗雷德·希区柯克",
+      "nameEn": "Alfred Hitchcock",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "British / American",
+      "years": "1925-1976",
+      "image": "/directors/001.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 21020,
+      "colors": [
+        {
+          "hex": "#1A2332",
+          "name": "深夜暗蓝",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#3D5A6C",
+          "name": "雾霭钢蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B6914",
+          "name": "暗金琥珀",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C41E3A",
+          "name": "恐惧猩红",
+          "ratio": 0.08
+        },
+        {
+          "hex": "#2E4A38",
+          "name": "深墨绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D4C5A9",
+          "name": "暖米肤",
+          "ratio": 0.05
+        }
+      ]
+    },
+    {
+      "no": "002",
+      "nameZh": "大卫·芬奇",
+      "nameEn": "David Fincher",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1985-至今",
+      "image": "/directors/002.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 22790,
+      "colors": [
+        {
+          "hex": "#1A2E2A",
+          "name": "沼泽暗绿",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#3D4F4F",
+          "name": "病灰绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#A89C3E",
+          "name": "腐黄琥珀",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#6B7B8A",
+          "name": "冷钢灰蓝",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#8B1A1A",
+          "name": "暗血暗红",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#C9C0A5",
+          "name": "脏米肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "003",
+      "nameZh": "迈克尔·哈内克",
+      "nameEn": "Michael Haneke",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "奥地利",
+      "years": "1974-至今",
+      "image": "/directors/003.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27360,
+      "colors": [
+        {
+          "hex": "#E8EAED",
+          "name": "冷白霜灰",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#9AA4AE",
+          "name": "灰雾钢蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#4A5568",
+          "name": "深石墨蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C8B89A",
+          "name": "哑米棕",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#6B3A3A",
+          "name": "暗脏暗红",
+          "ratio": 0.08
+        },
+        {
+          "hex": "#2C3138",
+          "name": "炭黑灰",
+          "ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": "004",
+      "nameZh": "布莱恩·德·帕尔玛",
+      "nameEn": "Brian De Palma",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1962-至今",
+      "image": "/directors/004.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 23470,
+      "colors": [
+        {
+          "hex": "#1A1418",
+          "name": "深夜暗紫红",
+          "ratio": 0.35
+        },
+        {
+          "hex": "#8B0000",
+          "name": "歌剧深红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C9A227",
+          "name": "土豪金",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#1E3A5F",
+          "name": "宝蓝暗青",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D4AF37",
+          "name": "黄铜金",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#E8D5B7",
+          "name": "象牙肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "005",
+      "nameZh": "丹尼斯·维伦纽瓦",
+      "nameEn": "Denis Villeneuve",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "加拿大",
+      "years": "1994-至今",
+      "image": "/directors/005.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24580,
+      "colors": [
+        {
+          "hex": "#6B6658",
+          "name": "尘土灰褐",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#2C363F",
+          "name": "铁灰蓝黑",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C89B5A",
+          "name": "尘土橙黄",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8FA0A8",
+          "name": "雾霾灰蓝",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#4A5240",
+          "name": "军绿橄榄",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#D9C7A7",
+          "name": "沙漠肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "006",
+      "nameZh": "尼古拉斯·雷弗恩",
+      "nameEn": "Nicolas Winding Refn",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "丹麦",
+      "years": "1996-至今",
+      "image": "/directors/006.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 61686,
+      "colors": [
+        {
+          "hex": "#0D1B2A",
+          "name": "深海暗蓝",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#1B4965",
+          "name": "霓虹冷蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#E63946",
+          "name": "猩红警示",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#FFB703",
+          "name": "电幻金",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#5F0F40",
+          "name": "洋红深紫",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#F1FAEE",
+          "name": "冷白肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "007",
+      "nameZh": "约翰·卡朋特",
+      "nameEn": "John Carpenter",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1974-至今",
+      "image": "/directors/007.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17170,
+      "colors": [
+        {
+          "hex": "#0B1D2E",
+          "name": "深海暗蓝黑",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#1A405E",
+          "name": "深海军蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金琥珀",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#6B2222",
+          "name": "暗红血褐",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#2D4A3E",
+          "name": "沼泽深绿",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#C8B696",
+          "name": "羊皮纸米",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "008",
+      "nameZh": "大卫·柯南伯格",
+      "nameEn": "David Cronenberg",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "加拿大",
+      "years": "1969-至今",
+      "image": "/directors/008.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 29276,
+      "colors": [
+        {
+          "hex": "#2C3639",
+          "name": "临床灰绿",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#6B7F73",
+          "name": "冷灰绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B3A3A",
+          "name": "血肉暗红",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#D4A574",
+          "name": "肉肤色",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#3D5A50",
+          "name": "深菌绿",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#B8A082",
+          "name": "羊皮纸棕",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "009",
+      "nameZh": "罗曼·波兰斯基",
+      "nameEn": "Roman Polanski",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "波兰/法国",
+      "years": "1953-至今",
+      "image": "/directors/009.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17590,
+      "colors": [
+        {
+          "hex": "#1F1A15",
+          "name": "深棕黑",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#6B4F2A",
+          "name": "暗金棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2C3E50",
+          "name": "冷灰蓝",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#A0522D",
+          "name": "赭土红棕",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄绿",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#F5DEB3",
+          "name": "小麦肤",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "010",
+      "nameZh": "克劳德·夏布洛尔",
+      "nameEn": "Claude Chabrol",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "法国",
+      "years": "1957-2010",
+      "image": "/directors/010.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17164,
+      "colors": [
+        {
+          "hex": "#3A4A52",
+          "name": "冷灰蓝绿",
+          "ratio": 0.35
+        },
+        {
+          "hex": "#8B8378",
+          "name": "哑灰棕",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#654321",
+          "name": "深棕木色",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#A0785A",
+          "name": "驼色棕",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#4A6741",
+          "name": "暗苔绿",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#E8DCC8",
+          "name": "奶白肤",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "011",
+      "nameZh": "亨利-乔治·克鲁佐",
+      "nameEn": "Henri-Georges Clouzot",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "法国",
+      "years": "1931-1968",
+      "image": "/directors/011.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 16634,
+      "colors": [
+        {
+          "hex": "#1C1C1C",
+          "name": "纯暗黑",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#4A4A4A",
+          "name": "中灰调",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#808080",
+          "name": "浅烟灰",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#2C2C2C",
+          "name": "深炭灰",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#666666",
+          "name": "中性灰",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#E8E8E8",
+          "name": "冷白灰",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "012",
+      "nameZh": "柯蒂斯·汉森",
+      "nameEn": "Curtis Hanson",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1973-2011",
+      "image": "/directors/012.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17284,
+      "colors": [
+        {
+          "hex": "#1C2833",
+          "name": "夜色深靛",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#2E4053",
+          "name": "藏青蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B7950B",
+          "name": "暗金琥珀",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#922B21",
+          "name": "深红棕",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#566573",
+          "name": "冷钢灰",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#D7BDE2",
+          "name": "柔粉肤",
+          "ratio": 0.09
+        }
+      ]
+    },
+    {
+      "no": "013",
+      "nameZh": "阿贝尔·费拉拉",
+      "nameEn": "Abel Ferrara",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1976-至今",
+      "image": "/directors/013.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17068,
+      "colors": [
+        {
+          "hex": "#141414",
+          "name": "沥青黑",
+          "ratio": 0.42
+        },
+        {
+          "hex": "#2A1A2A",
+          "name": "深紫红黑",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#E74C3C",
+          "name": "肮脏红",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#95A5A6",
+          "name": "水泥灰",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#F39C12",
+          "name": "脏霓虹橙",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#D7BFA6",
+          "name": "憔悴肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "014",
+      "nameZh": "乔纳森·格雷泽",
+      "nameEn": "Jonathan Glazer",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "英国",
+      "years": "1997-至今",
+      "image": "/directors/014.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24194,
+      "colors": [
+        {
+          "hex": "#0A0A0A",
+          "name": "虚空黑",
+          "ratio": 0.45
+        },
+        {
+          "hex": "#1C2833",
+          "name": "深渊蓝灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78281F",
+          "name": "凝固血",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#5D6D7E",
+          "name": "铁灰蓝",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#AAB7B8",
+          "name": "冷灰雾",
+          "ratio": 0.08
+        },
+        {
+          "hex": "#F5B7B1",
+          "name": "苍白肤",
+          "ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": "015",
+      "nameZh": "大卫·林奇",
+      "nameEn": "David Lynch",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1977-至今",
+      "image": "/directors/015.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 19688,
+      "colors": [
+        {
+          "hex": "#1A0A14",
+          "name": "天鹅绒紫黑",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#641E16",
+          "name": "深酒红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1E3D59",
+          "name": "深海蓝",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#B7950B",
+          "name": "复古金",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#234F1E",
+          "name": "墨绿森林",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#F5CBA7",
+          "name": "暖杏肤",
+          "ratio": 0.09
+        }
+      ]
+    },
+    {
+      "no": "016",
+      "nameZh": "达伦·阿伦诺夫斯基",
+      "nameEn": "Darren Aronofsky",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1998-至今",
+      "image": "/directors/016.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 18178,
+      "colors": [
+        {
+          "hex": "#181818",
+          "name": "暗渊黑",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#4A235A",
+          "name": "深紫红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#B03A2E",
+          "name": "深血红",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#1A5276",
+          "name": "深海冷蓝",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#D4AC0D",
+          "name": "暗金",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#F1948A",
+          "name": "苍白粉红肤",
+          "ratio": 0.09
+        }
+      ]
+    },
+    {
+      "no": "017",
+      "nameZh": "朴赞郁",
+      "nameEn": "Park Chan-wook",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "韩国",
+      "years": "1992-至今",
+      "image": "/directors/017.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 21584,
+      "colors": [
+        {
+          "hex": "#0E2A24",
+          "name": "深翡绿黑",
+          "ratio": 0.38
+        },
+        {
+          "hex": "#3E1F5B",
+          "name": "深紫丝绒",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C9A227",
+          "name": "华丽金",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#7B241C",
+          "name": "深红丝绒",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#1F4E5F",
+          "name": "孔雀蓝绿",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#F7DC6F",
+          "name": "金瓷肤",
+          "ratio": 0.09
+        }
+      ]
+    },
+    {
+      "no": "018",
+      "nameZh": "保罗·施拉德",
+      "nameEn": "Paul Schrader",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1974-至今",
+      "image": "/directors/018.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17098,
+      "colors": [
+        {
+          "hex": "#1B2A3E",
+          "name": "午夜深蓝",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#34495E",
+          "name": "石板蓝灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B4513",
+          "name": "鞍棕木色",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#A93226",
+          "name": "暗红西装",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#7D6608",
+          "name": "暗金棕",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#D6DBDF",
+          "name": "冷白肤",
+          "ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": "019",
+      "nameZh": "斯科特·德瑞克森",
+      "nameEn": "Scott Derrickson",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "美国",
+      "years": "1995-至今",
+      "image": "/directors/019.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17268,
+      "colors": [
+        {
+          "hex": "#0F1B2E",
+          "name": "深夜蓝黑",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#283747",
+          "name": "石板蓝灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6B2E2E",
+          "name": "暗红血棕",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金烛黄",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#3D5A4A",
+          "name": "深苔绿",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#D5DBDB",
+          "name": "苍白冷肤",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "020",
+      "nameZh": "斯特法诺·索利马",
+      "nameEn": "Stefano Sollima",
+      "categoryId": "01",
+      "category": "黑色悬疑与冷调惊悚",
+      "nationality": "意大利",
+      "years": "1996-至今",
+      "image": "/directors/020.webp",
+      "width": 960,
+      "height": 400,
+      "bytes": 17174,
+      "colors": [
+        {
+          "hex": "#17202A",
+          "name": "深夜铁灰",
+          "ratio": 0.4
+        },
+        {
+          "hex": "#34495E",
+          "name": "战术灰蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6E5B4B",
+          "name": "沙棕土色",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#7B241C",
+          "name": "暗血红",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#5D6D7E",
+          "name": "钢灰蓝",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#BDBDBD",
+          "name": "水泥灰肤",
+          "ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": "021",
+      "nameZh": "雷德利·斯科特",
+      "nameEn": "Ridley Scott",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英国",
+      "years": "1977-至今",
+      "image": "/directors/021.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 26150,
+      "colors": [
+        {
+          "hex": "#0A0F1A",
+          "name": "深空夜黑",
+          "ratio": 0.35
+        },
+        {
+          "hex": "#1A3A5C",
+          "name": "雨夜钢蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C9A84C",
+          "name": "霓虹暗金",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8B0000",
+          "name": "暗红血锈",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D4A574",
+          "name": "肤色暖金",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "022",
+      "nameZh": "王家卫",
+      "nameEn": "Wong Kar-wai",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "中国香港",
+      "years": "1988-至今",
+      "image": "/directors/022.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24268,
+      "colors": [
+        {
+          "hex": "#1A0A1F",
+          "name": "午夜深紫",
+          "ratio": 0.3
+        },
+        {
+          "hex": "#C41E3A",
+          "name": "霓虹正红",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#006B54",
+          "name": "墨绿翡翠",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#F4A460",
+          "name": "暖沙黄",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#4169E1",
+          "name": "霓虹蓝",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#FFDAB9",
+          "name": "蜜桃肤",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "023",
+      "nameZh": "加斯帕·诺埃",
+      "nameEn": "Gaspar Noé",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "法国/阿根廷",
+      "years": "1998-至今",
+      "image": "/directors/023.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8140,
+      "colors": [
+        {
+          "hex": "#0A000F",
+          "name": "迷幻深黑",
+          "ratio": 0.3
+        },
+        {
+          "hex": "#FF0000",
+          "name": "频闪纯红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#0000FF",
+          "name": "电音深蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#FF00FF",
+          "name": "夜店洋红",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFD700",
+          "name": "迷幻金",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#E8BEAC",
+          "name": "裸肤",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "024",
+      "nameZh": "凯瑟琳·毕格罗",
+      "nameEn": "Kathryn Bigelow",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "美国",
+      "years": "1981-至今",
+      "image": "/directors/024.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8450,
+      "colors": [
+        {
+          "hex": "#0F1B0F",
+          "name": "夜视深绿",
+          "ratio": 0.3
+        },
+        {
+          "hex": "#4A5D23",
+          "name": "军绿橄榄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C4A35A",
+          "name": "沙漠土黄",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#1E3A5F",
+          "name": "战术冷蓝",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#8B0000",
+          "name": "暗红血锈",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#B8A88A",
+          "name": "沙尘肤",
+          "ratio": 0.13
+        }
+      ]
+    },
+    {
+      "no": "025",
+      "nameZh": "托尼·斯科特",
+      "nameEn": "Tony Scott",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英国",
+      "years": "1983-2012",
+      "image": "/directors/025.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8170,
+      "colors": [
+        {
+          "hex": "#0D1B2A",
+          "name": "深蓝夜幕",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#FF6B00",
+          "name": "烈焰橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#1E90FF",
+          "name": "电光蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#DAA520",
+          "name": "暖金阳光",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8B0000",
+          "name": "深红行动",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#F5DEB3",
+          "name": "小麦肤",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "026",
+      "nameZh": "迈克尔·曼",
+      "nameEn": "Michael Mann",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "美国",
+      "years": "1981-至今",
+      "image": "/directors/026.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 22006,
+      "colors": [
+        {
+          "hex": "#0A1628",
+          "name": "数码深蓝",
+          "ratio": 0.35
+        },
+        {
+          "hex": "#2C3E50",
+          "name": "城市钢灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#4A90D9",
+          "name": "电子冷蓝",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#C4A35A",
+          "name": "都市暖钨",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#8B4513",
+          "name": "皮革棕",
+          "ratio": 0.11
+        },
+        {
+          "hex": "#B0C4DE",
+          "name": "冷钢肤",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "027",
+      "nameZh": "吕克·贝松",
+      "nameEn": "Luc Besson",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "法国",
+      "years": "1983-至今",
+      "image": "/directors/027.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7818,
+      "colors": [
+        {
+          "hex": "#0D1B2A",
+          "name": "巴黎深蓝",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#FF8C00",
+          "name": "法式橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#00CED1",
+          "name": "未来青",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#FFD700",
+          "name": "黄金光",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#DC143C",
+          "name": "法式红",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#F5DEB3",
+          "name": "少女肤",
+          "ratio": 0.18
+        }
+      ]
+    },
+    {
+      "no": "028",
+      "nameZh": "押井守",
+      "nameEn": "Mamoru Oshii",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "日本",
+      "years": "1983-至今",
+      "image": "/directors/028.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 33432,
+      "colors": [
+        {
+          "hex": "#0D1117",
+          "name": "赛博深黑",
+          "ratio": 0.32
+        },
+        {
+          "hex": "#37474F",
+          "name": "雨城灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#00C853",
+          "name": "数据绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#00E5FF",
+          "name": "霓虹青",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#F0D9B5",
+          "name": "暖肤黄",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#607D8B",
+          "name": "机械灰",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "029",
+      "nameZh": "大友克洋",
+      "nameEn": "Katsuhiro Otomo",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "日本",
+      "years": "1979-至今",
+      "image": "/directors/029.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 34452,
+      "colors": [
+        {
+          "hex": "#0D0D0D",
+          "name": "末日深黑",
+          "ratio": 0.28
+        },
+        {
+          "hex": "#FF3D00",
+          "name": "爆炸橙红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "废墟灰棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D32F2F",
+          "name": "新东京红",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#BF8F3C",
+          "name": "烟尘金",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#1565C0",
+          "name": "能量蓝",
+          "ratio": 0.12
+        }
+      ]
+    },
+    {
+      "no": "030",
+      "nameZh": "亚历克斯·加兰",
+      "nameEn": "Alex Garland",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英国",
+      "years": "2014-至今",
+      "image": "/directors/030.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8318,
+      "colors": [
+        {
+          "hex": "#F5F5F0",
+          "name": "极简净白",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#2E5339",
+          "name": "深林绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#546E7A",
+          "name": "冷钢蓝灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#CE93D8",
+          "name": "虹彩粉紫",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#C62828",
+          "name": "警示血红",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#E8D5C4",
+          "name": "素肤暖",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "031",
+      "nameZh": "詹姆斯·卡梅隆",
+      "nameEn": "James Cameron",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "加拿大",
+      "years": "1978-至今",
+      "image": "/directors/031.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 74756,
+      "colors": [
+        {
+          "hex": "#0A1929",
+          "name": "深海蓝黑",
+          "ratio": 0.28
+        },
+        {
+          "hex": "#37474F",
+          "name": "机械钢蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#B0BEC5",
+          "name": "镀铬银",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#FF6D00",
+          "name": "火焰橙",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#00E676",
+          "name": "生物荧光青",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#FFB74D",
+          "name": "暖金内光",
+          "ratio": 0.17
+        }
+      ]
+    },
+    {
+      "no": "032",
+      "nameZh": "乔治·米勒",
+      "nameEn": "George Miller",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "澳大利亚",
+      "years": "1971-至今",
+      "image": "/directors/032.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 26240,
+      "colors": [
+        {
+          "hex": "#E65100",
+          "name": "沙漠橙",
+          "ratio": 0.26
+        },
+        {
+          "hex": "#C62828",
+          "name": "烈焰红",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "天空深蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#8D6E2F",
+          "name": "尘暴赭",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#CFD8DC",
+          "name": "铬银战妆",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#3E2723",
+          "name": "废土深棕",
+          "ratio": 0.18
+        }
+      ]
+    },
+    {
+      "no": "033",
+      "nameZh": "罗伯特·罗德里格兹",
+      "nameEn": "Robert Rodriguez",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "美国",
+      "years": "1992-至今",
+      "image": "/directors/033.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8942,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "纯黑墨底",
+          "ratio": 0.33
+        },
+        {
+          "hex": "#CC0000",
+          "name": "罪城血红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "高反差白",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FF00FF",
+          "name": "数码霓虹粉",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#00FFFF",
+          "name": "数码霓虹青",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#B8860B",
+          "name": "荒漠金褐",
+          "ratio": 0.17
+        }
+      ]
+    },
+    {
+      "no": "034",
+      "nameZh": "扎克·施奈德",
+      "nameEn": "Zack Snyder",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "美国",
+      "years": "2004-至今",
+      "image": "/directors/034.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8048,
+      "colors": [
+        {
+          "hex": "#0A0A0A",
+          "name": "深黑墨影",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#8B6914",
+          "name": "暗金铜锈",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B0000",
+          "name": "血锈红",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A5568",
+          "name": "冷钢灰",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#6B4226",
+          "name": "尘褐sepia",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#E91E63",
+          "name": "霓虹玫红",
+          "ratio": 0.13
+        }
+      ]
+    },
+    {
+      "no": "035",
+      "nameZh": "邓肯·琼斯",
+      "nameEn": "Duncan Jones",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英国",
+      "years": "2009-至今",
+      "image": "/directors/035.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7840,
+      "colors": [
+        {
+          "hex": "#1A2535",
+          "name": "月基深灰蓝",
+          "ratio": 0.32
+        },
+        {
+          "hex": "#8A95A5",
+          "name": "冷金属灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#3D6B99",
+          "name": "屏幕蓝光",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#C46B2E",
+          "name": "警报暖橙",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D9D2C4",
+          "name": "无菌白",
+          "ratio": 0.1
+        },
+        {
+          "hex": "#2E4A3A",
+          "name": "兽人绿棕",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "036",
+      "nameZh": "亚历克斯·普罗亚斯",
+      "nameEn": "Alex Proyas",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "澳大利亚",
+      "years": "1989-至今",
+      "image": "/directors/036.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8572,
+      "colors": [
+        {
+          "hex": "#0A0A12",
+          "name": "哥特永夜黑",
+          "ratio": 0.35
+        },
+        {
+          "hex": "#1E1A35",
+          "name": "暗夜紫蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#2C3A50",
+          "name": "雨夜钢蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#5C1A20",
+          "name": "血色暗红",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#8A8C98",
+          "name": "漫画银灰",
+          "ratio": 0.09
+        },
+        {
+          "hex": "#C8CCD4",
+          "name": "冷白月光",
+          "ratio": 0.07
+        }
+      ]
+    },
+    {
+      "no": "037",
+      "nameZh": "尼尔·布洛姆坎普",
+      "nameEn": "Neill Blomkamp",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "南非/加拿大",
+      "years": "2009-至今",
+      "image": "/directors/037.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8666,
+      "colors": [
+        {
+          "hex": "#6B4A32",
+          "name": "铁锈棕",
+          "ratio": 0.28
+        },
+        {
+          "hex": "#C4722E",
+          "name": "脏橙贫民",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#5A6B55",
+          "name": "外星油绿灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8A8078",
+          "name": "混凝土灰",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#C2A06A",
+          "name": "沙尘米黄",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#2A3A48",
+          "name": "军警蓝灰",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "038",
+      "nameZh": "克里斯托弗·诺兰",
+      "nameEn": "Christopher Nolan",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英/美",
+      "years": "1998-至今",
+      "image": "/directors/038.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 21472,
+      "colors": [
+        {
+          "hex": "#0C1420",
+          "name": "IMAX深空蓝黑",
+          "ratio": 0.3
+        },
+        {
+          "hex": "#2A4060",
+          "name": "冷钢蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#6E7580",
+          "name": "建筑灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C9A44C",
+          "name": "玉米金",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#7A5C3E",
+          "name": "暖棕木色",
+          "ratio": 0.11
+        },
+        {
+          "hex": "#060A10",
+          "name": "虚空墨黑",
+          "ratio": 0.09
+        }
+      ]
+    },
+    {
+      "no": "039",
+      "nameZh": "丹尼·博伊尔",
+      "nameEn": "Danny Boyle",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "英国",
+      "years": "1994-至今",
+      "image": "/directors/039.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8004,
+      "colors": [
+        {
+          "hex": "#3D5C28",
+          "name": "迷幻脏绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#D4A020",
+          "name": "孟买暖黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#E04020",
+          "name": "霓虹橙红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#3A2E5C",
+          "name": "毒幻蓝紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#707068",
+          "name": "废弃灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A07048",
+          "name": "皮肤暖棕",
+          "ratio": 0.14
+        }
+      ]
+    },
+    {
+      "no": "040",
+      "nameZh": "约翰·麦克蒂尔南",
+      "nameEn": "John McTiernan",
+      "categoryId": "02",
+      "category": "霓虹黑色与赛博未来",
+      "nationality": "美国",
+      "years": "1986-2003",
+      "image": "/directors/040.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8568,
+      "colors": [
+        {
+          "hex": "#1E3040",
+          "name": "潜艇钢蓝",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#1E2E1A",
+          "name": "丛林暗绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2A2A2E",
+          "name": "烟雾影黑",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C45020",
+          "name": "爆炸暖橙",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#9C7860",
+          "name": "硬汉汗肤",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#6B6448",
+          "name": "军事卡其",
+          "ratio": 0.08
+        }
+      ]
+    },
+    {
+      "no": "041",
+      "nameZh": "泰伦斯·马力克",
+      "nameEn": "Terrence Malick",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "1973-至今",
+      "image": "/directors/041.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 25430,
+      "colors": [
+        {
+          "hex": "#D4A574",
+          "name": "麦田金",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B6F47",
+          "name": "大地褐",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2F4530",
+          "name": "深林绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8D5B7",
+          "name": "暖沙米",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C25A2A",
+          "name": "夕阳橙",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#F5E6C8",
+          "name": "圣光金",
+          "ratio": 0.18
+        }
+      ]
+    },
+    {
+      "no": "042",
+      "nameZh": "伊纳里图",
+      "nameEn": "Alejandro G. Iñárritu",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "墨西哥",
+      "years": "2000-至今",
+      "image": "/directors/042.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 30932,
+      "colors": [
+        {
+          "hex": "#6B4423",
+          "name": "泥土棕",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#A87C50",
+          "name": "兽皮黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B261A",
+          "name": "凝血红",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D9C4A3",
+          "name": "暖米肤",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A5D6B",
+          "name": "冷雾灰蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8A84C",
+          "name": "夕照金",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "043",
+      "nameZh": "阿方索·卡隆",
+      "nameEn": "Alfonso Cuarón",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "墨西哥",
+      "years": "1991-至今",
+      "image": "/directors/043.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 23344,
+      "colors": [
+        {
+          "hex": "#D4A574",
+          "name": "暖金回忆",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#B89968",
+          "name": "土黄街景",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2C2C2C",
+          "name": "深空黑",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#6B8E9A",
+          "name": "冷钢蓝灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8B7355",
+          "name": "橄榄棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8D5B7",
+          "name": "柔光米白",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "044",
+      "nameZh": "吉尔莫·德尔·托罗",
+      "nameEn": "Guillermo del Toro",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "墨西哥",
+      "years": "1993-至今",
+      "image": "/directors/044.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 60192,
+      "colors": [
+        {
+          "hex": "#3B220F",
+          "name": "深棕琥珀",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金神话",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "暖黑哥特",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#D4A574",
+          "name": "大地金棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8B4513",
+          "name": "赭石红木",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#F0E68C",
+          "name": "蜜光黄",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "045",
+      "nameZh": "李安",
+      "nameEn": "Ang Lee",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "中国台湾 / 美国",
+      "years": "1991-至今",
+      "image": "/directors/045.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 30714,
+      "colors": [
+        {
+          "hex": "#C2A676",
+          "name": "温润玉黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5A6B4A",
+          "name": "竹林青灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B7355",
+          "name": "大地赭棕",
+          "ratio": 0.17
+        },
+        {
+          "hex": "#E8D5B7",
+          "name": "暖沙米白",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#3D4F3F",
+          "name": "深松绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D68C45",
+          "name": "暖阳橙",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "046",
+      "nameZh": "巴里·詹金斯",
+      "nameEn": "Barry Jenkins",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "2008-至今",
+      "image": "/directors/046.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27468,
+      "colors": [
+        {
+          "hex": "#C68642",
+          "name": "暖金褐肤",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#3A2E5F",
+          "name": "暮光紫蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B5A2B",
+          "name": "深棕暖肤",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D4A574",
+          "name": "阳光金棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#2E5E4E",
+          "name": "墨绿青蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#E8C99B",
+          "name": "暖沙金",
+          "ratio": 0.14
+        }
+      ]
+    },
+    {
+      "no": "047",
+      "nameZh": "史蒂夫·麦奎因",
+      "nameEn": "Steve McQueen",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "2008-至今",
+      "image": "/directors/047.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7994,
+      "colors": [
+        {
+          "hex": "#3D2817",
+          "name": "深棕油画",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#8B6239",
+          "name": "赭石暖肤",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6B4423",
+          "name": "泥土红棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金历史",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#2C2418",
+          "name": "暖棕墨黑",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D4A574",
+          "name": "暖土金",
+          "ratio": 0.1
+        }
+      ]
+    },
+    {
+      "no": "048",
+      "nameZh": "安德烈·阿诺德",
+      "nameEn": "Andrea Arnold",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "2006-至今",
+      "image": "/directors/048.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8308,
+      "colors": [
+        {
+          "hex": "#8B7355",
+          "name": "荒原褐",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#C9A24A",
+          "name": "黄昏金",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5A6B4A",
+          "name": "野草绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8C090",
+          "name": "肌肤麦",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A4A44",
+          "name": "烟煤灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D97A3C",
+          "name": "落日橙",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "049",
+      "nameZh": "赵婷",
+      "nameEn": "Chloé Zhao",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "中国/美国",
+      "years": "2015-至今",
+      "image": "/directors/049.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24750,
+      "colors": [
+        {
+          "hex": "#C4AE78",
+          "name": "大地金灰",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#8A7E66",
+          "name": "枯石褐",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#D9C8A0",
+          "name": "枯草黄",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#6B7366",
+          "name": "旷野灰绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#E8DCC4",
+          "name": "薄暮肤",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#A68C6B",
+          "name": "荒原棕",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "050",
+      "nameZh": "肖恩·贝克",
+      "nameEn": "Sean Baker",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "2004-至今",
+      "image": "/directors/050.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 31008,
+      "colors": [
+        {
+          "hex": "#FF8C42",
+          "name": "佛罗里达橙",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#F7C59F",
+          "name": "肌肤蜜桃",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD166",
+          "name": "阳光柠檬黄",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#2E4057",
+          "name": "暮光蓝灰",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#C73E1D",
+          "name": "落日烧红",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8A87C",
+          "name": "晚霞粉橘",
+          "ratio": 0.17
+        }
+      ]
+    },
+    {
+      "no": "051",
+      "nameZh": "肯·洛奇",
+      "nameEn": "Ken Loach",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "1967-至今",
+      "image": "/directors/051.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7308,
+      "colors": [
+        {
+          "hex": "#7A848C",
+          "name": "工人灰蓝",
+          "ratio": 0.25
+        },
+        {
+          "hex": "#B5A893",
+          "name": "朴素暖灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#556B2F",
+          "name": "爱尔兰苔绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#C9B896",
+          "name": "旧木黄",
+          "ratio": 0.13
+        },
+        {
+          "hex": "#8C7A6B",
+          "name": "石墙棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D4C5A9",
+          "name": "阴天肤",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "052",
+      "nameZh": "沃尔特·塞勒斯",
+      "nameEn": "Walter Salles",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "巴西",
+      "years": "1998-至今",
+      "image": "/directors/052.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 32154,
+      "colors": [
+        {
+          "hex": "#C48A3A",
+          "name": "南美赭黄",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B5A2B",
+          "name": "红土褐",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#D4A855",
+          "name": "公路金黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5A6B3A",
+          "name": "塞拉多绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#E8C68A",
+          "name": "焦糖肤",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#6B4A3A",
+          "name": "旧皮褐",
+          "ratio": 0.16
+        }
+      ]
+    },
+    {
+      "no": "053",
+      "nameZh": "史蒂文·斯皮尔伯格",
+      "nameEn": "Steven Spielberg",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "1971-至今",
+      "image": "/directors/053.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24006,
+      "colors": [
+        {
+          "hex": "#FFD080",
+          "name": "神圣晨光金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B85C28",
+          "name": "史诗橙褐",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2C3E55",
+          "name": "深幽蓝",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8A7A5C",
+          "name": "战火灰土",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#E8D4A8",
+          "name": "柔焦肤",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A443A",
+          "name": "暗影褐",
+          "ratio": 0.2
+        }
+      ]
+    },
+    {
+      "no": "054",
+      "nameZh": "乔治·卢卡斯",
+      "nameEn": "George Lucas",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "1971-至今",
+      "image": "/directors/054.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7838,
+      "colors": [
+        {
+          "hex": "#E8A954",
+          "name": "塔图因砂金",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#C25A2A",
+          "name": "双日落橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2A3A4C",
+          "name": "深空蓝灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#7A6448",
+          "name": "沙堡褐",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#D4C3A0",
+          "name": "沙粒肤",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A4035",
+          "name": "绝地褐",
+          "ratio": 0.18
+        }
+      ]
+    },
+    {
+      "no": "055",
+      "nameZh": "徐克",
+      "nameEn": "Tsui Hark",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "中国香港",
+      "years": "1979-至今",
+      "image": "/directors/055.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27190,
+      "colors": [
+        {
+          "hex": "#C8964A",
+          "name": "大漠金沙",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#7A3B1F",
+          "name": "朱砂赤红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2D3A2E",
+          "name": "青竹墨绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8D5A8",
+          "name": "宣纸米白",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#5C5448",
+          "name": "青灰瓦黛",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D6B98A",
+          "name": "土黄赭石",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "056",
+      "nameZh": "乔·赖特",
+      "nameEn": "Joe Wright",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "2000-至今",
+      "image": "/directors/056.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7416,
+      "colors": [
+        {
+          "hex": "#D4A574",
+          "name": "落日暖金",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#6B8E4E",
+          "name": "田园草绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B4513",
+          "name": "胡桃木棕",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C9B896",
+          "name": "奶油米色",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A6741",
+          "name": "松柏深绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#9E7B5E",
+          "name": "陶土砖红",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "057",
+      "nameZh": "凯瑞·福永",
+      "nameEn": "Cary Fukunaga",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "美国",
+      "years": "2006-至今",
+      "image": "/directors/057.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7878,
+      "colors": [
+        {
+          "hex": "#B8864A",
+          "name": "沙漠土黄",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B5A2B",
+          "name": "焦土棕褐",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#3D5A3D",
+          "name": "沼泽深绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D4B896",
+          "name": "暖沙肤色",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#5C4033",
+          "name": "深棕暗影",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C9A26A",
+          "name": "金晖夕照",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "058",
+      "nameZh": "罗杰·迪金斯",
+      "nameEn": "Roger Deakins",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "1973-至今",
+      "image": "/directors/058.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8068,
+      "colors": [
+        {
+          "hex": "#6B7B8C",
+          "name": "雾霭蓝灰",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#C49A5C",
+          "name": "琥珀暖黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2A2E33",
+          "name": "深炭暗影",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D9CDB8",
+          "name": "羊皮纸米",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A5568",
+          "name": "钢蓝冷调",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#8B6F47",
+          "name": "沙土金棕",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "059",
+      "nameZh": "卢贝兹基",
+      "nameEn": "Emmanuel Lubezki",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "墨西哥",
+      "years": "1990-至今",
+      "image": "/directors/059.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 7740,
+      "colors": [
+        {
+          "hex": "#E6B86A",
+          "name": "黄金时刻",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#4A6B5C",
+          "name": "苔原冷绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2E3138",
+          "name": "黎明深灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#D9C2A0",
+          "name": "暖沙肤色",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#6B8E9A",
+          "name": "冰湖蓝灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#9B7E5C",
+          "name": "大地赭石",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "060",
+      "nameZh": "安东尼·明格拉",
+      "nameEn": "Anthony Minghella",
+      "categoryId": "03",
+      "category": "大地暖调与自然光诗意",
+      "nationality": "英国",
+      "years": "1978-2008",
+      "image": "/directors/060.webp",
+      "width": 960,
+      "height": 384,
+      "bytes": 8252,
+      "colors": [
+        {
+          "hex": "#D4A76A",
+          "name": "沙漠流金",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B6914",
+          "name": "橄榄暗金",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5C4A3D",
+          "name": "深褐木影",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#E8D4B0",
+          "name": "柔光米色",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#6B7A5A",
+          "name": "橄榄灰绿",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#A0673D",
+          "name": "陶土砖红",
+          "ratio": 0.15
+        }
+      ]
+    },
+    {
+      "no": "061",
+      "nameZh": "塔可夫斯基",
+      "nameEn": "AndreiTarkovsky",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "俄罗斯",
+      "years": "1932-1986",
+      "image": "/directors/061.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27466,
+      "colors": [
+        {
+          "hex": "#4A5D52",
+          "name": "雾灰绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#6B7B6E",
+          "name": "苔藓灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B9A8D",
+          "name": "晨雾绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C4B8A3",
+          "name": "旧木米",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#5A5248",
+          "name": "大地棕灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#2D3A34",
+          "name": "深林暗绿",
+          "ratio": 0.14
+        }
+      ]
+    },
+    {
+      "no": "062",
+      "nameZh": "罗伯特·布列松",
+      "nameEn": "RobertBresson",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "法国",
+      "years": "1901-1999",
+      "image": "/directors/062.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 25554,
+      "colors": [
+        {
+          "hex": "#E8E6E0",
+          "name": "冷灰白",
+          "ratio": 0.24
+        },
+        {
+          "hex": "#B8B5AE",
+          "name": "石灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8A8780",
+          "name": "暗灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5C5A55",
+          "name": "铁灰褐",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A3835",
+          "name": "深炭灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C9C2B2",
+          "name": "旧米灰",
+          "ratio": 0.12
+        }
+      ]
+    },
+    {
+      "no": "063",
+      "nameZh": "安哲罗普洛斯",
+      "nameEn": "TheoAngelopoulos",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "希腊",
+      "years": "1935-2012",
+      "image": "/directors/063.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10010,
+      "colors": [
+        {
+          "hex": "#7D8A8F",
+          "name": "雾灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#5D6B70",
+          "name": "深海灰蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#9DA8AB",
+          "name": "银雾灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B8B09E",
+          "name": "废墟米灰",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#4A5558",
+          "name": "暗石青",
+          "ratio": 0.15
+        },
+        {
+          "hex": "#C9C4B5",
+          "name": "旧石米",
+          "ratio": 0.14
+        }
+      ]
+    },
+    {
+      "no": "064",
+      "nameZh": "贝拉·塔尔",
+      "nameEn": "BelaTarr",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "匈牙利",
+      "years": "1955-",
+      "image": "/directors/064.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 20656,
+      "colors": [
+        {
+          "hex": "#2A2A2A",
+          "name": "炭黑",
+          "ratio": 0.26
+        },
+        {
+          "hex": "#5A5A5A",
+          "name": "中灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8A8A8A",
+          "name": "浅灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B5B5B5",
+          "name": "银灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D6D6D6",
+          "name": "灰白",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#151515",
+          "name": "漆黑暗",
+          "ratio": 0.12
+        }
+      ]
+    },
+    {
+      "no": "065",
+      "nameZh": "蔡明亮",
+      "nameEn": "TsaiMing-liang",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "马来西亚/中国台湾",
+      "years": "1957-",
+      "image": "/directors/065.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 29902,
+      "colors": [
+        {
+          "hex": "#5B6770",
+          "name": "都市冷灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8A959E",
+          "name": "水泥灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#3D474E",
+          "name": "深夜蓝灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#7A8985",
+          "name": "霉绿灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B8C0C5",
+          "name": "日光灯白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2A3238",
+          "name": "暗室青黑",
+          "ratio": 0.16
+        }
+      ]
+    },
+    {
+      "no": "066",
+      "nameZh": "安东尼奥尼",
+      "nameEn": "MichelangeloAntonioni",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "意大利",
+      "years": "1912-2007",
+      "image": "/directors/066.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 29120,
+      "colors": [
+        {
+          "hex": "#8A9098",
+          "name": "工业灰",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#B4B0A8",
+          "name": "水泥米灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5C6672",
+          "name": "钢蓝灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#D4CFC4",
+          "name": "尘灰白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#E84A5F",
+          "name": "欲望红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A424C",
+          "name": "深钢蓝",
+          "ratio": 0.16
+        }
+      ]
+    },
+    {
+      "no": "067",
+      "nameZh": "考里斯马基",
+      "nameEn": "AkiKaurismaki",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "芬兰",
+      "years": "1957-",
+      "image": "/directors/067.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37690,
+      "colors": [
+        {
+          "hex": "#4A6B8A",
+          "name": "工人蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B9DAF",
+          "name": "芬兰灰蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#C4B896",
+          "name": "复古米黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#6B7D8E",
+          "name": "钢灰蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4C8A8",
+          "name": "旧墙米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E4A66",
+          "name": "深海蓝",
+          "ratio": 0.16
+        }
+      ]
+    }
+  ]
+}

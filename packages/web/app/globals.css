@@ -47,6 +47,18 @@
   --text-lg--line-height: 1.55;
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.55;
+
+  /* 光片轻微上下浮动，用 animate-drift 调用 */
+  --animate-drift: drift 7.5s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    from {
+      transform: translateY(-5px);
+    }
+    to {
+      transform: translateY(5px);
+    }
+  }
 }
 
 /* ============ 基础层 ============ */
@@ -4494,3 +4506,4 @@
     opacity: 0.85;
   }
 }
+

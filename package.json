@@ -37,7 +37,9 @@
     "web:start": "pnpm --filter @milktea/web start",
     "build:all": "node scripts/build-all.mjs",
     "build:workbuddy": "node scripts/build-workbuddy-release.mjs",
-    "audit:release": "node scripts/audit-release.mjs"
+    "audit:release": "node scripts/audit-release.mjs",
+    "build:directors": "node scripts/build-director-cards.mjs",
+    "build:relight-stills": "node scripts/build-relight-stills.mjs"
   },
   "engines": {
     "node": ">=22.18"
