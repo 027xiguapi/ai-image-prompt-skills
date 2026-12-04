@@ -14,6 +14,8 @@ const SOURCE =
   "C:/Users/Administrator/Desktop/光影/导演视觉风格色卡整合版_SKILL_整合版_200位";
 
 const OUT_DIR = join(root, "packages", "web", "public", "directors");
+/** 提示词单独成文件：200 位全塞进 index.json 会有 3MB，点开再按需取 */
+const PROMPT_DIR = join(OUT_DIR, "prompts");
 const WIDTH = 960;
 const QUALITY = 80;
 
@@ -22,6 +24,7 @@ if (!existsSync(SOURCE)) {
   process.exit(1);
 }
 mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(PROMPT_DIR, { recursive: true });
 
 /** 优先横版主色卡，其次方版影调色卡，最后兜底任意 png */
 function pickImage(dir) {
@@ -33,6 +36,46 @@ function pickImage(dir) {
     if (files.includes(name)) return join(cp, name);
   }
   return files.length ? join(cp, files[0]) : null;
+}
+
+/** 弹框里的「提示词」页签：四份 md 各自取带标题的代码块，丢掉使用说明散文 */
+const PROMPT_FILES = [
+  { key: "chat", label: "对话式", file: "conversational_prompts.md" },
+  { key: "midjourney", label: "Midjourney", file: "midjourney_prompts.md" },
+  { key: "sd", label: "Stable Diffusion", file: "stable_diffusion_prompts.md" },
+  { key: "video", label: "视频", file: "video_prompts.md" },
+];
+
+/** 把 md 里的 fenced code block 连同最近一个 ## / ### 标题一起取出来 */
+function promptBlocks(md) {
+  const lines = md.split(/\r?\n/);
+  const blocks = [];
+  let heading = "";
+  let i = 0;
+  while (i < lines.length) {
+    const h = /^#{2,3}\s+(.+)$/.exec(lines[i]);
+    if (h) heading = h[1].trim();
+    if (/^```/.test(lines[i])) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
+      const text = buf.join("\n").trim();
+      if (text) blocks.push({ title: heading, text });
+    }
+    i++;
+  }
+  return blocks;
+}
+
+function promptsOf(dir) {
+  const out = [];
+  for (const f of PROMPT_FILES) {
+    const p = join(dir, "prompts", f.file);
+    if (!existsSync(p)) continue;
+    const blocks = promptBlocks(readFileSync(p, "utf8"));
+    if (blocks.length) out.push({ key: f.key, label: f.label, file: f.file, blocks });
+  }
+  return out;
 }
 
 const categories = [];
@@ -97,6 +140,11 @@ for (const catDir of catDirs) {
       ratio: c.ratio ?? null,
     }));
 
+    const promptGroups = promptsOf(dir);
+    if (promptGroups.length) {
+      writeFileSync(join(PROMPT_DIR, `${no}.json`), JSON.stringify(promptGroups));
+    }
+
     items.push({
       no,
       nameZh: meta.director?.name_zh || nameZh,
@@ -110,6 +158,7 @@ for (const catDir of catDirs) {
       height: outMeta.height,
       bytes: statSync(dest).size,
       colors: primary,
+      promptFile: promptGroups.length ? `/directors/prompts/${no}.json` : null,
     });
     catCount++;
   }

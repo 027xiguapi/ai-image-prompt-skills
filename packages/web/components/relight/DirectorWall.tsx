@@ -12,6 +12,9 @@ import { X } from "lucide-react";
 
 type Swatch = { hex: string; name: string; ratio: number | null };
 
+type PromptBlock = { title: string; text: string };
+type PromptGroup = { key: string; label: string; file: string; blocks: PromptBlock[] };
+
 type DirectorItem = {
   no: string;
   nameZh: string;
@@ -22,6 +25,7 @@ type DirectorItem = {
   years: string;
   image: string;
   colors: Swatch[];
+  promptFile: string | null;
 };
 
 type Manifest = {
@@ -42,6 +46,9 @@ export function DirectorWall() {
   const [data, setData] = useState<Manifest | null>(null);
   const [cat, setCat] = useState("all");
   const [open, setOpen] = useState<DirectorItem | null>(null);
+  const [promptGroups, setPromptGroups] = useState<PromptGroup[] | null>(null);
+  const [promptTab, setPromptTab] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -65,6 +72,22 @@ export function DirectorWall() {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  /* 提示词单独存 JSON，点开卡片才取，避免 200 份提示词拖慢色卡墙首屏 */
+  useEffect(() => {
+    setPromptGroups(null);
+    setPromptTab(0);
+    setCopied(false);
+    if (!open?.promptFile) return;
+    let alive = true;
+    fetch(open.promptFile)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((g: PromptGroup[]) => alive && setPromptGroups(g))
+      .catch(() => alive && setPromptGroups([]));
+    return () => {
+      alive = false;
     };
   }, [open]);
 
@@ -175,66 +198,142 @@ export function DirectorWall() {
       </div>
 
       <p className="mx-auto mt-7 mb-0 max-w-[1560px] text-center font-mono text-[10.5px] tracking-[.04em] text-[#b3aea6]">
-        已收录 {data.total} 位{data.skipped > 0 ? `，另有 ${data.skipped} 位素材待补` : ""} · 点开看完整色卡
+        已收录 {data.total} 位{data.skipped > 0 ? `，另有 ${data.skipped} 位素材待补` : ""} · 点开看色卡与提示词
       </p>
 
       {open && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[rgba(14,13,12,0.74)] p-5 backdrop-blur-[6px]"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[rgba(14,13,12,0.74)] p-4 backdrop-blur-[6px] max-[720px]:p-2"
           role="dialog"
           aria-modal="true"
-          aria-label={`${open.nameZh} 色卡`}
+          aria-label={`${open.nameZh} 色卡与提示词`}
           onClick={() => setOpen(null)}
         >
           <div
-            className="relative max-h-[92vh] w-full max-w-[min(1120px,94vw)] overflow-auto rounded-[10px] bg-white p-3 shadow-[0_30px_80px_rgba(0,0,0,0.4)]"
+            className="relative flex max-h-[92vh] w-full max-w-[min(1240px,96vw)] flex-col overflow-hidden rounded-[12px] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.4)]"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="flex-none border-b border-[#f0ece6] px-5 py-4 pr-14">
+              <div className="font-mono text-[10px] tracking-[.28em] text-[#b3aea6]">
+                DIRECTOR PALETTE · {open.no}
+              </div>
+              <h3 className="mt-1.5 mb-0 flex flex-wrap items-baseline gap-2 font-serif text-[20px] tracking-[.05em] text-[#1b1917]">
+                {open.nameZh}
+                <em className="font-mono text-[11px] tracking-[.08em] text-[#9c968d] not-italic uppercase">
+                  {open.nameEn}
+                </em>
+              </h3>
+              <div className="mt-1 text-[11px] text-[#b3aea6]">
+                {open.category}
+                {open.nationality ? ` · ${open.nationality}` : ""}
+                {open.years ? ` · ${open.years}` : ""}
+              </div>
+            </div>
+
             <button
-              className="absolute top-4 right-4 z-10 grid size-8 place-items-center rounded-full border-0 bg-[rgba(255,255,255,.9)] p-0 text-[#1b1917] transition-colors hover:bg-[#1b1917] hover:text-white"
+              className="absolute top-4 right-4 z-10 grid size-8 place-items-center rounded-full border-0 bg-[#f7f7f6] p-0 text-[#1b1917] transition-colors hover:bg-[#1b1917] hover:text-white"
               onClick={() => setOpen(null)}
               aria-label="关闭"
             >
               <X size={16} />
             </button>
-            <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="block w-full rounded-[6px]"
-                src={open.image}
-                alt={`${open.nameZh} 电影色调色卡`}
-              />
-            </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-2 px-1">
-              <div>
-                <b className="text-[15px] font-bold text-ink">{open.nameZh}</b>
-                <em className="ml-2 font-mono text-[10.5px] tracking-[.1em] text-[#9c968d] not-italic uppercase">
-                  {open.nameEn}
-                </em>
+
+            {/* 左边色卡，右边提示词 */}
+            <div className="grid min-h-0 flex-1 gap-5 overflow-auto p-5 min-[900px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+              <div className="min-w-0">
+                <div className="overflow-hidden rounded-[7px] bg-[#0e1012]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="block w-full" src={open.image} alt={`${open.nameZh} 电影色调色卡`} />
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {open.colors.map((c) => (
+                    <span
+                      key={c.hex + c.name}
+                      className="flex items-center gap-1.5 rounded-[6px] border border-[#ececec] px-2 py-1"
+                    >
+                      <i
+                        className="size-3.5 flex-none rounded-[3px] border border-[rgba(0,0,0,.08)]"
+                        style={{ background: c.hex }}
+                      />
+                      <b className="text-[11px] font-medium text-ink">{c.name}</b>
+                      <em className="font-mono text-[10px] text-[#a8a49d] not-italic">
+                        {c.hex.toUpperCase()}
+                      </em>
+                    </span>
+                  ))}
+                </div>
               </div>
-              <span className="flex-1" />
-              <small className="text-[11px] text-[#b3aea6]">
-                {open.no} · {open.category}
-                {open.nationality ? ` · ${open.nationality}` : ""}
-                {open.years ? ` · ${open.years}` : ""}
-              </small>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-2 px-1 pb-1">
-              {open.colors.map((c) => (
-                <span
-                  key={c.hex + c.name}
-                  className="flex items-center gap-1.5 rounded-[6px] border border-[#ececec] px-2 py-1"
-                >
-                  <i
-                    className="size-3.5 flex-none rounded-[3px] border border-[rgba(0,0,0,.08)]"
-                    style={{ background: c.hex }}
-                  />
-                  <b className="text-[11px] font-medium text-ink">{c.name}</b>
-                  <em className="font-mono text-[10px] text-[#a8a49d] not-italic">
-                    {c.hex.toUpperCase()}
-                  </em>
-                </span>
-              ))}
+
+              <div className="flex min-w-0 flex-col gap-3">
+                {promptGroups === null ? (
+                  <div className="rounded-[8px] border border-[#eeeae3] bg-[#faf9f7] p-5 text-[12px] text-[#a8a49d]">
+                    正在读取提示词…
+                  </div>
+                ) : promptGroups.length === 0 ? (
+                  <div className="rounded-[8px] border border-[#eeeae3] bg-[#faf9f7] p-5 text-[12px] text-[#a8a49d]">
+                    该导演暂无提示词文件
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex gap-0.5 rounded-full bg-[#f7f7f6] p-[3px]" role="tablist" aria-label="提示词类型">
+                        {promptGroups.map((g, i) => (
+                          <button
+                            key={g.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={i === promptTab}
+                            className={`cursor-pointer rounded-full border-0 px-3 py-[5px] text-[12px] transition-colors ${
+                              i === promptTab
+                                ? "bg-white text-[#1b1917] shadow-[0_1px_3px_rgba(28,25,22,.1)]"
+                                : "bg-transparent text-[#7c776f] hover:text-[#1b1917]"
+                            }`}
+                            onClick={() => {
+                              setPromptTab(i);
+                              setCopied(false);
+                            }}
+                          >
+                            {g.label}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="flex-1" />
+                      <button
+                        type="button"
+                        className="cursor-pointer rounded-full border border-[#e6e2dc] px-3 py-[5px] text-[11.5px] text-[#6f6a63] transition-colors hover:border-[#1b1917] hover:text-[#1b1917]"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(
+                              promptGroups[promptTab].blocks.map((b) => b.text).join("\n\n")
+                            );
+                            setCopied(true);
+                            window.setTimeout(() => setCopied(false), 1600);
+                          } catch {
+                            setCopied(false);
+                          }
+                        }}
+                      >
+                        {copied ? "已复制" : "复制全部"}
+                      </button>
+                    </div>
+                    <div className="font-mono text-[10px] text-[#b3aea6]">
+                      {promptGroups[promptTab].blocks.length} 段 · 来自 {promptGroups[promptTab].file}
+                    </div>
+                    <div className="flex flex-col gap-2.5">
+                      {promptGroups[promptTab].blocks.map((b, i) => (
+                        <div key={i} className="rounded-[8px] border border-[#eeeae3] bg-[#faf9f7] p-3">
+                          <div className="mb-2 font-mono text-[10px] tracking-[.06em] text-[#a8a49d]">
+                            {String(i + 1).padStart(2, "0")} · {b.title || "提示词"}
+                          </div>
+                          <pre className="m-0 whitespace-pre-wrap break-words font-mono text-[11px] leading-[1.75] text-[#4a4540]">
+                            {b.text}
+                          </pre>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

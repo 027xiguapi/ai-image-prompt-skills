@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-04T03:05:45.996Z",
+  "generatedAt": "2026-12-04T06:17:10.202Z",
   "source": "C:/Users/Administrator/Desktop/光影/导演视觉风格色卡整合版_SKILL_整合版_200位",
-  "total": 67,
-  "skipped": 133,
+  "total": 200,
+  "skipped": 0,
   "failed": 0,
   "categories": [
     {
@@ -23,7 +23,37 @@
     {
       "id": "04",
       "title": "极简冷构与静观长镜",
-      "count": 7
+      "count": 20
+    },
+    {
+      "id": "05",
+      "title": "巴洛克华丽与浓墨重彩",
+      "count": 20
+    },
+    {
+      "id": "06",
+      "title": "超现实梦幻与心理畸变",
+      "count": 20
+    },
+    {
+      "id": "07",
+      "title": "动作史诗与高饱和色彩",
+      "count": 20
+    },
+    {
+      "id": "08",
+      "title": "动画奇幻与异想视觉",
+      "count": 20
+    },
+    {
+      "id": "09",
+      "title": "浪漫柔光与复古色调",
+      "count": 20
+    },
+    {
+      "id": "10",
+      "title": "东方美学与留白意境",
+      "count": 20
     }
   ],
   "items": [
@@ -70,7 +100,8 @@
           "name": "暖米肤",
           "ratio": 0.05
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/001.json"
     },
     {
       "no": "002",
@@ -115,7 +146,8 @@
           "name": "脏米肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/002.json"
     },
     {
       "no": "003",
@@ -160,7 +192,8 @@
           "name": "炭黑灰",
           "ratio": 0.07
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/003.json"
     },
     {
       "no": "004",
@@ -205,7 +238,8 @@
           "name": "象牙肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/004.json"
     },
     {
       "no": "005",
@@ -250,7 +284,8 @@
           "name": "沙漠肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/005.json"
     },
     {
       "no": "006",
@@ -295,7 +330,8 @@
           "name": "冷白肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/006.json"
     },
     {
       "no": "007",
@@ -340,7 +376,8 @@
           "name": "羊皮纸米",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/007.json"
     },
     {
       "no": "008",
@@ -385,7 +422,8 @@
           "name": "羊皮纸棕",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/008.json"
     },
     {
       "no": "009",
@@ -430,7 +468,8 @@
           "name": "小麦肤",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/009.json"
     },
     {
       "no": "010",
@@ -475,7 +514,8 @@
           "name": "奶白肤",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/010.json"
     },
     {
       "no": "011",
@@ -520,7 +560,8 @@
           "name": "冷白灰",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/011.json"
     },
     {
       "no": "012",
@@ -565,7 +606,8 @@
           "name": "柔粉肤",
           "ratio": 0.09
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/012.json"
     },
     {
       "no": "013",
@@ -610,7 +652,8 @@
           "name": "憔悴肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/013.json"
     },
     {
       "no": "014",
@@ -655,7 +698,8 @@
           "name": "苍白肤",
           "ratio": 0.07
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/014.json"
     },
     {
       "no": "015",
@@ -700,7 +744,8 @@
           "name": "暖杏肤",
           "ratio": 0.09
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/015.json"
     },
     {
       "no": "016",
@@ -745,7 +790,8 @@
           "name": "苍白粉红肤",
           "ratio": 0.09
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/016.json"
     },
     {
       "no": "017",
@@ -790,7 +836,8 @@
           "name": "金瓷肤",
           "ratio": 0.09
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/017.json"
     },
     {
       "no": "018",
@@ -835,7 +882,8 @@
           "name": "冷白肤",
           "ratio": 0.07
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/018.json"
     },
     {
       "no": "019",
@@ -880,7 +928,8 @@
           "name": "苍白冷肤",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/019.json"
     },
     {
       "no": "020",
@@ -925,7 +974,8 @@
           "name": "水泥灰肤",
           "ratio": 0.07
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/020.json"
     },
     {
       "no": "021",
@@ -970,7 +1020,8 @@
           "name": "肤色暖金",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/021.json"
     },
     {
       "no": "022",
@@ -1015,7 +1066,8 @@
           "name": "蜜桃肤",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/022.json"
     },
     {
       "no": "023",
@@ -1060,7 +1112,8 @@
           "name": "裸肤",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/023.json"
     },
     {
       "no": "024",
@@ -1105,7 +1158,8 @@
           "name": "沙尘肤",
           "ratio": 0.13
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/024.json"
     },
     {
       "no": "025",
@@ -1150,7 +1204,8 @@
           "name": "小麦肤",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/025.json"
     },
     {
       "no": "026",
@@ -1195,7 +1250,8 @@
           "name": "冷钢肤",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/026.json"
     },
     {
       "no": "027",
@@ -1240,7 +1296,8 @@
           "name": "少女肤",
           "ratio": 0.18
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/027.json"
     },
     {
       "no": "028",
@@ -1285,7 +1342,8 @@
           "name": "机械灰",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/028.json"
     },
     {
       "no": "029",
@@ -1330,7 +1388,8 @@
           "name": "能量蓝",
           "ratio": 0.12
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/029.json"
     },
     {
       "no": "030",
@@ -1375,7 +1434,8 @@
           "name": "素肤暖",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/030.json"
     },
     {
       "no": "031",
@@ -1420,7 +1480,8 @@
           "name": "暖金内光",
           "ratio": 0.17
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/031.json"
     },
     {
       "no": "032",
@@ -1465,7 +1526,8 @@
           "name": "废土深棕",
           "ratio": 0.18
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/032.json"
     },
     {
       "no": "033",
@@ -1510,7 +1572,8 @@
           "name": "荒漠金褐",
           "ratio": 0.17
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/033.json"
     },
     {
       "no": "034",
@@ -1555,7 +1618,8 @@
           "name": "霓虹玫红",
           "ratio": 0.13
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/034.json"
     },
     {
       "no": "035",
@@ -1600,7 +1664,8 @@
           "name": "兽人绿棕",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/035.json"
     },
     {
       "no": "036",
@@ -1645,7 +1710,8 @@
           "name": "冷白月光",
           "ratio": 0.07
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/036.json"
     },
     {
       "no": "037",
@@ -1690,7 +1756,8 @@
           "name": "军警蓝灰",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/037.json"
     },
     {
       "no": "038",
@@ -1735,7 +1802,8 @@
           "name": "虚空墨黑",
           "ratio": 0.09
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/038.json"
     },
     {
       "no": "039",
@@ -1780,7 +1848,8 @@
           "name": "皮肤暖棕",
           "ratio": 0.14
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/039.json"
     },
     {
       "no": "040",
@@ -1825,7 +1894,8 @@
           "name": "军事卡其",
           "ratio": 0.08
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/040.json"
     },
     {
       "no": "041",
@@ -1870,7 +1940,8 @@
           "name": "圣光金",
           "ratio": 0.18
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/041.json"
     },
     {
       "no": "042",
@@ -1915,7 +1986,8 @@
           "name": "夕照金",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/042.json"
     },
     {
       "no": "043",
@@ -1960,7 +2032,8 @@
           "name": "柔光米白",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/043.json"
     },
     {
       "no": "044",
@@ -2005,7 +2078,8 @@
           "name": "蜜光黄",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/044.json"
     },
     {
       "no": "045",
@@ -2050,7 +2124,8 @@
           "name": "暖阳橙",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/045.json"
     },
     {
       "no": "046",
@@ -2095,7 +2170,8 @@
           "name": "暖沙金",
           "ratio": 0.14
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/046.json"
     },
     {
       "no": "047",
@@ -2140,7 +2216,8 @@
           "name": "暖土金",
           "ratio": 0.1
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/047.json"
     },
     {
       "no": "048",
@@ -2185,7 +2262,8 @@
           "name": "落日橙",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/048.json"
     },
     {
       "no": "049",
@@ -2230,7 +2308,8 @@
           "name": "荒原棕",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/049.json"
     },
     {
       "no": "050",
@@ -2275,7 +2354,8 @@
           "name": "晚霞粉橘",
           "ratio": 0.17
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/050.json"
     },
     {
       "no": "051",
@@ -2320,7 +2400,8 @@
           "name": "阴天肤",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/051.json"
     },
     {
       "no": "052",
@@ -2365,7 +2446,8 @@
           "name": "旧皮褐",
           "ratio": 0.16
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/052.json"
     },
     {
       "no": "053",
@@ -2410,7 +2492,8 @@
           "name": "暗影褐",
           "ratio": 0.2
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/053.json"
     },
     {
       "no": "054",
@@ -2455,7 +2538,8 @@
           "name": "绝地褐",
           "ratio": 0.18
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/054.json"
     },
     {
       "no": "055",
@@ -2500,7 +2584,8 @@
           "name": "土黄赭石",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/055.json"
     },
     {
       "no": "056",
@@ -2545,7 +2630,8 @@
           "name": "陶土砖红",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/056.json"
     },
     {
       "no": "057",
@@ -2590,7 +2676,8 @@
           "name": "金晖夕照",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/057.json"
     },
     {
       "no": "058",
@@ -2635,7 +2722,8 @@
           "name": "沙土金棕",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/058.json"
     },
     {
       "no": "059",
@@ -2680,7 +2768,8 @@
           "name": "大地赭石",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/059.json"
     },
     {
       "no": "060",
@@ -2725,7 +2814,8 @@
           "name": "陶土砖红",
           "ratio": 0.15
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/060.json"
     },
     {
       "no": "061",
@@ -2770,7 +2860,8 @@
           "name": "深林暗绿",
           "ratio": 0.14
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/061.json"
     },
     {
       "no": "062",
@@ -2815,7 +2906,8 @@
           "name": "旧米灰",
           "ratio": 0.12
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/062.json"
     },
     {
       "no": "063",
@@ -2860,7 +2952,8 @@
           "name": "旧石米",
           "ratio": 0.14
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/063.json"
     },
     {
       "no": "064",
@@ -2905,7 +2998,8 @@
           "name": "漆黑暗",
           "ratio": 0.12
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/064.json"
     },
     {
       "no": "065",
@@ -2950,7 +3044,8 @@
           "name": "暗室青黑",
           "ratio": 0.16
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/065.json"
     },
     {
       "no": "066",
@@ -2995,7 +3090,8 @@
           "name": "深钢蓝",
           "ratio": 0.16
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/066.json"
     },
     {
       "no": "067",
@@ -3007,8 +3103,8 @@
       "years": "1957-",
       "image": "/directors/067.webp",
       "width": 960,
-      "height": 960,
-      "bytes": 37690,
+      "height": 540,
+      "bytes": 33960,
       "colors": [
         {
           "hex": "#4A6B8A",
@@ -3040,7 +3136,6126 @@
           "name": "深海蓝",
           "ratio": 0.16
         }
-      ]
+      ],
+      "promptFile": "/directors/prompts/067.json"
+    },
+    {
+      "no": "068",
+      "nameZh": "布鲁诺·杜蒙",
+      "nameEn": "BrunoDumont",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "法国",
+      "years": "1958-",
+      "image": "/directors/068.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 28924,
+      "colors": [
+        {
+          "hex": "#7A8690",
+          "name": "北方灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#5A6670",
+          "name": "铸铁灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#9DA5AC",
+          "name": "铅白灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8B8378",
+          "name": "荒地棕灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B8B0A4",
+          "name": "枯草原色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A424A",
+          "name": "深青灰",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/068.json"
+    },
+    {
+      "no": "069",
+      "nameZh": "菲利普·加瑞尔",
+      "nameEn": "PhilippeGarrel",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "法国",
+      "years": "1948-",
+      "image": "/directors/069.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9390,
+      "colors": [
+        {
+          "hex": "#303030",
+          "name": "深炭灰",
+          "ratio": 0.24
+        },
+        {
+          "hex": "#707070",
+          "name": "中灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#A0A0A0",
+          "name": "银灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#D0D0D0",
+          "name": "浅灰白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#505050",
+          "name": "暗灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#181818",
+          "name": "漆黑暗",
+          "ratio": 0.12
+        }
+      ],
+      "promptFile": "/directors/prompts/069.json"
+    },
+    {
+      "no": "070",
+      "nameZh": "凯莉·雷查德",
+      "nameEn": "KellyReichardt",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "美国",
+      "years": "1964-",
+      "image": "/directors/070.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27866,
+      "colors": [
+        {
+          "hex": "#6B7D6B",
+          "name": "太平洋西北绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B9A8B",
+          "name": "苔藓绿灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A89F8A",
+          "name": "枯木棕灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A5A4A",
+          "name": "深林绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C4BCA8",
+          "name": "雾林米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4A3A",
+          "name": "暗松绿",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/070.json"
+    },
+    {
+      "no": "071",
+      "nameZh": "拉夫·迪亚兹",
+      "nameEn": "LavDiaz",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "菲律宾",
+      "years": "1958-",
+      "image": "/directors/071.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 31380,
+      "colors": [
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.26
+        },
+        {
+          "hex": "#4A4A4A",
+          "name": "暗灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#7A7A7A",
+          "name": "中灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#AAAAAA",
+          "name": "浅灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4D4D4",
+          "name": "灰白",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#0A0A0A",
+          "name": "漆黑暗",
+          "ratio": 0.12
+        }
+      ],
+      "promptFile": "/directors/prompts/071.json"
+    },
+    {
+      "no": "072",
+      "nameZh": "沙鲁纳斯·巴塔斯",
+      "nameEn": "SharunasBartas",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "立陶宛",
+      "years": "1964-",
+      "image": "/directors/072.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9848,
+      "colors": [
+        {
+          "hex": "#7D8A94",
+          "name": "波罗的海灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#5D6A74",
+          "name": "深海灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#9DA8B0",
+          "name": "银雾灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8B8578",
+          "name": "荒原棕灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B8B0A4",
+          "name": "枯米灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4450",
+          "name": "深寒蓝",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/072.json"
+    },
+    {
+      "no": "073",
+      "nameZh": "贾樟柯",
+      "nameEn": "JiaZhangke",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "中国",
+      "years": "1970-",
+      "image": "/directors/073.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 28418,
+      "colors": [
+        {
+          "hex": "#6B7A8A",
+          "name": "县城灰蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B8378",
+          "name": "黄土灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#B8A99A",
+          "name": "旧墙米",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A5666",
+          "name": "夜蓝灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4A058",
+          "name": "昏灯黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4250",
+          "name": "深冬灰蓝",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/073.json"
+    },
+    {
+      "no": "074",
+      "nameZh": "达内兄弟",
+      "nameEn": "DardenneBrothers",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "比利时",
+      "years": "1951-/1954-",
+      "image": "/directors/074.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9948,
+      "colors": [
+        {
+          "hex": "#6B7B6B",
+          "name": "比利时灰绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B8378",
+          "name": "工业棕灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5A6A5A",
+          "name": "深绿灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#9DA090",
+          "name": "灰绿石",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B8B0A0",
+          "name": "水泥米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4A3A",
+          "name": "暗绿黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/074.json"
+    },
+    {
+      "no": "075",
+      "nameZh": "拉斯·冯·提尔",
+      "nameEn": "LarsvonTrier",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "丹麦",
+      "years": "1956-",
+      "image": "/directors/075.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 26462,
+      "colors": [
+        {
+          "hex": "#5A7A6A",
+          "name": "北欧冷绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#7A8A7A",
+          "name": "苔绿灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B7B6B",
+          "name": "旧木棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#3A5A4A",
+          "name": "深冷绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A09A8A",
+          "name": "枯米灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2A4A3A",
+          "name": "暗绿黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/075.json"
+    },
+    {
+      "no": "076",
+      "nameZh": "温特伯格",
+      "nameEn": "ThomasVinterberg",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "丹麦",
+      "years": "1969-",
+      "image": "/directors/076.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9810,
+      "colors": [
+        {
+          "hex": "#7A8A9A",
+          "name": "丹麦冷灰",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#9A8A7A",
+          "name": "木棕灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5A6A7A",
+          "name": "深灰蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B8A898",
+          "name": "旧木米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4C8B8",
+          "name": "暖米灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4A5A",
+          "name": "深夜蓝灰",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/076.json"
+    },
+    {
+      "no": "077",
+      "nameZh": "罗伊·安德森",
+      "nameEn": "RoyAndersson",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "瑞典",
+      "years": "1943-",
+      "image": "/directors/077.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24436,
+      "colors": [
+        {
+          "hex": "#8AA898",
+          "name": "瑞典灰绿",
+          "ratio": 0.24
+        },
+        {
+          "hex": "#A8B8A8",
+          "name": "浅灰绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6A8878",
+          "name": "深绿灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C8C0B0",
+          "name": "旧米白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B8A898",
+          "name": "枯木棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#5A7868",
+          "name": "暗苔绿",
+          "ratio": 0.12
+        }
+      ],
+      "promptFile": "/directors/prompts/077.json"
+    },
+    {
+      "no": "078",
+      "nameZh": "王兵",
+      "nameEn": "WangBing",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "中国",
+      "years": "1967-",
+      "image": "/directors/078.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9072,
+      "colors": [
+        {
+          "hex": "#6A6A60",
+          "name": "工业锈灰",
+          "ratio": 0.24
+        },
+        {
+          "hex": "#4A4A42",
+          "name": "深铁锈",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8A8A7A",
+          "name": "水泥灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B8A888",
+          "name": "锈黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A3A32",
+          "name": "深煤黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#AAA088",
+          "name": "灰土色",
+          "ratio": 0.12
+        }
+      ],
+      "promptFile": "/directors/prompts/078.json"
+    },
+    {
+      "no": "079",
+      "nameZh": "卡洛斯·雷加达斯",
+      "nameEn": "CarlosReygadas",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "墨西哥",
+      "years": "1971-",
+      "image": "/directors/079.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27562,
+      "colors": [
+        {
+          "hex": "#7A8A7A",
+          "name": "墨西哥乡村绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#9A9080",
+          "name": "土棕灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5A6A5A",
+          "name": "深林绿灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B8A890",
+          "name": "干土米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4C8A8",
+          "name": "阳光麦",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4A3A",
+          "name": "暗绿黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/079.json"
+    },
+    {
+      "no": "080",
+      "nameZh": "格斯·范·桑特",
+      "nameEn": "GusVanSant",
+      "categoryId": "04",
+      "category": "极简冷构与静观长镜",
+      "nationality": "美国",
+      "years": "1952-",
+      "image": "/directors/080.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 9484,
+      "colors": [
+        {
+          "hex": "#7A8A8A",
+          "name": "西北冷灰绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#9A9A8A",
+          "name": "雾灰绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5A6A6A",
+          "name": "深灰青",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B8B0A0",
+          "name": "旧木米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D4CCBC",
+          "name": "雾灰白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3A4A4A",
+          "name": "深青黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/080.json"
+    },
+    {
+      "no": "081",
+      "nameZh": "彼得·格林纳威",
+      "nameEn": "PeterGreenaway",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "英国",
+      "years": "1942-",
+      "image": "/directors/081.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 29356,
+      "colors": [
+        {
+          "hex": "#C41E3A",
+          "name": "血红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "深翠绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD700",
+          "name": "黄金色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "午夜蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#4A0E1A",
+          "name": "深酒红",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/081.json"
+    },
+    {
+      "no": "082",
+      "nameZh": "费里尼",
+      "nameEn": "FedericoFellini",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "意大利",
+      "years": "1920-1993",
+      "image": "/directors/082.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 24180,
+      "colors": [
+        {
+          "hex": "#E8E0D0",
+          "name": "银灰白",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#D4A058",
+          "name": "暖金",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8B0000",
+          "name": "深红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/082.json"
+    },
+    {
+      "no": "083",
+      "nameZh": "维斯康蒂",
+      "nameEn": "LuchinoVisconti",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "意大利",
+      "years": "1906-1976",
+      "image": "/directors/083.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10568,
+      "colors": [
+        {
+          "hex": "#8B0000",
+          "name": "暗红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊色",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "墨绿青",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#D2B48C",
+          "name": "棕绸色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#4A0E1A",
+          "name": "酒红深",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/083.json"
+    },
+    {
+      "no": "084",
+      "nameZh": "贝托鲁奇",
+      "nameEn": "BernardoBertolucci",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "意大利",
+      "years": "1941-2018",
+      "image": "/directors/084.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 26684,
+      "colors": [
+        {
+          "hex": "#B8860B",
+          "name": "暗金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B0000",
+          "name": "帝国红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#CD853F",
+          "name": "秘鲁棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "墨绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#F4A460",
+          "name": "沙橙",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3D2B1F",
+          "name": "深棕木",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/084.json"
+    },
+    {
+      "no": "085",
+      "nameZh": "科波拉",
+      "nameEn": "FrancisFordCoppola",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "美国",
+      "years": "1939-",
+      "image": "/directors/085.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 78572,
+      "colors": [
+        {
+          "hex": "#8B4513",
+          "name": "马鞍棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2F2F2F",
+          "name": "暗炭灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#800000",
+          "name": "栗色红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/085.json"
+    },
+    {
+      "no": "086",
+      "nameZh": "张艺谋",
+      "nameEn": "ZhangYimou",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "中国",
+      "years": "1950-",
+      "image": "/directors/086.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 23844,
+      "colors": [
+        {
+          "hex": "#C41E3A",
+          "name": "中国红",
+          "ratio": 0.24
+        },
+        {
+          "hex": "#FFD700",
+          "name": "帝王黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#228B22",
+          "name": "翠绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#000000",
+          "name": "墨黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪白",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#8B4513",
+          "name": "土棕",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/086.json"
+    },
+    {
+      "no": "087",
+      "nameZh": "巴兹·鲁赫曼",
+      "nameEn": "BazLuhrmann",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "澳大利亚",
+      "years": "1962-",
+      "image": "/directors/087.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 23886,
+      "colors": [
+        {
+          "hex": "#FF1493",
+          "name": "深粉",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD700",
+          "name": "金盏黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#DC143C",
+          "name": "猩红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#00CED1",
+          "name": "暗绿松石",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#9400D3",
+          "name": "暗紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/087.json"
+    },
+    {
+      "no": "088",
+      "nameZh": "阿莫多瓦",
+      "nameEn": "PedroAlmodovar",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "西班牙",
+      "years": "1949-",
+      "image": "/directors/088.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27844,
+      "colors": [
+        {
+          "hex": "#E30613",
+          "name": "阿莫多瓦红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFB347",
+          "name": "橙黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#4169E1",
+          "name": "皇家蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#32CD32",
+          "name": "酸橙绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FF69B4",
+          "name": "热粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#8B4513",
+          "name": "木棕",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/088.json"
+    },
+    {
+      "no": "089",
+      "nameZh": "兰斯莫斯",
+      "nameEn": "YorgosLanthimos",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "希腊",
+      "years": "1973-",
+      "image": "/directors/089.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 30462,
+      "colors": [
+        {
+          "hex": "#8B4513",
+          "name": "烛光棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#8B0000",
+          "name": "深红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/089.json"
+    },
+    {
+      "no": "090",
+      "nameZh": "P·T·安德森",
+      "nameEn": "PaulThomasAnderson",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "美国",
+      "years": "1970-",
+      "image": "/directors/090.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 11440,
+      "colors": [
+        {
+          "hex": "#8B4513",
+          "name": "70年代棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金盏花",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#CD853F",
+          "name": "秘鲁棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/090.json"
+    },
+    {
+      "no": "091",
+      "nameZh": "保罗·范霍文",
+      "nameEn": "PaulVerhoeven",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "荷兰",
+      "years": "1938-",
+      "image": "/directors/091.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10782,
+      "colors": [
+        {
+          "hex": "#8B0000",
+          "name": "血暗红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#000080",
+          "name": "海军蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD700",
+          "name": "金黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FF1493",
+          "name": "深粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/091.json"
+    },
+    {
+      "no": "092",
+      "nameZh": "德里克·贾曼",
+      "nameEn": "DerekJarman",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "英国",
+      "years": "1942-1994",
+      "image": "/directors/092.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 11168,
+      "colors": [
+        {
+          "hex": "#0000FF",
+          "name": "贾曼蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FF0000",
+          "name": "血红色",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD700",
+          "name": "金盏黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#228B22",
+          "name": "森林绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "深黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/092.json"
+    },
+    {
+      "no": "093",
+      "nameZh": "特伦斯·戴维斯",
+      "nameEn": "TerenceDavies",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "英国",
+      "years": "1945-2023",
+      "image": "/directors/093.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10586,
+      "colors": [
+        {
+          "hex": "#8B7355",
+          "name": "灰金棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#CD853F",
+          "name": "秘鲁棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/093.json"
+    },
+    {
+      "no": "094",
+      "nameZh": "卢克雷西亚·马特尔",
+      "nameEn": "LucreciaMartel",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "阿根廷",
+      "years": "1966-",
+      "image": "/directors/094.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27472,
+      "colors": [
+        {
+          "hex": "#6B8E23",
+          "name": "橄榄绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B4513",
+          "name": "腐朽棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#B8860B",
+          "name": "暗金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2F4F4F",
+          "name": "暗青灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D2B48C",
+          "name": "棕绸色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/094.json"
+    },
+    {
+      "no": "095",
+      "nameZh": "汤姆·霍珀",
+      "nameEn": "TomHooper",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "英国",
+      "years": "1972-",
+      "image": "/directors/095.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10214,
+      "colors": [
+        {
+          "hex": "#8B4513",
+          "name": "木棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#4682B4",
+          "name": "钢蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#CD853F",
+          "name": "秘鲁棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/095.json"
+    },
+    {
+      "no": "096",
+      "nameZh": "陈凯歌",
+      "nameEn": "ChenKaige",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "中国",
+      "years": "1952-",
+      "image": "/directors/096.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 23332,
+      "colors": [
+        {
+          "hex": "#C41E3A",
+          "name": "中国红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD700",
+          "name": "帝王金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#191970",
+          "name": "午夜蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#228B22",
+          "name": "翠绿",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪白",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#2F2F2F",
+          "name": "炭黑灰",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/096.json"
+    },
+    {
+      "no": "097",
+      "nameZh": "张叔平",
+      "nameEn": "ZhangShuping",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "中国香港",
+      "years": "1953-",
+      "image": "/directors/097.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10586,
+      "colors": [
+        {
+          "hex": "#8B0000",
+          "name": "丝绒红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E4A3E",
+          "name": "墨绿缎",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A2C5A",
+          "name": "暗紫罗",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#CD853F",
+          "name": "金棕绸",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/097.json"
+    },
+    {
+      "no": "098",
+      "nameZh": "塞尔乔·莱昂内",
+      "nameEn": "SergioLeone",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "意大利",
+      "years": "1929-1989",
+      "image": "/directors/098.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10616,
+      "colors": [
+        {
+          "hex": "#DAA520",
+          "name": "沙漠金",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B4513",
+          "name": "马鞍棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#CD853F",
+          "name": "秘鲁棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8B7355",
+          "name": "灰棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "深黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/098.json"
+    },
+    {
+      "no": "099",
+      "nameZh": "侯孝贤",
+      "nameEn": "HouHsiao-hsien",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "中国台湾",
+      "years": "1947-",
+      "image": "/directors/099.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 27544,
+      "colors": [
+        {
+          "hex": "#5F7D6B",
+          "name": "青绿山水",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8B7355",
+          "name": "旧木棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A89F8A",
+          "name": "灰米白",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A5D52",
+          "name": "深青绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#CD853F",
+          "name": "琥珀棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2C3A32",
+          "name": "暗松绿",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/099.json"
+    },
+    {
+      "no": "100",
+      "nameZh": "萨姆·门德斯",
+      "nameEn": "SamMendes",
+      "categoryId": "05",
+      "category": "巴洛克华丽与浓墨重彩",
+      "nationality": "英国",
+      "years": "1965-",
+      "image": "/directors/100.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 10354,
+      "colors": [
+        {
+          "hex": "#2C3E50",
+          "name": "深蓝灰",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#8B4513",
+          "name": "暖木棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#7F8C8D",
+          "name": "银雾灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#DAA520",
+          "name": "金菊黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#556B2F",
+          "name": "暗橄榄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1C1C1C",
+          "name": "炭黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/100.json"
+    },
+    {
+      "no": "101",
+      "nameZh": "库布里克",
+      "nameEn": "StanleyKubrick",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国/英国",
+      "years": "1928-1999",
+      "image": "/directors/101.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37736,
+      "colors": [
+        {
+          "hex": "#1A237E",
+          "name": "深空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#212121",
+          "name": "炭黑",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#006064",
+          "name": "暗青",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/101.json"
+    },
+    {
+      "no": "102",
+      "nameZh": "特瑞·吉列姆",
+      "nameEn": "TerryGilliam",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国/英国",
+      "years": "1940-",
+      "image": "/directors/102.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41382,
+      "colors": [
+        {
+          "hex": "#5D4037",
+          "name": "脏棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#37474F",
+          "name": "工业灰蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FF6F00",
+          "name": "橙黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A148C",
+          "name": "深紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#827717",
+          "name": "橄榄黄绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "污黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/102.json"
+    },
+    {
+      "no": "103",
+      "nameZh": "让-皮埃尔·热内",
+      "nameEn": "Jean-PierreJeunet",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "法国",
+      "years": "1953-",
+      "image": "/directors/103.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40350,
+      "colors": [
+        {
+          "hex": "#33691E",
+          "name": "草绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FF8F00",
+          "name": "金橙黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "棕褐",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#F57F17",
+          "name": "深金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "深绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深棕",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/103.json"
+    },
+    {
+      "no": "104",
+      "nameZh": "米歇尔·冈瑞",
+      "nameEn": "MichelGondry",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "法国",
+      "years": "1963-",
+      "image": "/directors/104.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39944,
+      "colors": [
+        {
+          "hex": "#64B5F6",
+          "name": "天空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "奶油黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A1887F",
+          "name": "摩卡棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#81C784",
+          "name": "薄荷绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#F48FB1",
+          "name": "玫瑰粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#5C6BC0",
+          "name": "靛蓝",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/104.json"
+    },
+    {
+      "no": "105",
+      "nameZh": "佐杜洛夫斯基",
+      "nameEn": "AlejandroJodorowsky",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "智利",
+      "years": "1929-",
+      "image": "/directors/105.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43266,
+      "colors": [
+        {
+          "hex": "#D50000",
+          "name": "炼金红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD600",
+          "name": "神圣金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "秘法绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A148C",
+          "name": "灵性紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#01579B",
+          "name": "深渊蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "暗夜黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/105.json"
+    },
+    {
+      "no": "106",
+      "nameZh": "杨凡",
+      "nameEn": "Yonfan",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "中国香港",
+      "years": "1947-",
+      "image": "/directors/106.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37652,
+      "colors": [
+        {
+          "hex": "#880E4F",
+          "name": "胭脂红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCCBC",
+          "name": "肤色粉",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#1A237E",
+          "name": "藏青蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#4A148C",
+          "name": "暗紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FCE4EC",
+          "name": "樱花粉",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/106.json"
+    },
+    {
+      "no": "107",
+      "nameZh": "科斯马托斯",
+      "nameEn": "PanosCosmatos",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "希腊",
+      "years": "1974-",
+      "image": "/directors/107.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 42608,
+      "colors": [
+        {
+          "hex": "#7B1FA2",
+          "name": "合成器紫",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#C2185B",
+          "name": "霓虹粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "电蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FF6F00",
+          "name": "烈焰橙",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A2E",
+          "name": "深夜蓝黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#880E4F",
+          "name": "深玫红",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/107.json"
+    },
+    {
+      "no": "108",
+      "nameZh": "阿里·艾斯特",
+      "nameEn": "AriAster",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1986-",
+      "image": "/directors/108.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40586,
+      "colors": [
+        {
+          "hex": "#FFB300",
+          "name": "仲夏夜金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "木屋棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#33691E",
+          "name": "青草绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血暗红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "日光黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "暗棕黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/108.json"
+    },
+    {
+      "no": "109",
+      "nameZh": "查理·考夫曼",
+      "nameEn": "CharlieKaufman",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1958-",
+      "image": "/directors/109.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40176,
+      "colors": [
+        {
+          "hex": "#546E7A",
+          "name": "灰蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#78909C",
+          "name": "雾蓝灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "咖啡棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B0BEC5",
+          "name": "银蓝灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄记忆",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#37474F",
+          "name": "深青灰",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/109.json"
+    },
+    {
+      "no": "110",
+      "nameZh": "杨·史云梅耶",
+      "nameEn": "JanSvankmajer",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "捷克",
+      "years": "1934-",
+      "image": "/directors/110.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40272,
+      "colors": [
+        {
+          "hex": "#6D4C41",
+          "name": "旧木棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#827717",
+          "name": "橄榄黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#37474F",
+          "name": "暗青灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#BF360C",
+          "name": "锈红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A1887F",
+          "name": "尘土棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1B1B1B",
+          "name": "墨黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/110.json"
+    },
+    {
+      "no": "111",
+      "nameZh": "库斯图里卡",
+      "nameEn": "EmirKusturica",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "塞尔维亚",
+      "years": "1954-",
+      "image": "/directors/111.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40282,
+      "colors": [
+        {
+          "hex": "#E65100",
+          "name": "火焰橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFB300",
+          "name": "金盏黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "烟熏棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "草原绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深棕木",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/111.json"
+    },
+    {
+      "no": "112",
+      "nameZh": "肯尼斯·安格",
+      "nameEn": "KennethAnger",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1927-2023",
+      "image": "/directors/112.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39946,
+      "colors": [
+        {
+          "hex": "#FF1744",
+          "name": "火焰红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00B0FF",
+          "name": "霓虹蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#EA80FC",
+          "name": "迷幻紫",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFEA00",
+          "name": "霹雳黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "深黑",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FF9100",
+          "name": "橙焰",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/112.json"
+    },
+    {
+      "no": "113",
+      "nameZh": "玛雅·德伦",
+      "nameEn": "MayaDeren",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1917-1961",
+      "image": "/directors/113.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 36312,
+      "colors": [
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#000000",
+          "name": "纯黑",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#808080",
+          "name": "中灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#C0C0C0",
+          "name": "银灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#404040",
+          "name": "深灰",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#E0E0E0",
+          "name": "浅灰",
+          "ratio": 0.12
+        }
+      ],
+      "promptFile": "/directors/prompts/113.json"
+    },
+    {
+      "no": "114",
+      "nameZh": "马修·巴尼",
+      "nameEn": "MatthewBarney",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1967-",
+      "image": "/directors/114.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40348,
+      "colors": [
+        {
+          "hex": "#E91E63",
+          "name": "肉体粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00BCD4",
+          "name": "医学蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD600",
+          "name": "金铂黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#795548",
+          "name": "皮肤棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#9C27B0",
+          "name": "深紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/114.json"
+    },
+    {
+      "no": "115",
+      "nameZh": "蒂姆·伯顿",
+      "nameEn": "TimBurton",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1958-",
+      "image": "/directors/115.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40166,
+      "colors": [
+        {
+          "hex": "#4A148C",
+          "name": "哥特紫",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#E65100",
+          "name": "南瓜橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#1A237E",
+          "name": "午夜蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "毒物绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/115.json"
+    },
+    {
+      "no": "116",
+      "nameZh": "布兰登·柯南伯格",
+      "nameEn": "BrandonCronenberg",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "加拿大",
+      "years": "1980-",
+      "image": "/directors/116.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41592,
+      "colors": [
+        {
+          "hex": "#00BCD4",
+          "name": "临床青",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#E91E63",
+          "name": "肉体粉",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#37474F",
+          "name": "暗青灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血肉红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#ECEFF1",
+          "name": "冷白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#263238",
+          "name": "深蓝灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/116.json"
+    },
+    {
+      "no": "117",
+      "nameZh": "毕赣",
+      "nameEn": "BiGan",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "中国",
+      "years": "1989-",
+      "image": "/directors/117.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39410,
+      "colors": [
+        {
+          "hex": "#00BCD4",
+          "name": "霓虹青",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#E91E63",
+          "name": "霓虹粉",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#37474F",
+          "name": "雨雾灰蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金灯",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "深绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#263238",
+          "name": "暗夜蓝灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/117.json"
+    },
+    {
+      "no": "118",
+      "nameZh": "大岛渚",
+      "nameEn": "NagisaOshima",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "日本",
+      "years": "1932-2013",
+      "image": "/directors/118.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39508,
+      "colors": [
+        {
+          "hex": "#B71C1C",
+          "name": "血樱红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "深夜蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5D4037",
+          "name": "木皮棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "灯笼金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "竹林绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "墨黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/118.json"
+    },
+    {
+      "no": "119",
+      "nameZh": "哈蒙尼·科林",
+      "nameEn": "HarmonyKorine",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "美国",
+      "years": "1973-",
+      "image": "/directors/119.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39442,
+      "colors": [
+        {
+          "hex": "#FF1744",
+          "name": "霓虹红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00E5FF",
+          "name": "电青",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FF9100",
+          "name": "橙粉",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#EA80FC",
+          "name": "紫粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#76FF03",
+          "name": "毒绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#121212",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/119.json"
+    },
+    {
+      "no": "120",
+      "nameZh": "里芬施塔尔",
+      "nameEn": "LeniRiefenstahl",
+      "categoryId": "06",
+      "category": "超现实梦幻与心理畸变",
+      "nationality": "德国",
+      "years": "1902-2003",
+      "image": "/directors/120.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39686,
+      "colors": [
+        {
+          "hex": "#D4AF37",
+          "name": "金铂色",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "山岳蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪白",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "古铜棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深渊蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深褐",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/120.json"
+    },
+    {
+      "no": "121",
+      "nameZh": "罗兰·艾默里奇",
+      "nameEn": "RolandEmmerich",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "德国/美国",
+      "years": "1955-",
+      "image": "/directors/121.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41346,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "爆炸橙",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "末日蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "火焰红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#37474F",
+          "name": "废墟灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "火球金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "暗黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/121.json"
+    },
+    {
+      "no": "122",
+      "nameZh": "吴宇森",
+      "nameEn": "JohnWoo",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "中国香港/美国",
+      "years": "1946-",
+      "image": "/directors/122.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37824,
+      "colors": [
+        {
+          "hex": "#B71C1C",
+          "name": "英雄血",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "深夜蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "圣光金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "白鸽白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#4A148C",
+          "name": "夜紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "暗黑",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/122.json"
+    },
+    {
+      "no": "123",
+      "nameZh": "姜文",
+      "nameEn": "JiangWen",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "中国",
+      "years": "1963-",
+      "image": "/directors/123.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38212,
+      "colors": [
+        {
+          "hex": "#C62828",
+          "name": "中国红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FF8F00",
+          "name": "黄土金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "大地棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "阳光金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "军绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深土棕",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/123.json"
+    },
+    {
+      "no": "124",
+      "nameZh": "黑泽明",
+      "nameEn": "AkiraKurosawa",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "日本",
+      "years": "1910-1998",
+      "image": "/directors/124.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 36028,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "墨黑",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#808080",
+          "name": "中灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C0C0C0",
+          "name": "银灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#404040",
+          "name": "深灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#E0E0E0",
+          "name": "浅灰",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/124.json"
+    },
+    {
+      "no": "125",
+      "nameZh": "约翰·布尔曼",
+      "nameEn": "JohnBoorman",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "英国",
+      "years": "1933-2024",
+      "image": "/directors/125.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41824,
+      "colors": [
+        {
+          "hex": "#1B5E20",
+          "name": "丛林深绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "圣剑金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "湖水蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#6D4C41",
+          "name": "皮甲棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血锈红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深夜蓝",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/125.json"
+    },
+    {
+      "no": "126",
+      "nameZh": "宫崎骏",
+      "nameEn": "HayaoMiyazaki",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "日本",
+      "years": "1941-",
+      "image": "/directors/126.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38422,
+      "colors": [
+        {
+          "hex": "#4FC3F7",
+          "name": "天空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#66BB6A",
+          "name": "森林绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "奶油黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "夕照橙",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#CE93D8",
+          "name": "梦幻紫",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "阳光黄",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/126.json"
+    },
+    {
+      "no": "127",
+      "nameZh": "彼得·杰克逊",
+      "nameEn": "PeterJackson",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "新西兰",
+      "years": "1961-",
+      "image": "/directors/127.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41178,
+      "colors": [
+        {
+          "hex": "#FFD54F",
+          "name": "魔戒金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "精灵绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5D4037",
+          "name": "中土棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "魔多红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "刚铎蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深土棕",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/127.json"
+    },
+    {
+      "no": "128",
+      "nameZh": "泽米吉斯",
+      "nameEn": "RobertZemeckis",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1951-",
+      "image": "/directors/128.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39784,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "时光橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1565C0",
+          "name": "科技蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "怀旧金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "小镇棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#E91E63",
+          "name": "粉红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "森林绿",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/128.json"
+    },
+    {
+      "no": "129",
+      "nameZh": "伦·怀斯曼",
+      "nameEn": "LenWiseman",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1973-",
+      "image": "/directors/129.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40024,
+      "colors": [
+        {
+          "hex": "#0D47A1",
+          "name": "暗夜蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#C62828",
+          "name": "血鲜红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#37474F",
+          "name": "钢铁灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深靛蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "深黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "冷钢灰",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/129.json"
+    },
+    {
+      "no": "130",
+      "nameZh": "查德·斯塔赫斯基",
+      "nameEn": "ChadStahelski",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1968-",
+      "image": "/directors/130.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43728,
+      "colors": [
+        {
+          "hex": "#D500F9",
+          "name": "霓虹紫",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00E5FF",
+          "name": "电青",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FF1744",
+          "name": "血红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD600",
+          "name": "金尊黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A2E",
+          "name": "深夜蓝黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#76FF03",
+          "name": "荧光绿",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/130.json"
+    },
+    {
+      "no": "131",
+      "nameZh": "大卫·雷奇",
+      "nameEn": "DavidLeitch",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1975-",
+      "image": "/directors/131.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39478,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "烈焰橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00B0FF",
+          "name": "电光蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#00E676",
+          "name": "毒绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#D500F9",
+          "name": "霓虹紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FF1744",
+          "name": "血粉红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/131.json"
+    },
+    {
+      "no": "132",
+      "nameZh": "安东尼·福奎阿",
+      "nameEn": "AntoineFuqua",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1965-",
+      "image": "/directors/132.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 42206,
+      "colors": [
+        {
+          "hex": "#1565C0",
+          "name": "训练蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C62828",
+          "name": "街头血",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FF8F00",
+          "name": "日落橙",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#455A64",
+          "name": "钢铁灰蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#5D4037",
+          "name": "街头棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "暗黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/132.json"
+    },
+    {
+      "no": "133",
+      "nameZh": "迈克尔·贝",
+      "nameEn": "MichaelBay",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1965-",
+      "image": "/directors/133.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40248,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "爆炸橙",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#1565C0",
+          "name": "天空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "火球金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "火焰红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "钢铁灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "高光白",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/133.json"
+    },
+    {
+      "no": "134",
+      "nameZh": "加雷斯·埃文斯",
+      "nameEn": "GarethEvans",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "威尔士/印尼",
+      "years": "1980-",
+      "image": "/directors/134.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41862,
+      "colors": [
+        {
+          "hex": "#C62828",
+          "name": "血溅红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#37474F",
+          "name": "贫民窟灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FF8F00",
+          "name": "街灯橙",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#455A64",
+          "name": "水泥蓝灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#5D4037",
+          "name": "泥土棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "暗黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/134.json"
+    },
+    {
+      "no": "135",
+      "nameZh": "里安·约翰逊",
+      "nameEn": "RianJohnson",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1973-",
+      "image": "/directors/135.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41770,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "复古橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6A1B9A",
+          "name": "悬疑紫",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#C62828",
+          "name": "推理红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "庄园绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#5D4037",
+          "name": "木质棕",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/135.json"
+    },
+    {
+      "no": "136",
+      "nameZh": "马修·沃恩",
+      "nameEn": "MatthewVaughn",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "英国",
+      "years": "1971-",
+      "image": "/directors/136.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41706,
+      "colors": [
+        {
+          "hex": "#0D47A1",
+          "name": "西装蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C62828",
+          "name": "绅士血",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD600",
+          "name": "金士曼金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#4A148C",
+          "name": "王牌紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "燕尾黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "冷钢灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/136.json"
+    },
+    {
+      "no": "137",
+      "nameZh": "塔森·辛格",
+      "nameEn": "TarsemSingh",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "印度/美国",
+      "years": "1961-",
+      "image": "/directors/137.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41232,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "沙漠橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6A1B9A",
+          "name": "王室紫",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#00695C",
+          "name": "松石绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD600",
+          "name": "黄金色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C62828",
+          "name": "血红色",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深夜蓝",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/137.json"
+    },
+    {
+      "no": "138",
+      "nameZh": "山姆·雷米",
+      "nameEn": "SamRaimi",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "美国",
+      "years": "1959-",
+      "image": "/directors/138.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39700,
+      "colors": [
+        {
+          "hex": "#1B5E20",
+          "name": "鬼林绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血浆红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "地窖蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "木屋棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "闪电金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "黑暗",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/138.json"
+    },
+    {
+      "no": "139",
+      "nameZh": "奉俊昊",
+      "nameEn": "BongJoon-ho",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "韩国",
+      "years": "1969-",
+      "image": "/directors/139.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40338,
+      "colors": [
+        {
+          "hex": "#2E7D32",
+          "name": "青苔绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "地下室棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "雨雾灰蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C62828",
+          "name": "血色红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金灯",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#263238",
+          "name": "深夜蓝灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/139.json"
+    },
+    {
+      "no": "140",
+      "nameZh": "李沧东",
+      "nameEn": "LeeChang-dong",
+      "categoryId": "07",
+      "category": "动作史诗与高饱和色彩",
+      "nationality": "韩国",
+      "years": "1954-",
+      "image": "/directors/140.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38418,
+      "colors": [
+        {
+          "hex": "#2E7D32",
+          "name": "诗之绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "冷灰蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "土地棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "米白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C62828",
+          "name": "隐忍红",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/140.json"
+    },
+    {
+      "no": "141",
+      "nameZh": "今敏",
+      "nameEn": "SatoshiKon",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1963-2010",
+      "image": "/directors/141.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39310,
+      "colors": [
+        {
+          "hex": "#E91E63",
+          "name": "偶像粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00BCD4",
+          "name": "都市青",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFC107",
+          "name": "舞台金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#7B1FA2",
+          "name": "梦幻紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#455A64",
+          "name": "都市灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FCE4EC",
+          "name": "樱花粉",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/141.json"
+    },
+    {
+      "no": "142",
+      "nameZh": "韦斯·安德森",
+      "nameEn": "WesAnderson",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1969-",
+      "image": "/directors/142.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41090,
+      "colors": [
+        {
+          "hex": "#F48FB1",
+          "name": "粉红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "奶油黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#81C784",
+          "name": "薄荷绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#64B5F6",
+          "name": "天空蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BA68C8",
+          "name": "薰衣草紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "珊瑚橙",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/142.json"
+    },
+    {
+      "no": "143",
+      "nameZh": "高畑勋",
+      "nameEn": "IsaoTakahata",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1935-2018",
+      "image": "/directors/143.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 36484,
+      "colors": [
+        {
+          "hex": "#8D6E63",
+          "name": "平民棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "田野绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "夕阳橙",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "夏日蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "土黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "米白",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/143.json"
+    },
+    {
+      "no": "144",
+      "nameZh": "新海诚",
+      "nameEn": "MakotoShinkai",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1973-",
+      "image": "/directors/144.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39554,
+      "colors": [
+        {
+          "hex": "#4FC3F7",
+          "name": "天空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FF8A65",
+          "name": "夕阳橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#BA68C8",
+          "name": "晚霞紫",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "阳光黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#7986CB",
+          "name": "夜空蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#81C784",
+          "name": "青春绿",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/144.json"
+    },
+    {
+      "no": "145",
+      "nameZh": "汤浅政明",
+      "nameEn": "MasaakiYuasa",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1965-",
+      "image": "/directors/145.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41074,
+      "colors": [
+        {
+          "hex": "#FF1744",
+          "name": "狂想红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00E5FF",
+          "name": "流动青",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFEA00",
+          "name": "能量黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#D500F9",
+          "name": "迷幻紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#76FF03",
+          "name": "爆发绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/145.json"
+    },
+    {
+      "no": "146",
+      "nameZh": "亨利·塞利克",
+      "nameEn": "HenrySelick",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1952-",
+      "image": "/directors/146.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40636,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "南瓜橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#4A148C",
+          "name": "深紫",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "毒物绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD600",
+          "name": "月光黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "炭黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/146.json"
+    },
+    {
+      "no": "147",
+      "nameZh": "希尔万·肖梅",
+      "nameEn": "SylvainChomet",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "法国",
+      "years": "1963-",
+      "image": "/directors/147.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38988,
+      "colors": [
+        {
+          "hex": "#FFCC80",
+          "name": "怀旧黄",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "老城棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "雨空蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#EF9A9A",
+          "name": "玫瑰粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "乡村绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "米色",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/147.json"
+    },
+    {
+      "no": "148",
+      "nameZh": "汤姆·摩尔",
+      "nameEn": "TommMoore",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "爱尔兰",
+      "years": "1977-",
+      "image": "/directors/148.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41692,
+      "colors": [
+        {
+          "hex": "#1B5E20",
+          "name": "爱尔兰绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "凯尔金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "深海蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C62828",
+          "name": "圣血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#6A1B9A",
+          "name": "神秘紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "羊皮纸黄",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/148.json"
+    },
+    {
+      "no": "149",
+      "nameZh": "米歇尔·欧斯洛",
+      "nameEn": "MichelOcelot",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "法国",
+      "years": "1943-",
+      "image": "/directors/149.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 42634,
+      "colors": [
+        {
+          "hex": "#FF6D00",
+          "name": "非洲橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1B5E20",
+          "name": "森林绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#7B1FA2",
+          "name": "东方紫",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "沙漠金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#00695C",
+          "name": "海洋青",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "剪影黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/149.json"
+    },
+    {
+      "no": "150",
+      "nameZh": "塔塔科夫斯基",
+      "nameEn": "GenndyTartakovsky",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "俄罗斯/美国",
+      "years": "1970-",
+      "image": "/directors/150.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 42644,
+      "colors": [
+        {
+          "hex": "#1A237E",
+          "name": "武士蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#BF360C",
+          "name": "武士红",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#212121",
+          "name": "剪影黑",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "能量黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "丛林绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "钢铁灰",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/150.json"
+    },
+    {
+      "no": "151",
+      "nameZh": "特拉维斯·奈特",
+      "nameEn": "TravisKnight",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1973-",
+      "image": "/directors/151.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41482,
+      "colors": [
+        {
+          "hex": "#4A148C",
+          "name": "魔法紫",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "森林绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5D4037",
+          "name": "木质棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "魔金光",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/151.json"
+    },
+    {
+      "no": "152",
+      "nameZh": "彼特·道格特",
+      "nameEn": "PeteDocter",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1968-",
+      "image": "/directors/152.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41824,
+      "colors": [
+        {
+          "hex": "#4FC3F7",
+          "name": "天空蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "温暖黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#CE93D8",
+          "name": "梦幻紫",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#81C784",
+          "name": "新生绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#F48FB1",
+          "name": "情感粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "灵魂蓝",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/152.json"
+    },
+    {
+      "no": "153",
+      "nameZh": "安德鲁·斯坦顿",
+      "nameEn": "AndrewStanton",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1965-",
+      "image": "/directors/153.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43472,
+      "colors": [
+        {
+          "hex": "#006064",
+          "name": "深海青",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FF8F00",
+          "name": "沙漠橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "小丑鱼橙金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#78909C",
+          "name": "太空灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "生命绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深海蓝",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/153.json"
+    },
+    {
+      "no": "154",
+      "nameZh": "布拉德·伯德",
+      "nameEn": "BradBird",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1957-",
+      "image": "/directors/154.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41168,
+      "colors": [
+        {
+          "hex": "#E53935",
+          "name": "超人红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1565C0",
+          "name": "英雄蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFA000",
+          "name": "复古橙黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#78909C",
+          "name": "金属灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "英雄绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "暖黄",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/154.json"
+    },
+    {
+      "no": "155",
+      "nameZh": "石之予",
+      "nameEn": "DomeeShi",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "加拿大/中国",
+      "years": "1989-",
+      "image": "/directors/155.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 36690,
+      "colors": [
+        {
+          "hex": "#E91E63",
+          "name": "熊猫红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#F8BBD0",
+          "name": "少女粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#81C784",
+          "name": "青春绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BA68C8",
+          "name": "梦幻紫",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "熊猫白",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/155.json"
+    },
+    {
+      "no": "156",
+      "nameZh": "鲍勃·佩尔西凯蒂 等",
+      "nameEn": "BobPersichetti",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1970-",
+      "image": "/directors/156.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38240,
+      "colors": [
+        {
+          "hex": "#E91E63",
+          "name": "蜘蛛粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00BCD4",
+          "name": "赛博青",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD600",
+          "name": "漫画黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#7C4DFF",
+          "name": "多元紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#00E676",
+          "name": "霓虹绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "墨黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/156.json"
+    },
+    {
+      "no": "157",
+      "nameZh": "唐·布鲁斯",
+      "nameEn": "DonBluth",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "美国",
+      "years": "1937-",
+      "image": "/directors/157.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39690,
+      "colors": [
+        {
+          "hex": "#7B1FA2",
+          "name": "奇幻紫",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "森林绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFA000",
+          "name": "80s橙",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#00695C",
+          "name": "深海绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#E57373",
+          "name": "粉红红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "金光",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/157.json"
+    },
+    {
+      "no": "158",
+      "nameZh": "伊日·特尔恩卡",
+      "nameEn": "JiriTrnka",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "捷克",
+      "years": "1912-1969",
+      "image": "/directors/158.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40676,
+      "colors": [
+        {
+          "hex": "#5D4037",
+          "name": "木偶棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#78909C",
+          "name": "布拉格灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "舞台金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "森林绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "暗红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/158.json"
+    },
+    {
+      "no": "159",
+      "nameZh": "米林宏昌",
+      "nameEn": "HiromasaYonebayashi",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1973-",
+      "image": "/directors/159.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38062,
+      "colors": [
+        {
+          "hex": "#66BB6A",
+          "name": "森林绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#81D4FA",
+          "name": "天空蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A1887F",
+          "name": "木纹棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#CE93D8",
+          "name": "魔法紫",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "米白",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/159.json"
+    },
+    {
+      "no": "160",
+      "nameZh": "细田守",
+      "nameEn": "MamoruHosoda",
+      "categoryId": "08",
+      "category": "动画奇幻与异想视觉",
+      "nationality": "日本",
+      "years": "1967-",
+      "image": "/directors/160.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38432,
+      "colors": [
+        {
+          "hex": "#00B0FF",
+          "name": "数码蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFA726",
+          "name": "夏日橙",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#66BB6A",
+          "name": "夏日绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#AB47BC",
+          "name": "奇幻紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#EF5350",
+          "name": "狼女红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "阳光黄",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/160.json"
+    },
+    {
+      "no": "161",
+      "nameZh": "埃里克·侯麦",
+      "nameEn": "EricRohmer",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国",
+      "years": "1920-2010",
+      "image": "/directors/161.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39650,
+      "colors": [
+        {
+          "hex": "#81C784",
+          "name": "春夏绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "秋日黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "天空蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "巴黎米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#EF9A9A",
+          "name": "玫瑰粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "草地绿",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/161.json"
+    },
+    {
+      "no": "162",
+      "nameZh": "弗朗索瓦·特吕弗",
+      "nameEn": "FrancoisTruffaut",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国",
+      "years": "1932-1984",
+      "image": "/directors/162.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39322,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "新浪潮黑",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "巴黎棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "怀旧黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#78909C",
+          "name": "巴黎灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C62828",
+          "name": "朱尔红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "电影白",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/162.json"
+    },
+    {
+      "no": "163",
+      "nameZh": "让-吕克·戈达尔",
+      "nameEn": "Jean-LucGodard",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国/瑞士",
+      "years": "1930-2022",
+      "image": "/directors/163.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41086,
+      "colors": [
+        {
+          "hex": "#0D47A1",
+          "name": "法国蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C62828",
+          "name": "革命红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFD600",
+          "name": "宣言黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#000000",
+          "name": "新浪潮黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "概念白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "政治绿",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/163.json"
+    },
+    {
+      "no": "164",
+      "nameZh": "岩井俊二",
+      "nameEn": "ShunjiIwai",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "日本",
+      "years": "1963-",
+      "image": "/directors/164.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37152,
+      "colors": [
+        {
+          "hex": "#F8BBD0",
+          "name": "樱花粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "柔光黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "天空蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "青春绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D7CCC8",
+          "name": "回忆米",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/164.json"
+    },
+    {
+      "no": "165",
+      "nameZh": "关锦鹏",
+      "nameEn": "StanleyKwan",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "中国香港",
+      "years": "1957-",
+      "image": "/directors/165.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38842,
+      "colors": [
+        {
+          "hex": "#C62828",
+          "name": "胭脂红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "怀旧黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#5D4037",
+          "name": "老香港棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "岁月棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "胭脂粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深棕",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/165.json"
+    },
+    {
+      "no": "166",
+      "nameZh": "托德·海恩斯",
+      "nameEn": "ToddHaynes",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "美国",
+      "years": "1961-",
+      "image": "/directors/166.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40140,
+      "colors": [
+        {
+          "hex": "#E65100",
+          "name": "70s橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#4A148C",
+          "name": "酷儿紫",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "复古金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "忧郁蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "70s棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#F48FB1",
+          "name": "卡罗尔粉",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/166.json"
+    },
+    {
+      "no": "167",
+      "nameZh": "大卫·洛韦里",
+      "nameEn": "DavidLowery",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "美国",
+      "years": "1980-",
+      "image": "/directors/167.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39478,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "德州金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "大地棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "幽灵灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "草原绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#3E2723",
+          "name": "深土棕",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/167.json"
+    },
+    {
+      "no": "168",
+      "nameZh": "塔伊加·维迪提",
+      "nameEn": "TaikaWaititi",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "新西兰",
+      "years": "1975-",
+      "image": "/directors/168.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43162,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "新西兰橙",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "毛利绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "阳光金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#E91E63",
+          "name": "幽默粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#00BCD4",
+          "name": "海洋青",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#6A1B9A",
+          "name": "雷神紫",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/168.json"
+    },
+    {
+      "no": "169",
+      "nameZh": "埃德加·赖特",
+      "nameEn": "EdgarWright",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "英国",
+      "years": "1974-",
+      "image": "/directors/169.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43716,
+      "colors": [
+        {
+          "hex": "#E53935",
+          "name": "血与冰淇淋红",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0D47A1",
+          "name": "警探蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD600",
+          "name": "喜剧黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "僵尸绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#6A1B9A",
+          "name": "科幻紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FF6D00",
+          "name": "动作橙",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/169.json"
+    },
+    {
+      "no": "170",
+      "nameZh": "诺亚·鲍姆巴赫",
+      "nameEn": "NoahBaumbach",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "美国",
+      "years": "1969-",
+      "image": "/directors/170.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 42048,
+      "colors": [
+        {
+          "hex": "#5D4037",
+          "name": "纽约棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "布鲁克林灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#000000",
+          "name": "黑白黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "白白白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "公寓米",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/170.json"
+    },
+    {
+      "no": "171",
+      "nameZh": "鲁本·奥斯特伦德",
+      "nameEn": "RubenOstlund",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "瑞典",
+      "years": "1974-",
+      "image": "/directors/171.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41646,
+      "colors": [
+        {
+          "hex": "#78909C",
+          "name": "北欧灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪国白",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#0288D1",
+          "name": "峡湾蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "木棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "冷杉绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#546E7A",
+          "name": "冷蓝灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/171.json"
+    },
+    {
+      "no": "172",
+      "nameZh": "乔安娜·霍格",
+      "nameEn": "JoannaHogg",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "英国",
+      "years": "1960-",
+      "image": "/directors/172.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40924,
+      "colors": [
+        {
+          "hex": "#8D6E63",
+          "name": "英伦棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#90A4AE",
+          "name": "伦敦灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "台灯黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#6D4C41",
+          "name": "家具棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "雨雾蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "英伦米",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/172.json"
+    },
+    {
+      "no": "173",
+      "nameZh": "米娅·汉森-洛夫",
+      "nameEn": "MiaHansen-Love",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国",
+      "years": "1981-",
+      "image": "/directors/173.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40540,
+      "colors": [
+        {
+          "hex": "#90CAF9",
+          "name": "巴黎蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "生活绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "巴黎米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#EF9A9A",
+          "name": "温柔粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "知性灰",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/173.json"
+    },
+    {
+      "no": "174",
+      "nameZh": "索菲亚·科波拉",
+      "nameEn": "SofiaCoppola",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "美国",
+      "years": "1971-",
+      "image": "/directors/174.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39730,
+      "colors": [
+        {
+          "hex": "#F48FB1",
+          "name": "少女粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#78909C",
+          "name": "迷失灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "东京蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BA68C8",
+          "name": "玛丽紫",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/174.json"
+    },
+    {
+      "no": "175",
+      "nameZh": "瑟琳·席安玛",
+      "nameEn": "CelineSciamma",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国",
+      "years": "1978-",
+      "image": "/directors/175.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39720,
+      "colors": [
+        {
+          "hex": "#4FC3F7",
+          "name": "水彩蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "水彩绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#F8BBD0",
+          "name": "水彩粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "肖像棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "画布白",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/175.json"
+    },
+    {
+      "no": "176",
+      "nameZh": "雅克·德米",
+      "nameEn": "JacquesDemy",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "法国",
+      "years": "1931-1990",
+      "image": "/directors/176.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39148,
+      "colors": [
+        {
+          "hex": "#F48FB1",
+          "name": "罗什福尔粉",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#64B5F6",
+          "name": "雨伞蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "港口金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "珊瑚橙",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BA68C8",
+          "name": "梦幻紫",
+          "ratio": 0.12
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "纯白",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/176.json"
+    },
+    {
+      "no": "177",
+      "nameZh": "是枝裕和",
+      "nameEn": "HirokazuKoreeda",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "日本",
+      "years": "1962-",
+      "image": "/directors/177.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38558,
+      "colors": [
+        {
+          "hex": "#81C784",
+          "name": "夏日绿",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "榻榻米米",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#90CAF9",
+          "name": "夏日蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A1887F",
+          "name": "木质棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "阳光黄",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/177.json"
+    },
+    {
+      "no": "178",
+      "nameZh": "滨口龙介",
+      "nameEn": "RyusukeHamaguchi",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "日本",
+      "years": "1978-",
+      "image": "/directors/178.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38586,
+      "colors": [
+        {
+          "hex": "#90CAF9",
+          "name": "日常蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "偶然绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "生活米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#F8BBD0",
+          "name": "想象粉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "车中灰",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/178.json"
+    },
+    {
+      "no": "179",
+      "nameZh": "约阿希姆·特里尔",
+      "nameEn": "JoachimTrier",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "挪威",
+      "years": "1974-",
+      "image": "/directors/179.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41748,
+      "colors": [
+        {
+          "hex": "#607D8B",
+          "name": "奥斯陆灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#0288D1",
+          "name": "峡湾蓝",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "复古棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪国白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "森林绿",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/179.json"
+    },
+    {
+      "no": "180",
+      "nameZh": "琳恩·拉姆塞",
+      "nameEn": "LynneRamsay",
+      "categoryId": "09",
+      "category": "浪漫柔光与复古色调",
+      "nationality": "苏格兰",
+      "years": "1969-",
+      "image": "/directors/180.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 41852,
+      "colors": [
+        {
+          "hex": "#C62828",
+          "name": "暴力红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#37474F",
+          "name": "格拉斯哥灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "记忆金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "黑暗棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A237E",
+          "name": "深夜蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#000000",
+          "name": "深黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/180.json"
+    },
+    {
+      "no": "181",
+      "nameZh": "小津安二郎",
+      "nameEn": "YasujiroOzu",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "日本",
+      "years": "1903-1963",
+      "image": "/directors/181.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40020,
+      "colors": [
+        {
+          "hex": "#8D6E63",
+          "name": "榻榻米棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "和纸米",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "庭院灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A1887F",
+          "name": "木造棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "暖灯黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#546E7A",
+          "name": "暮蓝灰",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/181.json"
+    },
+    {
+      "no": "182",
+      "nameZh": "沟口健二",
+      "nameEn": "KenjiMizoguchi",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "日本",
+      "years": "1898-1956",
+      "image": "/directors/182.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39230,
+      "colors": [
+        {
+          "hex": "#5D4037",
+          "name": "卷轴棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#78909C",
+          "name": "雨雾灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "纸灯金",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#B71C1C",
+          "name": "悲壮红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "墨黑",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#D7CCC8",
+          "name": "绢米",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/182.json"
+    },
+    {
+      "no": "183",
+      "nameZh": "黑泽清",
+      "nameEn": "KiyoshiKurosawa",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "日本",
+      "years": "1955-",
+      "image": "/directors/183.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38890,
+      "colors": [
+        {
+          "hex": "#2E7D32",
+          "name": "诡异绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#37474F",
+          "name": "都市灰蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#00838F",
+          "name": "冷青",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "暗棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "街灯黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/183.json"
+    },
+    {
+      "no": "184",
+      "nameZh": "北野武",
+      "nameEn": "TakeshiKitano",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "日本",
+      "years": "1947-",
+      "image": "/directors/184.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37960,
+      "colors": [
+        {
+          "hex": "#0288D1",
+          "name": "北野蓝",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#37474F",
+          "name": "海灰蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#C62828",
+          "name": "鲜血红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "烟花金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "沙米白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#212121",
+          "name": "深黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/184.json"
+    },
+    {
+      "no": "185",
+      "nameZh": "河濑直美",
+      "nameEn": "NaomiKawase",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "日本",
+      "years": "1969-",
+      "image": "/directors/185.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38562,
+      "colors": [
+        {
+          "hex": "#2E7D32",
+          "name": "奈良绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "晨光金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "土地棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "新芽绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "米白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "暖黄",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/185.json"
+    },
+    {
+      "no": "186",
+      "nameZh": "杨德昌",
+      "nameEn": "EdwardYang",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "中国台湾",
+      "years": "1947-2007",
+      "image": "/directors/186.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40050,
+      "colors": [
+        {
+          "hex": "#546E7A",
+          "name": "台北灰蓝",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#455A64",
+          "name": "都市冷灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "中产棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖灯黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#0288D1",
+          "name": "玻璃蓝",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "公寓米",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/186.json"
+    },
+    {
+      "no": "187",
+      "nameZh": "许鞍华",
+      "nameEn": "AnnHui",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "中国香港",
+      "years": "1947-",
+      "image": "/directors/187.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37806,
+      "colors": [
+        {
+          "hex": "#8D6E63",
+          "name": "香港棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "海港灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "旧楼米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A1887F",
+          "name": "岁月棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "温情橙",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/187.json"
+    },
+    {
+      "no": "188",
+      "nameZh": "金基德",
+      "nameEn": "KimKi-duk",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "韩国",
+      "years": "1960-2020",
+      "image": "/directors/188.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38626,
+      "colors": [
+        {
+          "hex": "#006064",
+          "name": "深水青",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#5D4037",
+          "name": "木头棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "寺庙绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C62828",
+          "name": "血腥红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "佛灯金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/188.json"
+    },
+    {
+      "no": "189",
+      "nameZh": "洪常秀",
+      "nameEn": "HongSang-soo",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "韩国",
+      "years": "1960-",
+      "image": "/directors/189.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37862,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "黑白黑",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "白白白",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "酒馆棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "首尔灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "街道米",
+          "ratio": 0.2
+        }
+      ],
+      "promptFile": "/directors/prompts/189.json"
+    },
+    {
+      "no": "190",
+      "nameZh": "阿彼察邦",
+      "nameEn": "ApichatpongWeerasethakul",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "泰国",
+      "years": "1970-",
+      "image": "/directors/190.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40690,
+      "colors": [
+        {
+          "hex": "#1B5E20",
+          "name": "热带绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "热带金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6D4C41",
+          "name": "木屋棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#006064",
+          "name": "洞穴青",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "晨曦绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "土米",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/190.json"
+    },
+    {
+      "no": "191",
+      "nameZh": "陈英雄",
+      "nameEn": "TranAnhHung",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "越南/法国",
+      "years": "1962-",
+      "image": "/directors/191.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38276,
+      "colors": [
+        {
+          "hex": "#2E7D32",
+          "name": "越南绿",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "暖金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "木棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "青木瓜绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "米白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFAB91",
+          "name": "朝阳橙",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/191.json"
+    },
+    {
+      "no": "192",
+      "nameZh": "布里兰特·门多萨",
+      "nameEn": "BrillanteMendoza",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "菲律宾",
+      "years": "1960-",
+      "image": "/directors/192.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40214,
+      "colors": [
+        {
+          "hex": "#37474F",
+          "name": "马尼拉灰",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "贫民窟棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#C62828",
+          "name": "暴力红",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "街灯黄",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "热带绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "暗黑夜",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/192.json"
+    },
+    {
+      "no": "193",
+      "nameZh": "萨蒂亚吉特·雷伊",
+      "nameEn": "SatyajitRay",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "印度",
+      "years": "1921-1992",
+      "image": "/directors/193.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 39124,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "墨黑",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "恒河白",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "泥土棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#808080",
+          "name": "中灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "金辉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "土米",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/193.json"
+    },
+    {
+      "no": "194",
+      "nameZh": "阿巴斯·基亚罗斯塔米",
+      "nameEn": "AbbasKiarostami",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "伊朗",
+      "years": "1940-2016",
+      "image": "/directors/194.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 37464,
+      "colors": [
+        {
+          "hex": "#FFD54F",
+          "name": "伊朗金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "土棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "天空灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#A5D6A7",
+          "name": "橄榄绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "沙漠米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFF9C4",
+          "name": "阳光黄",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/194.json"
+    },
+    {
+      "no": "195",
+      "nameZh": "阿斯哈·法哈蒂",
+      "nameEn": "AsgharFarhadi",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "伊朗",
+      "years": "1972-",
+      "image": "/directors/195.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40726,
+      "colors": [
+        {
+          "hex": "#8D6E63",
+          "name": "德黑兰棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#78909C",
+          "name": "道德灰",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#FFCC80",
+          "name": "暖黄",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#5D4037",
+          "name": "暗棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "公寓米",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#A1887F",
+          "name": "旧木棕",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/195.json"
+    },
+    {
+      "no": "196",
+      "nameZh": "莫森·玛克玛尔巴夫",
+      "nameEn": "MohsenMakhmalbaf",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "伊朗",
+      "years": "1957-",
+      "image": "/directors/196.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 43570,
+      "colors": [
+        {
+          "hex": "#C62828",
+          "name": "革命红",
+          "ratio": 0.22
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "沙漠金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#1565C0",
+          "name": "天空蓝",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "生命绿",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#6D4C41",
+          "name": "土地棕",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FF6D00",
+          "name": "落日橙",
+          "ratio": 0.14
+        }
+      ],
+      "promptFile": "/directors/prompts/196.json"
+    },
+    {
+      "no": "197",
+      "nameZh": "巴赫曼·戈巴迪",
+      "nameEn": "BahmanGhobadi",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "伊朗/库尔德",
+      "years": "1969-",
+      "image": "/directors/197.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40602,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "库尔德金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#8D6E63",
+          "name": "山野棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "草原绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "雪山白",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "天空灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C62828",
+          "name": "血与土",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/197.json"
+    },
+    {
+      "no": "198",
+      "nameZh": "姆里纳尔·森",
+      "nameEn": "MrinalSen",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "印度",
+      "years": "1923-2018",
+      "image": "/directors/198.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40852,
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "黑白黑",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#FFFFFF",
+          "name": "白白白",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#5D4037",
+          "name": "加尔各答棕",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#808080",
+          "name": "中灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#C62828",
+          "name": "革命红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "街道米",
+          "ratio": 0.16
+        }
+      ],
+      "promptFile": "/directors/prompts/198.json"
+    },
+    {
+      "no": "199",
+      "nameZh": "潘礼德",
+      "nameEn": "RithyPanh",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "柬埔寨/法国",
+      "years": "1964-",
+      "image": "/directors/199.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 38168,
+      "colors": [
+        {
+          "hex": "#5D4037",
+          "name": "土黄棕",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "丛林绿",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#78909C",
+          "name": "雨季灰",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C62828",
+          "name": "血红",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#FFD54F",
+          "name": "烛火金",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#BCAAA4",
+          "name": "土米",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/199.json"
+    },
+    {
+      "no": "200",
+      "nameZh": "克莱尔·德尼",
+      "nameEn": "ClaireDenis",
+      "categoryId": "10",
+      "category": "东方美学与留白意境",
+      "nationality": "法国",
+      "years": "1946-",
+      "image": "/directors/200.webp",
+      "width": 960,
+      "height": 960,
+      "bytes": 40236,
+      "colors": [
+        {
+          "hex": "#FF8F00",
+          "name": "非洲金",
+          "ratio": 0.2
+        },
+        {
+          "hex": "#6D4C41",
+          "name": "皮肤棕",
+          "ratio": 0.18
+        },
+        {
+          "hex": "#2E7D32",
+          "name": "热带绿",
+          "ratio": 0.16
+        },
+        {
+          "hex": "#C62828",
+          "name": "血与肉",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#78909C",
+          "name": "巴黎灰",
+          "ratio": 0.14
+        },
+        {
+          "hex": "#1A1A1A",
+          "name": "深黑",
+          "ratio": 0.18
+        }
+      ],
+      "promptFile": "/directors/prompts/200.json"
     }
   ]
 }
