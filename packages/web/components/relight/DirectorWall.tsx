@@ -15,6 +15,12 @@ type Swatch = { hex: string; name: string; ratio: number | null };
 type PromptBlock = { title: string; text: string };
 type PromptGroup = { key: string; label: string; file: string; blocks: PromptBlock[] };
 
+type Still = { src: string; label: string; kind: "sheet" | "frame"; w: number; h: number };
+type StillsIndex = Record<string, Still[]>;
+
+/** 每页 20 位，正好和源目录每个分类 20 位对齐 */
+const PAGE_SIZE = 20;
+
 type DirectorItem = {
   no: string;
   nameZh: string;
@@ -44,11 +50,15 @@ const CHIP_ON = "border-[#1b1917] bg-[#1b1917] text-white";
 
 export function DirectorWall() {
   const [data, setData] = useState<Manifest | null>(null);
+  const [stills, setStills] = useState<StillsIndex | null>(null);
   const [cat, setCat] = useState("all");
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState<DirectorItem | null>(null);
   const [promptGroups, setPromptGroups] = useState<PromptGroup[] | null>(null);
   const [promptTab, setPromptTab] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<"palette" | "stills">("palette");
+  const [stillIdx, setStillIdx] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -56,6 +66,17 @@ export function DirectorWall() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: Manifest) => alive && setData(d))
       .catch(() => alive && setData(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/directors/stills/index.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((s: StillsIndex) => alive && setStills(s))
+      .catch(() => alive && setStills({}));
     return () => {
       alive = false;
     };
@@ -96,6 +117,19 @@ export function DirectorWall() {
     return cat === "all" ? data.items : data.items.filter((i) => i.categoryId === cat);
   }, [data, cat]);
 
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const pageNums = Array.from({ length: pageCount }, (_, i) => i + 1);
+  const safePage = Math.min(page, pageCount);
+  const paged = items.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const selectCat = (id: string) => {
+    setCat(id);
+    setPage(1);
+  };
+
+  const openStills = open ? stills?.[open.no] ?? [] : [];
+  const activeStill = openStills[stillIdx] ?? openStills[0] ?? null;
+
   if (!data || !data.total) return null;
 
   return (
@@ -121,7 +155,7 @@ export function DirectorWall() {
             role="tab"
             aria-selected={cat === "all"}
             className={`${CHIP_BASE} ${cat === "all" ? CHIP_ON : CHIP_OFF}`}
-            onClick={() => setCat("all")}
+            onClick={() => selectCat("all")}
           >
             全部
             <em
@@ -140,7 +174,7 @@ export function DirectorWall() {
                 role="tab"
                 aria-selected={on}
                 className={`${CHIP_BASE} ${on ? CHIP_ON : CHIP_OFF}`}
-                onClick={() => setCat(c.id)}
+                onClick={() => selectCat(c.id)}
               >
                 <span
                   className={`font-mono text-[10px] ${on ? "text-white/[.55]" : "text-[#b3aea6]"}`}
@@ -162,11 +196,15 @@ export function DirectorWall() {
       </div>
 
       <div className="mx-auto mt-6 grid max-w-[1560px] grid-cols-[repeat(auto-fill,minmax(268px,1fr))] gap-4">
-        {items.map((it) => (
+        {paged.map((it) => (
           <button
             key={it.no}
             className="group flex flex-col overflow-hidden rounded-[7px] border border-[#ececec] bg-white p-0 text-left transition-[transform,box-shadow,border-color] duration-[220ms] ease-out hover:-translate-y-[3px] hover:border-[#d9d3cb] hover:shadow-[0_14px_30px_rgba(28,25,22,0.12)]"
-            onClick={() => setOpen(it)}
+            onClick={() => {
+              setOpen(it);
+              setStillIdx(0);
+              setView(stills?.[it.no]?.length ? "stills" : "palette");
+            }}
             title={`${it.nameZh} · ${it.nameEn}`}
           >
             <span className="block aspect-video w-full overflow-hidden bg-[#0e1012]">
@@ -191,11 +229,51 @@ export function DirectorWall() {
               </em>
               <small className="mt-0.5 text-[10.5px] text-[#b3aea6]">
                 {it.no} · {it.category}
+                {stills?.[it.no]?.length ? ` · ${stills[it.no].length} 帧` : ""}
               </small>
             </span>
           </button>
         ))}
       </div>
+
+      {pageCount > 1 && (
+        <div className="mx-auto mt-7 flex max-w-[1560px] flex-wrap items-center justify-center gap-1.5">
+          <button
+            type="button"
+            disabled={safePage === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="cursor-pointer rounded-full border border-[#e6e2dc] bg-white px-3 py-1.5 text-[12px] text-[#6f6a63] transition-colors hover:border-[#1b1917] hover:text-[#1b1917] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            上一页
+          </button>
+          {pageNums.map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-current={n === safePage}
+              onClick={() => setPage(n)}
+              className={`size-8 cursor-pointer rounded-full border text-[12px] transition-colors ${
+                n === safePage
+                  ? "border-[#1b1917] bg-[#1b1917] text-white"
+                  : "border-[#e6e2dc] bg-white text-[#6f6a63] hover:border-[#1b1917] hover:text-[#1b1917]"
+              }`}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={safePage === pageCount}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+            className="cursor-pointer rounded-full border border-[#e6e2dc] bg-white px-3 py-1.5 text-[12px] text-[#6f6a63] transition-colors hover:border-[#1b1917] hover:text-[#1b1917] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            下一页
+          </button>
+          <span className="ml-2 font-mono text-[10.5px] tracking-[.04em] text-[#b3aea6]">
+            {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, items.length)} / {items.length}
+          </span>
+        </div>
+      )}
 
       <p className="mx-auto mt-7 mb-0 max-w-[1560px] text-center font-mono text-[10.5px] tracking-[.04em] text-[#b3aea6]">
         已收录 {data.total} 位{data.skipped > 0 ? `，另有 ${data.skipped} 位素材待补` : ""} · 点开看色卡与提示词
@@ -241,10 +319,73 @@ export function DirectorWall() {
             {/* 左边色卡，右边提示词 */}
             <div className="grid min-h-0 flex-1 gap-5 overflow-auto p-5 min-[900px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
               <div className="min-w-0">
-                <div className="overflow-hidden rounded-[7px] bg-[#0e1012]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="block w-full" src={open.image} alt={`${open.nameZh} 电影色调色卡`} />
+                <div className="mb-2.5 flex gap-0.5 rounded-full bg-[#f7f7f6] p-[3px] w-fit" role="tablist" aria-label="图片类型">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={view === "stills"}
+                    disabled={!openStills.length}
+                    onClick={() => setView("stills")}
+                    className={`cursor-pointer rounded-full border-0 px-3 py-[5px] text-[12px] transition-colors disabled:opacity-40 ${
+                      view === "stills"
+                        ? "bg-white text-[#1b1917] shadow-[0_1px_3px_rgba(28,25,22,.1)]"
+                        : "bg-transparent text-[#7c776f] hover:text-[#1b1917]"
+                    }`}
+                  >
+                    电影截图 {openStills.length ? `· ${openStills.length}` : ""}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={view === "palette"}
+                    onClick={() => setView("palette")}
+                    className={`cursor-pointer rounded-full border-0 px-3 py-[5px] text-[12px] transition-colors ${
+                      view === "palette"
+                        ? "bg-white text-[#1b1917] shadow-[0_1px_3px_rgba(28,25,22,.1)]"
+                        : "bg-transparent text-[#7c776f] hover:text-[#1b1917]"
+                    }`}
+                  >
+                    导演色卡
+                  </button>
                 </div>
+
+                {view === "stills" && activeStill ? (
+                  <>
+                    <div className="overflow-hidden rounded-[7px] bg-[#0e1012]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="block w-full" src={activeStill.src} alt={`${open.nameZh} ${activeStill.label}`} />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span className="truncate font-mono text-[10.5px] text-[#b3aea6]">{activeStill.label}</span>
+                      <span className="flex-none font-mono text-[10.5px] text-[#8f8a82]">
+                        {stillIdx + 1} / {openStills.length}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {openStills.map((s, i) => (
+                        <button
+                          key={s.src}
+                          type="button"
+                          onClick={() => setStillIdx(i)}
+                          aria-label={s.label}
+                          aria-current={i === stillIdx}
+                          className={`h-[52px] w-[72px] flex-none cursor-pointer overflow-hidden rounded-[5px] border-0 p-0 transition-opacity ${
+                            i === stillIdx ? "ring-2 ring-[#b0392a] opacity-100" : "opacity-50 hover:opacity-85"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className="size-full object-cover" src={s.src} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="overflow-hidden rounded-[7px] bg-[#0e1012]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="block w-full" src={open.image} alt={`${open.nameZh} 电影色调色卡`} />
+                  </div>
+                )}
+
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {open.colors.map((c) => (
                     <span

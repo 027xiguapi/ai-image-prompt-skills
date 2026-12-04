@@ -40,7 +40,8 @@
     "audit:release": "node scripts/audit-release.mjs",
     "build:directors": "node scripts/build-director-cards.mjs",
     "build:relight-stills": "node scripts/build-relight-stills.mjs",
-    "build:relight-skills": "node scripts/build-relight-skills.mjs"
+    "build:relight-skills": "node scripts/build-relight-skills.mjs",
+    "build:director-stills": "node scripts/build-director-stills.mjs"
   },
   "engines": {
     "node": ">=22.18"
